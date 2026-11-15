@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-08",
+ "updatedAt": "2026-11-15",
  "suppliers": [
   {
    "supplierName": "ERCO",
@@ -109,7 +109,7 @@
      "sku": "15240101",
      "category": "material",
      "unit": "יח'",
-     "price": 22.9,
+     "price": 21.0,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/5/15240101_2_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/15240101.html"
     },
@@ -1473,16 +1473,16 @@
      "productUrl": "https://www.erco.co.il/b2c/248ut673a.html"
     },
     {
-     "name": "בורוסקופ IP65 עם מצלמה ומסך רחב בגודל \"4.3",
+     "name": "ורוסקופ IP65 עם מצלמה ומסך רחב בגודל \"4.3 כבל אורך 1 מטר",
      "sku": "248UT667",
      "category": "material",
-     "unit": "יח'",
+     "unit": "מ'",
      "price": 274.4,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/248UT667_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/248ut667.html"
     },
     {
-     "name": "בורוסקופ ידני עם מצלמה ומסך IP65 כבל 1 מטר",
+     "name": "בורוסקופ ידני עם מצלמה ומסך IP65 כבל אורך 1 מטר",
      "sku": "248UT665P",
      "category": "material",
      "unit": "מ'",
@@ -2440,7 +2440,7 @@
      "sku": "245DTD152Z",
      "category": "tool",
      "unit": "יח'",
-     "price": 347.51,
+     "price": 347.5,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DTD152Z_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dtd152z.html"
     },
@@ -2467,7 +2467,7 @@
      "sku": "245DTD156BAG",
      "category": "tool",
      "unit": "יח'",
-     "price": 475.54,
+     "price": 475.5,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DTD156BAG_2.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dtd156bag.html"
     },
@@ -2499,7 +2499,7 @@
      "productUrl": "https://www.erco.co.il/b2c/2434932479228.html"
     },
     {
-     "name": "משחזת זווית 220V 2000W \"9 (מתג אחורי)",
+     "name": "משחזת זווית 9\" חשמלית DEVON 220V 2000W",
      "sku": "246DV2823",
      "category": "tool",
      "unit": "יח'",
@@ -2535,29 +2535,29 @@
      "productUrl": "https://www.erco.co.il/b2c/246dv6002b.html"
     },
     {
-     "name": "תיק צד כלי עבודה DEVON STACK PACK \"22",
+     "name": "תיק גב כלי עבודה DEVON STACK PACK \"22",
      "sku": "246DVTOOL22",
      "category": "tool",
      "unit": "יח'",
-     "price": 417.0,
+     "price": 417.01,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVTOOL22_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvtool22.html"
     },
     {
-     "name": "תיק צד פתוח עם ידית DEVON STACK PACK \"16",
+     "name": "תיק צד DEVON STACK PACK \"16",
      "sku": "246DVSOFT16",
      "category": "material",
      "unit": "יח'",
-     "price": 385.0,
+     "price": 385.92,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVSOFT16_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvsoft16.html"
     },
     {
-     "name": "תיק גב כלי עבודה DEVON STACK PACK \"16",
+     "name": "תיק כלי עבודה 16\" פתוח, DEVON STACK PACK",
      "sku": "246DVBAG16",
      "category": "tool",
      "unit": "יח'",
-     "price": 477.0,
+     "price": 477.37,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVBAG16_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvbag16.html"
     },
@@ -3504,7 +3504,7 @@
      "sku": "8635029",
      "category": "tool",
      "unit": "יח'",
-     "price": 3190.0,
+     "price": 3590.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/19182398/show/45b13ad709b59e5477d6790de40a757f.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8635029-%D7%A1%D7%98-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-36V-Multi-Volt-%D7%9E%D7%91%D7%99%D7%AA-HiKOKI-DH3628DA-3-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-5A-%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99%D7%99%D7%9D-%D7%91%D7%91%D7%98%D7%95%D7%9F-%D7%94%D7%99%D7%A7%D7%95%D7%A7%D7%99-%D7%94%D7%99%D7%98%D7%90%D7%A6-%D7%99\n"
     },
@@ -3658,7 +3658,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 3265.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303091/show/e2b31389958d4e8ba99dd3195f2bc0a6.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16268638/show/5dde82547d5a70a6ff8a14a95284eec0.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/7786764-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-GBH-18V-26F-2X5-5P-C-%D7%A9%D7%95%D7%90%D7%91-%D7%90%D7%91%D7%A7-%D7%A2%D7%9D-%D7%A4%D7%95%D7%98%D7%A8-%D7%9E%D7%AA%D7%97%D7%9C%D7%A3-%D7%91%D7%9E%D7%96%D7%95%D7%95%D7%93%D7%94-11910-00G-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3667,7 +3667,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 1257.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32302580/show/25e9f3274f6030fc9688e8a651f232ae.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496165/show/3b925426a4b0394a47cd9da2390ae46d.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892178-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A2%D7%9D-%D7%9E%D7%A0%D7%95%D7%A2-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-GBH-18V-18-%D7%A2%D7%9D-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-2AH-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3676,7 +3676,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 696.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32300367/show/a2af2db177a8d18f0aa343ba0126bf7e.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496254/show/e0ee757c39e7067b55579f7b89745812.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892194-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-BOSCH-GBH-18V-18-X-Professional-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3685,7 +3685,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 1493.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32302592/show/38cfa3e30b575901c3eac5adf502a4ea.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/17243629/show/48636bf80c9b927b66690c3142c32eaa.png",
      "productUrl": "https://www.dror-tools.co.il  /items/8246057-%D7%A1%D7%98-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-EC-GBH-185-LI-2X4AH-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-4A-%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3694,17 +3694,8 @@
      "category": "tool",
      "unit": "יח'",
      "price": 994.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32300376/show/50b4e0d7f2be2d200313f9ba1383e79c.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18409664/show/93b053151b4d746be9bcbf5f945bdc76.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8246063-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-187-LI-%D7%92%D7%95%D7%A3-%D7%91%D7%9C%D7%91%D7%93-%D7%91%D7%95%D7%A9-\n"
-    },
-    {
-     "name": "פטישון נטען בראשלס + מטען + 2 סוללות  BOSCH GBH 180-LI EC  4Ah",
-     "sku": "180-LI",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 1321.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32302581/show/ae623e398fc926ba46e448cd483292b2.jpg",
-     "productUrl": "https://www.dror-tools.co.il  /items/4483470-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%A8%D7%90%D7%A9%D7%9C%D7%A1-%D7%9E%D7%98%D7%A2%D7%9F-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-BOSCH-GBH-180-LI-EC-4Ah-%D7%91%D7%95%D7%A9-\n"
     },
     {
      "name": "פטישון נטען GBH 36VF-LI 2X6AH ב-LBOXX כולל שתי סוללות ליתיום 6Ah ומטען",
@@ -3712,8 +3703,17 @@
      "category": "tool",
      "unit": "יח'",
      "price": 3428.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32302611/show/3e3c130f17fa66384514111f8321c924.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16265076/show/b0bf73672b6459a5e358076c62fb2c8e.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/7785332-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-36VF-LI-2X6AH-%D7%91-LBOXX-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%9C%D7%99%D7%AA%D7%99%D7%95%D7%9D-6Ah-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
+    },
+    {
+     "name": "פטישון נטען בראשלס + מטען + 2 סוללות  BOSCH GBH 180-LI EC  4Ah",
+     "sku": "180-LI",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 1321.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/8423160/show/70508ba4dd5c2c76c4a303dd19ac1376.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/4483470-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%A8%D7%90%D7%A9%D7%9C%D7%A1-%D7%9E%D7%98%D7%A2%D7%9F-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-BOSCH-GBH-180-LI-EC-4Ah-%D7%91%D7%95%D7%A9-\n"
     },
     {
      "name": "גוף פטישון נטען 18V GBH 187-LI ONE CHUCK מתאים גם לחיבור רגיל וגם לחיבור Bosch SDS",
@@ -3721,7 +3721,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 1040.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32300395/show/edf88218f45afb2c318e9540866e9401.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13756822/show/beb17250440f7f59bb75d29e54251e3e.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/6103698-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-18V-GBH-187-LI-ONE-CHUCK-%D7%9E%D7%AA%D7%90%D7%99%D7%9D-%D7%92%D7%9D-%D7%9C%D7%97%D7%99%D7%91%D7%95%D7%A8-%D7%A8%D7%92%D7%99%D7%9C-%D7%95%D7%92%D7%9D-%D7%9C%D7%97%D7%99%D7%91%D7%95%D7%A8-Bosch-SDS-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3739,7 +3739,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 1493.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32305344/show/34e791fe2b88d2c853e801b2140d2d08.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13139127/show/342d3af2a6c267b323bc65476b97066b.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6272249-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-18V-26F-18V-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3748,7 +3748,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 629.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32300335/show/540420214b551b4a6ff6d3e93493ae9d.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496121/show/a0d8536c6f7182b90df1e63316a82102.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892157-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A2%D7%9D-%D7%9E%D7%A0%D7%95%D7%A2-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-Bosch-GBH-18V-18-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -3795,6 +3795,15 @@
      "price": 3368.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5588978/show/36d7ec606c140849211ac2f222699433.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3233285-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A7%D7%95%D7%9E%D7%A4%D7%A7%D7%98%D7%99-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-BOSCH-GBH-36V-LI-COMPACT-2Ah-%D7%91%D7%95%D7%A9-\n"
+    },
+    {
+     "name": "פטישון נטען 12v DH12DD + שתי סוללות 12V 4Ah + מטען מהיר",
+     "sku": "5812486",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 1814.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11936514/show/e7482d13edbf968e7ec7d9f5c242e72b.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/5812486-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-12v-DH12DD-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-12V-4Ah-%D7%9E%D7%98%D7%A2%D7%9F-%D7%9E%D7%94%D7%99%D7%A8-%D7%94%D7%99%D7%A7%D7%95%D7%A7%D7%99-%D7%94%D7%99%D7%98%D7%90%D7%A6-%D7%99\n"
     },
     {
      "name": "גיפט קארד | Gift Card",
@@ -4423,7 +4432,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 1268.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303539/show/d360f90087958f87162acde458695c19.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20887708/show/3def591b4b74594a40021e863333454d.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/9002247-%D7%A4%D7%9C%D7%A1-%D7%9E%D7%93-%D7%96%D7%95%D7%95%D7%99%D7%AA-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-GAM-270-MFL-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4432,7 +4441,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 1790.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32304307/show/b1a24dabfd3c6f574739e4687a156836.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/7430342/show/435f6e9bf9673f84b79a0458f82c77ef.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/4092169-%D7%92%D7%95%D7%A3-%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A8-%D7%92%D7%9E%D7%99%D7%A9-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-BOSCH-GIC-120C-12V-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4441,7 +4450,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 950.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303646/show/c6f86a84823df11478029a7ee0fc278b.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20888915/show/072769471bac6c8961290d5115fbb3dd.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/9002517-%D7%A4%D7%9C%D7%A1-LB10-%D7%AA%D7%95%D7%A9%D7%91%D7%AA-GLL-20-22G-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-%D7%A7%D7%A8%D7%A0%D7%99%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A7%D7%95%D7%AA-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4450,7 +4459,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 266.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32304994/show/924d4f92c1ca6257c67a15ccc07dc3ba.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18964419/show/a4a0c982b7fb96dd8c786e5adf06d2e3.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580377-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%AA%D7%97-%D7%98%D7%A1%D7%98%D7%A8-%D7%9C%D7%9C%D7%90-%D7%9E%D7%92%D7%A2-Bosch-GVD-1000-17-Professional-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4459,7 +4468,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 519.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303597/show/6c73cad1163d4fa531f663faf477930f.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5586856/show/bf33d6fabe80aa18885b89652d52aa11.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3232036-%D7%A7%D7%95%D7%9C%D7%98-%D7%A7%D7%A8%D7%9F-%D7%9C%D7%99%D7%99%D7%96%D7%A8-50-%D7%9E%D7%98%D7%A8-BOSCH-LR2-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4468,7 +4477,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 854.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32304996/show/11879f16e45187c8a4f4b43f5ddd07e1.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849092/show/1288494e537c4e320fff552e9dd7cb07.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580395-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%95%D7%9C%D7%98%D7%99%D7%9E%D7%98%D7%A8-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-Bosch-GDM-600-15-Professional-TRUE-RMS-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4477,7 +4486,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 447.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32305001/show/35a205b1558a16e406f8fa60e229e7d1.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849115/show/7a9e5a1c2cc53e8224a2a071a426117b.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580403-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%AA%D7%97-Bosch-GVT-1000-15-Professional-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4486,7 +4495,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 1025.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32304999/show/efce4369f45024a6287c8d5a2557857d.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849129/show/c1b84b551c908a0319a3a40075bb917c.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580409-%D7%92%D7%9C%D7%90%D7%99-%D7%96%D7%A8%D7%9D-%D7%9E%D7%96%D7%9C%D7%92-Bosch-GFM-1000-15-Professional-%D7%91%D7%95%D7%A9-\n"
     },
     {
@@ -4495,7 +4504,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 895.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303642/show/f38dcbe85683b62530f1aa08ac42b1f5.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13056846/show/4cece24dfc546ba3cdf5f3cc30f2f697.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6229562-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-%D7%99%D7%A8%D7%95%D7%A7-%D7%91%D7%95%D7%A9-BOSCH-GLL-2-15G\n"
     },
     {
@@ -4504,7 +4513,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 640.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32303620/show/52ea25e6a37a2faa016ba214a92d985a.jpg",
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5588625/show/e1c4766ba7cd6c7307f5f482cf70c16f.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3233087-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-15-%D7%9E%D7%98%D7%A8-%D7%A4%D7%99%D7%9C%D7%95%D7%A1-%D7%A2%D7%A6%D7%9E%D7%99-BOSCH-GLL3X-%D7%91%D7%95%D7%A9-\n"
     }
    ]
@@ -4852,7 +4861,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 376.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Screenshot_2025-10-29_125204.png?v=1763470270",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_21_296c7329-ede2-48e8-b403-6513540de34f.png?v=1763470270",
      "productUrl": "https://yashir-group.biz/products/סרט-משיכה-פוליאסטר-ספירלי-4-5-ממ-אדום-30-מטר-שבלול-copy"
     },
     {
@@ -4861,7 +4870,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Screenshot_2025-10-20_111855.png?v=1760948401",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_-_2025-10-21T122051.513.png?v=1761038488",
      "productUrl": "https://yashir-group.biz/products/כפפות-עבודה-pu-שחור-l-copy"
     },
     {
@@ -6854,7 +6863,7 @@
      "productUrl": "https://yashir-group.biz/products/מפזר-חום-לאמבטיה-2000w"
     },
     {
-     "name": "מפזר חום לאמבטיה 2600W אלקטרו חנן",
+     "name": "מפזר חום לאמבטיה 2600W",
      "sku": "el21",
      "category": "material",
      "unit": "יח'",
@@ -7706,6 +7715,15 @@
      "productUrl": "https://www.etzhaoren.co.il  /items/5142348-796\n"
     },
     {
+     "name": "מלטשת אקצנטרית מקיטה 18V (גוף בלבד) MAKITA DBO180Z\\XOB01Z",
+     "sku": "5469541",
+     "category": "material",
+     "unit": "יח'",
+     "price": 500.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/10874668/show/899f03ef40c32b7b10bafc95e5d3321e.jpg",
+     "productUrl": "https://www.etzhaoren.co.il  /items/5469541-MAK99\n"
+    },
+    {
      "name": "פטישון נטען דיוולט דגם DCH133 גוף בלבד DeWALT",
      "sku": "3119483",
      "category": "tool",
@@ -7749,15 +7767,6 @@
      "price": 850.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11510482/show/edd2f913101902c60f7136cc608c568a.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/5680797-Patishon8\n"
-    },
-    {
-     "name": "מקדחת פוטר דיוולט דגם DCD996 בראשלס",
-     "sku": "7519160",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 700.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/15690373/show/87e88b23f66ec5e2fae59a0bc54df6d9.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/7519160-DCD996-\n"
     },
     {
      "name": "4 סטים מקדחים לפטישון בוליאון דגם BL005",
