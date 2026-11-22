@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-15",
+ "updatedAt": "2026-11-22",
  "suppliers": [
   {
    "supplierName": "ERCO",
@@ -64,7 +64,7 @@
      "sku": "15240055",
      "category": "material",
      "unit": "יח'",
-     "price": 10.2,
+     "price": 13.7,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/5/15240055_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/15240055.html"
     },
@@ -2346,12 +2346,30 @@
      "productUrl": "https://www.erco.co.il/b2c/lvh-tqwvrt-th-t-l-36-lla-bsis-mgnt.html"
     },
     {
+     "name": "גוף מברגת אימפקט 150NM 5768",
+     "sku": "246DV5768B",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 512.12,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5768B_1.jpg",
+     "productUrl": "https://www.erco.co.il/b2c/246dv5768b.html"
+    },
+    {
+     "name": "גוף מפתח רטיטה אימפקט 550Nm \"1/2",
+     "sku": "246DV5766B",
+     "category": "material",
+     "unit": "יח'",
+     "price": 499.0,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5766B_1.jpg",
+     "productUrl": "https://www.erco.co.il/b2c/246dv5766b.html"
+    },
+    {
      "name": "גוף מברגת אימפקט 20V BL  205Nm החלפת ביט מהירה",
      "sku": "246DV5772B",
      "category": "tool",
      "unit": "יח'",
      "price": 579.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5772B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5772B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5772b.html"
     },
     {
@@ -2360,7 +2378,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 669.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5771_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5771_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5771.html"
     },
     {
@@ -2369,7 +2387,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 2489.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5770B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5770B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5770b.html"
     },
     {
@@ -2378,7 +2396,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 969.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5759B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5759B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5759b.html"
     },
     {
@@ -2387,7 +2405,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 389.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5733BP_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5733BP_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5733bp.html"
     },
     {
@@ -2396,7 +2414,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 449.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5733B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5733B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5733b.html"
     },
     {
@@ -2405,7 +2423,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 969.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5615B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5615B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5615b.html"
     },
     {
@@ -2414,7 +2432,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 379.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5211B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV5211B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv5211b.html"
     },
     {
@@ -2423,7 +2441,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 629.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2101B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2101B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv2101b.html"
     },
     {
@@ -2432,7 +2450,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 819.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2001B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2001B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv2001b.html"
     },
     {
@@ -2445,7 +2463,7 @@
      "productUrl": "https://www.erco.co.il/b2c/245dtd152z.html"
     },
     {
-     "name": "סט מקדחה ואימפקט 18V עם 2 סוללות 5Ah דיוולט",
+     "name": "סט מקדחה מברגה רוטטת+מברגת אימפקט+2 סוללות 5Ah+מזוודה+מטען",
      "sku": "245DCK266P2",
      "category": "tool",
      "unit": "יח'",
@@ -2481,7 +2499,7 @@
      "productUrl": "https://www.erco.co.il/b2c/245dlx2507tj.html"
     },
     {
-     "name": "סט כלים דיוולט 133+796 שתי סוללות 5A ומטען בארגז",
+     "name": "סט קומבו הכולל: מקדחה רוטטת+מקדחת פטיש+2 סוללות 5AH+מזוודה",
      "sku": "245DCK2071P2T",
      "category": "tool",
      "unit": "יח'",
@@ -2504,7 +2522,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 649.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2823_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV2823_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv2823.html"
     },
     {
@@ -2513,7 +2531,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 1366.26,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6602B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6602B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv6602b.html"
     },
     {
@@ -2522,7 +2540,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 589.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6003B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6003B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv6003b.html"
     },
     {
@@ -2531,7 +2549,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 1366.0,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6002B_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6002B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv6002b.html"
     },
     {
@@ -2539,7 +2557,7 @@
      "sku": "246DVTOOL22",
      "category": "tool",
      "unit": "יח'",
-     "price": 417.01,
+     "price": 417.0,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVTOOL22_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvtool22.html"
     },
@@ -2548,8 +2566,8 @@
      "sku": "246DVSOFT16",
      "category": "material",
      "unit": "יח'",
-     "price": 385.92,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVSOFT16_1_1.jpg",
+     "price": 385.0,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVSOFT16_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvsoft16.html"
     },
     {
@@ -2557,8 +2575,8 @@
      "sku": "246DVBAG16",
      "category": "tool",
      "unit": "יח'",
-     "price": 477.37,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVBAG16_1_1.jpg",
+     "price": 477.0,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DVBAG16_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dvbag16.html"
     },
     {
@@ -3491,6 +3509,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/6545176-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-Bosch-GBH-185-LI\n"
     },
     {
+     "name": "גוף פטישון 24 מ\"מ ללא פחמים METABO 18V Metabo KH 18 LTX BL 24",
+     "sku": "8767005",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 890.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/19838863/show/3c6593920aa7303d08378f77abe971dc.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/8767005-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-24-%D7%9E-%D7%9E-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-METABO-18V-Metabo-KH-18-LTX-BL-24-%D7%9E%D7%98%D7%90%D7%91%D7%95-Metabo\n"
+    },
+    {
      "name": "גוף פטישון נטען 36V Multi-Volt מבית HiKOKI DH3628DA ביצועים מקצועיים בבטון",
      "sku": "8665660",
      "category": "tool",
@@ -3554,6 +3581,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/4172455-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%97%D7%A9%D7%9E%D7%9C%D7%99-26-%D7%9E-%D7%9E-HR2630X7-800W-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A4%D7%95%D7%98%D7%A8-%D7%90%D7%95%D7%98%D7%9E%D7%98%D7%99-%D7%9E%D7%A7%D7%99%D7%98%D7%94-Makita-Makita-%D7%9E%D7%A7%D7%99%D7%98%D7%94\n"
     },
     {
+     "name": "פטישון חשמלי EH810 T13621",
+     "sku": "7873735",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 275.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16431677/show/ce20848e1eaf6ca0b82c0cc40894a628.jpg",
+     "productUrl": "https://www.dror-tools.co.il  /items/7873735-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%97%D7%A9%D7%9E%D7%9C%D7%99-EH810-T13621-%D7%98%D7%A8%D7%92%D7%98-TARGET\n"
+    },
+    {
      "name": "גוף פטישון נטען DHR202Z 18V Makita מקיטה - גוף בלבד מפירוק סט",
      "sku": "DHR202Z",
      "category": "tool",
@@ -3594,7 +3630,7 @@
      "sku": "6329642",
      "category": "tool",
      "unit": "יח'",
-     "price": 765.0,
+     "price": 599.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13250487/show/b9ac4f927c81da503681472ee53d3135.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6329642-KHE-2645-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-3-%D7%9E%D7%A6%D7%91%D7%99%D7%9D-22-%D7%9E-%D7%9E-2-%D7%90%D7%99%D7%96%D7%9E%D7%9C%D7%99%D7%9D-800W-%D7%9E%D7%98%D7%90%D7%91%D7%95-Metabo\n"
     },
@@ -3711,7 +3747,7 @@
      "sku": "180-LI",
      "category": "tool",
      "unit": "יח'",
-     "price": 1321.0,
+     "price": null,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/8423160/show/70508ba4dd5c2c76c4a303dd19ac1376.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/4483470-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%A8%D7%90%D7%A9%D7%9C%D7%A1-%D7%9E%D7%98%D7%A2%D7%9F-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-BOSCH-GBH-180-LI-EC-4Ah-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3786,24 +3822,6 @@
      "price": 705.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5589419/show/7e810f545dee664ac045de3b58e87a9f.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3233540-%D7%A9%D7%95%D7%90%D7%91-%D7%90%D7%91%D7%A7-DX01-%D7%9E%D7%AA%D7%97%D7%91%D7%A8%D7%AA-%D7%9C%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-DHR232-DHR242-Makita-%D7%9E%D7%A7%D7%99%D7%98%D7%94\n"
-    },
-    {
-     "name": "פטישון נטען קומפקטי  + 2 סוללות BOSCH GBH 36V LI COMPACT 2Ah",
-     "sku": "COMPACT",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 3368.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5588978/show/36d7ec606c140849211ac2f222699433.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/3233285-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A7%D7%95%D7%9E%D7%A4%D7%A7%D7%98%D7%99-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-BOSCH-GBH-36V-LI-COMPACT-2Ah-%D7%91%D7%95%D7%A9-\n"
-    },
-    {
-     "name": "פטישון נטען 12v DH12DD + שתי סוללות 12V 4Ah + מטען מהיר",
-     "sku": "5812486",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 1814.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11936514/show/e7482d13edbf968e7ec7d9f5c242e72b.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/5812486-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-12v-DH12DD-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-12V-4Ah-%D7%9E%D7%98%D7%A2%D7%9F-%D7%9E%D7%94%D7%99%D7%A8-%D7%94%D7%99%D7%A7%D7%95%D7%A7%D7%99-%D7%94%D7%99%D7%98%D7%90%D7%A6-%D7%99\n"
     },
     {
      "name": "גיפט קארד | Gift Card",
@@ -4184,15 +4202,6 @@
      "productUrl": "https://www.dror-tools.co.il  /items/6066563-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-LAX600G-12V-Stabila-%D7%A1%D7%98%D7%91%D7%99%D7%9C%D7%94\n"
     },
     {
-     "name": "מד טווח לייזר מקצועי Bosch GLM 40-31 כולל סוללות ונרתיק",
-     "sku": "8722072",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 380.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32294387/show/649873e0d376abb275244f7a29543b27.jpg",
-     "productUrl": "https://www.dror-tools.co.il  /items/8722072-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-Bosch-GLM-40-31-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%95%D7%A0%D7%A8%D7%AA%D7%99%D7%A7-%D7%91%D7%95%D7%A9-\n"
-    },
-    {
      "name": "פלס לייזר ירוק GLL 18V-120-33 CG Professional",
      "sku": "7960283",
      "category": "tool",
@@ -4229,13 +4238,13 @@
      "productUrl": "https://www.dror-tools.co.il  /items/5822302-%D7%A8%D7%91-%D7%9E%D7%95%D7%93%D7%93-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-Fluke-179-%D7%A0%D7%A8%D7%AA%D7%99%D7%A7-c35-%D7%9E%D7%97%D7%96%D7%99%D7%A7-%D7%9E%D7%92%D7%A0%D7%98%D7%99-TPACK-%D7%91%D7%9E%D7%AA%D7%A0%D7%94-Fluke-%D7%A4%D7%9C%D7%95%D7%A7\n"
     },
     {
-     "name": "מברגה / מקדחה רוטטת נטענת בוש18V GSB 185 LI במזוודה + שתי סוללות 2AH ומטען תוצרת BOSCH",
-     "sku": "6137755",
+     "name": "מד טווח לייזר מקצועי Bosch GLM 40-31 כולל סוללות ונרתיק",
+     "sku": "8722072",
      "category": "tool",
      "unit": "יח'",
-     "price": 678.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32603200/show/f581afdd776207c8392a617ea1b7e47b.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/6137755-%D7%9E%D7%91%D7%A8%D7%92%D7%94-%D7%9E%D7%A7%D7%93%D7%97%D7%94-%D7%A8%D7%95%D7%98%D7%98%D7%AA-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-%D7%91%D7%95%D7%A918V-GSB-185-LI-%D7%91%D7%9E%D7%96%D7%95%D7%95%D7%93%D7%94-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-2AH-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%AA%D7%95%D7%A6%D7%A8%D7%AA-BOSCH\n"
+     "price": 380.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32294387/show/649873e0d376abb275244f7a29543b27.jpg",
+     "productUrl": "https://www.dror-tools.co.il  /items/8722072-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-Bosch-GLM-40-31-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%95%D7%A0%D7%A8%D7%AA%D7%99%D7%A7-%D7%91%D7%95%D7%A9-\n"
     },
     {
      "name": "Fluke 115 – רב מודד דיגיטלי True RMS",
@@ -4265,6 +4274,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/7453718-%D7%A8%D7%91-%D7%9E%D7%95%D7%93%D7%93-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-Fluke-179-%D7%9B%D7%95%D7%9C%D7%9C-%D7%96%D7%95%D7%92-%D7%A4%D7%A8%D7%95%D7%91%D7%99%D7%9D-%D7%9E%D7%A7%D7%95%D7%A8%D7%99%D7%99%D7%9D-Fluke-%D7%A4%D7%9C%D7%95%D7%A7\n"
     },
     {
+     "name": "פלס לייזר ירוק היקפי נטען 3 מעגלים 30 מטר כולל סוללה DeWALT DCE089D1G 12V 2Ah",
+     "sku": "DCE089D1G",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 2090.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13366516/show/0bd71fff7ddc2e59a255f399bb127a1a.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/3233106-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-%D7%94%D7%99%D7%A7%D7%A4%D7%99-%D7%A0%D7%98%D7%A2%D7%9F-3-%D7%9E%D7%A2%D7%92%D7%9C%D7%99%D7%9D-30-%D7%9E%D7%98%D7%A8-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A1%D7%95%D7%9C%D7%9C%D7%94-DeWALT-DCE089D1G-12V-2Ah-DeWalt-%D7%93%D7%99%D7%95%D7%95%D7%9C%D7%98\n"
+    },
+    {
      "name": "מד טווח לייזר 30 מטר עם כיסוי שקוף 363 KAPRO K-30",
      "sku": "K-30",
      "category": "tool",
@@ -4290,6 +4308,15 @@
      "price": 579.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/10910998/show/424c5098e308ce95e410483b8377e32d.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/3760795-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-%D7%A6%D7%9C%D7%91-50-%D7%9E%D7%98%D7%A8-%D7%A4%D7%99%D7%9C%D7%95%D7%A1-%D7%A2%D7%A6%D7%9E%D7%99-kapro-872G-prolaser-%D7%9B%D7%95%D7%9C%D7%9C-%D7%97%D7%A6%D7%95%D7%91%D7%94-Kapro-%D7%A7%D7%A4%D7%A8%D7%95-Kapro\n"
+    },
+    {
+     "name": "מברגה / מקדחה רוטטת נטענת בוש18V GSB 185 LI במזוודה + שתי סוללות 2AH ומטען תוצרת BOSCH",
+     "sku": "6137755",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 678.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/32603200/show/f581afdd776207c8392a617ea1b7e47b.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/6137755-%D7%9E%D7%91%D7%A8%D7%92%D7%94-%D7%9E%D7%A7%D7%93%D7%97%D7%94-%D7%A8%D7%95%D7%98%D7%98%D7%AA-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-%D7%91%D7%95%D7%A918V-GSB-185-LI-%D7%91%D7%9E%D7%96%D7%95%D7%95%D7%93%D7%94-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-2AH-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%AA%D7%95%D7%A6%D7%A8%D7%AA-BOSCH\n"
     },
     {
      "name": "פלס לייזר שלושה מעגלים ירוק מיני 3D | כולל מעמד ושלט 30 מטר 103200-004 Hunter",
@@ -4335,6 +4362,15 @@
      "price": 1664.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13232538/show/d3d616ec30ca523ef696386caf3f5b0c.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6323460-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-80-%D7%9E%D7%98%D7%A8-%D7%A2%D7%9D-%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%95%D7%96%D7%95%D7%9D-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-Laserliner-080-980A\n"
+    },
+    {
+     "name": "פלס לייזר ירוק 3 מעגלים 18V דגם DCLE34031N",
+     "sku": "7708812",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 2290.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16107059/show/17fa22a35b6359674822c4d21d26afda.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/7708812-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-3-%D7%9E%D7%A2%D7%92%D7%9C%D7%99%D7%9D-18V-%D7%93%D7%92%D7%9D-DCLE34031N-DeWalt-%D7%93%D7%99%D7%95%D7%95%D7%9C%D7%98\n"
     },
     {
      "name": "פלס דיגיטלי TECH 196 DL אורך 23 ס\"מ (9 אינצ",
@@ -4497,24 +4533,6 @@
      "price": 1025.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849129/show/c1b84b551c908a0319a3a40075bb917c.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580409-%D7%92%D7%9C%D7%90%D7%99-%D7%96%D7%A8%D7%9D-%D7%9E%D7%96%D7%9C%D7%92-Bosch-GFM-1000-15-Professional-%D7%91%D7%95%D7%A9-\n"
-    },
-    {
-     "name": "פלס לייזר צלב ירוק בוש BOSCH GLL 2-15G",
-     "sku": "6229562",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 895.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13056846/show/4cece24dfc546ba3cdf5f3cc30f2f697.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/6229562-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-%D7%99%D7%A8%D7%95%D7%A7-%D7%91%D7%95%D7%A9-BOSCH-GLL-2-15G\n"
-    },
-    {
-     "name": "פלס לייזר צלב 15 מטר פילוס עצמי BOSCH GLL3X",
-     "sku": "GLL3X",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 640.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5588625/show/e1c4766ba7cd6c7307f5f482cf70c16f.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/3233087-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-15-%D7%9E%D7%98%D7%A8-%D7%A4%D7%99%D7%9C%D7%95%D7%A1-%D7%A2%D7%A6%D7%9E%D7%99-BOSCH-GLL3X-%D7%91%D7%95%D7%A9-\n"
     }
    ]
   },
@@ -5531,7 +5549,7 @@
      "productUrl": "https://yashir-group.biz/products/מתקן-תופים-x-board-xb300-מתאם-לחבילות-כבל-copy"
     },
     {
-     "name": "מתקן תופים X BOARD XB500",
+     "name": "מתקן תופים מקצועי X-BOARD XB500",
      "sku": "rnp10136",
      "category": "material",
      "unit": "יח'",
@@ -6868,7 +6886,7 @@
      "category": "material",
      "unit": "יח'",
      "price": 254.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/el21.jpg?v=1730172394",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Futuristic_White_Air_Purifier_with_Cord.png?v=1794742935",
      "productUrl": "https://yashir-group.biz/products/מפזר-חום-לאמבטייה-2600w-לבן"
     },
     {
@@ -7670,15 +7688,6 @@
      "productUrl": "https://www.etzhaoren.co.il  /items/5037061-imp11\n"
     },
     {
-     "name": "מטען כפול מקיטה דגם 18V Makita DC18RD",
-     "sku": "5577505",
-     "category": "material",
-     "unit": "יח'",
-     "price": 550.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11193908/show/d29c426d0c8a80a81ddf07836a3ac180.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/5577505-makch2\n"
-    },
-    {
      "name": "מברגת אימפקט דיוולט DCF887/DCF887B DeWALT (גוף בלבד)",
      "sku": "3118373",
      "category": "tool",
@@ -7769,22 +7778,13 @@
      "productUrl": "https://www.etzhaoren.co.il  /items/5680797-Patishon8\n"
     },
     {
-     "name": "4 סטים מקדחים לפטישון בוליאון דגם BL005",
-     "sku": "8850183",
+     "name": "מברגת אימפקט העילית של מקיטה Makita XDT19Z (DTD172Z) 18V LXT",
+     "sku": "5640637",
      "category": "tool",
      "unit": "יח'",
-     "price": 200.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20248286/show/272af381dc81954613cfe99371e8763d.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/8850183-BL005\n"
-    },
-    {
-     "name": "סט מקדחים לפטישון בוליאון דגם BL005",
-     "sku": "8085034",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 100.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16914435/show/7c697e7bcd6ba6ead90f5b39bcbd027c.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/8085034-BL005\n"
+     "price": 600.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11371299/show/a9466048eae9b8222879e6d629732182.jpeg",
+     "productUrl": "https://www.etzhaoren.co.il  /items/5640637-%D7%9E%D7%91%D7%A8%D7%92%D7%AA-%D7%90%D7%99%D7%9E%D7%A4%D7%A7%D7%98-%D7%94%D7%A2%D7%99%D7%9C%D7%99%D7%AA-%D7%A9%D7%9C-%D7%9E%D7%A7%D7%99%D7%98%D7%94-Makita-XDT19Z-DTD172Z-18V-LXT\n"
     },
     {
      "name": "סט מקדחי קוני בוליאון דגם BL004",
@@ -7877,6 +7877,24 @@
      "productUrl": "https://www.etzhaoren.co.il  /items/8859136-%D7%A1%D7%98-%D7%9E%D7%A7%D7%93%D7%97%D7%99-%D7%9B%D7%95%D7%A1-10-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%9E%D7%99%D7%9C%D7%95%D7%95%D7%A7%D7%99-49-22-4095\n"
     },
     {
+     "name": "מקדח זכוכית 9מ\"מ WOKING - 754709",
+     "sku": "7877635",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 10.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16439748/show/990ae3259c0afaef6f7e7b5b08703d06.jpg",
+     "productUrl": "https://www.etzhaoren.co.il  /items/7877635--%D7%9E%D7%A7%D7%93%D7%97-%D7%96%D7%9B%D7%95%D7%9B%D7%99%D7%AA-9%D7%9E-%D7%9E-WOKING-754709\n"
+    },
+    {
+     "name": "סט 9 מקדחי כוס לברזל 756509",
+     "sku": "9005059",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 250.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20901149/show/af0ddbfa813ead47c1dfda2afa03ce0f.png",
+     "productUrl": "https://www.etzhaoren.co.il  /items/9005059-%D7%A1%D7%98-9-%D7%9E%D7%A7%D7%93%D7%97%D7%99-%D7%9B%D7%95%D7%A1-%D7%9C%D7%91%D7%A8%D7%96%D7%9C-756509-WOKIN\n"
+    },
+    {
      "name": "פלייר פטנט לפחים שפתיים רחבות \"10 ROHER דגם 1126500",
      "sku": "7535332",
      "category": "tool",
@@ -7884,15 +7902,6 @@
      "price": 70.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/15732806/show/4bef54b0e3ed541ac8a36f5422a12820.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/7535332-1126500\n"
-    },
-    {
-     "name": "חושף חוטים דגם KNIPEX 1660100SB",
-     "sku": "7771670",
-     "category": "material",
-     "unit": "יח'",
-     "price": 140.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16230331/show/6869847bf8d73a8ddfcc319a1016a577.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/7771670-%D7%97%D7%95%D7%A9%D7%A3-%D7%97%D7%95%D7%98%D7%99%D7%9D-%D7%93%D7%92%D7%9D-KNIPEX-1660100SB-%D7%A7%D7%A0%D7%99%D7%A4%D7%A7%D7%A1\n"
     },
     {
      "name": "פלייר KNIPEX דגם 0912240",
@@ -7983,6 +7992,15 @@
      "price": 200.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16227668/show/8d109d914658c33b7ac00d116e053c3a.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/7770730-0206180\n"
+    },
+    {
+     "name": "צבת דגם KNIPEX 50-210",
+     "sku": "7771754",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 100.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16230516/show/b83f24eeaca72ea1c9ab5cc5a8a8e4f3.png",
+     "productUrl": "https://www.etzhaoren.co.il  /items/7771754-%D7%A6%D7%91%D7%AA-%D7%93%D7%92%D7%9D-KNIPEX-50-210-%D7%A7%D7%A0%D7%99%D7%A4%D7%A7%D7%A1\n"
     }
    ]
   }
