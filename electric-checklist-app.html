@@ -376,6 +376,7 @@ const ICON_PATHS = {
   alertTriangle: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/>',
   chevronUp: '<path d="M6 15l6-6 6 6"/>',
   chevronDown: '<path d="M6 9l6 6 6-6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   grip: '<circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
   camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z"/><circle cx="12" cy="13.5" r="3.3"/>',
 };
@@ -439,7 +440,7 @@ function blankSite(base) {
     id: uid(), name: base.name || "", customer: base.customer || "", phone: base.phone || "",
     address: base.address || "", visitDate: base.visitDate || "", requirements: base.requirements || "",
     firstImpressions: base.firstImpressions || "", createdAt: Date.now(),
-    plans: [], tasks: [], equipment: [], stages: [],
+    plans: [], tasks: [], equipment: [], stages: [], zones: [],
   };
 }
 function progressOf(site) {
@@ -459,7 +460,7 @@ function syncStageFromTasks(site, stageId) {
 
 /* ---------------- global state ---------------- */
 function freshSuggestions() {
-  return { loading: false, stages: [], tasks: [], stagesChecked: new Set(), tasksChecked: new Set() };
+  return { loading: false, ran: false, zonePlan: null, zoneSel: null, tplSel: null, stages: [], tasks: [], stagesChecked: new Set(), tasksChecked: new Set() };
 }
 
 function parseListLines(text) {
@@ -476,78 +477,358 @@ function alreadyCovered(text, existingItems) {
   if (!norm) return false;
   return existingItems.some((it) => {
     const en = normalizeForCompare(it.text);
-    return en && (en === norm || en.includes(norm) || norm.includes(en));
+    return en.length >= 4 && (en === norm || en.includes(norm) || norm.includes(en));
   });
 }
+function findSimilarItem(text, items) {
+  const norm = normalizeForCompare(text);
+  if (!norm) return null;
+  return items.find((it) => normalizeForCompare(it.text) === norm)
+    || items.find((it) => {
+      const en = normalizeForCompare(it.text);
+      return en.length >= 4 && (en.includes(norm) || norm.includes(en));
+    })
+    || null;
+}
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-const TOPIC_RULES = [
-  { key: "safety", test: /בטיחות|מסוכן|סכנה|פגום|חשוף|קרע|ישן מאוד/,
-    taskText: "לטפל בממצא הבטיחות שזוהה בסיור",
-    stageText: "טיפול בממצא בטיחות שזוהה בסיור הראשוני" },
-  { key: "panel", test: /לוח חשמל|לוח ראשי|ארון חשמל|מפסק ראשי|פחת/,
-    taskText: "לבדוק ולתעד את מצב הלוח הקיים",
-    stageText: "בדיקת מצב הלוח הקיים והחלטה על שדרוג או החלפה" },
-  { key: "power", test: /הספק|עומס|אמפר|קילוואט|\bkw\b|תלת פאזי|חד פאזי/i,
-    taskText: "לבדוק את גודל החיבור הקיים ואת ההספק הזמין" },
-  { key: "connection", test: /חיבור קיים לחברת חשמל|חברת חשמל|מונה חשמל/,
-    taskText: "לבדוק את סטטוס החיבור הקיים לחברת החשמל" },
-  { key: "sockets", test: /שקע/,
-    taskText: "למפות את מיקומי השקעים הנדרשים" },
-  { key: "lighting", test: /תאורה|גוף תאורה|נורה|ספוט|מנורה/,
-    taskText: "למפות ולהזמין גופי תאורה בהתאם לצורך" },
-  { key: "ac", test: /מזגן|מזגנים|מיזוג/,
-    taskText: "לבדוק דרישות חשמל למיזוג אוויר" },
-  { key: "water_heater", test: /דוד|בוילר|חימום מים/,
-    taskText: "לבדוק דרישות חשמל לדוד או למערכת חימום" },
-  { key: "generator", test: /גנרטור|\bups\b|גיבוי חשמל/i,
-    taskText: "לבדוק אפשרות לגיבוי חשמל או גנרטור" },
-  { key: "smart_home", test: /בית חכם|אוטומציה|שליטה מרחוק/,
-    taskText: "לבדוק דרישות תשתית לבית חכם או אוטומציה" },
-  { key: "outdoor", test: /גינה|חצר|בריכה|(?:^|\s)חוץ(?:\s|$)/,
-    taskText: "לבדוק דרישות חשמל חיצוני (עמידות למים, תאורת חוץ)" },
-  { key: "kitchen", test: /מטבח/,
-    taskText: "למפות דרישות חשמל למטבח (סעפות ייעודיות)" },
-  { key: "access", test: /גישה|מפתח|חניה|מעלית/,
-    taskText: "לתאם עם הלקוח גישה ופרטים לוגיסטיים לאתר" },
-  { key: "renovation", test: /שיפוץ|שיפוצים|הריסה|קיר|טיח|שלד/,
-    stageText: "תיאום עבודה מול קבלנים אחרים באתר" },
-  { key: "budget", test: /תקציב|הצעת מחיר|עלות/,
-    taskText: "להכין הצעת מחיר מפורטת ללקוח" },
+/* ---------------- zones (floors / areas): data helpers ---------------- */
+function zonesOf(site) { return (site && site.zones) || []; }
+function zoneById(site, id) { return zonesOf(site).find((z) => z.id === id) || null; }
+
+function addZonesToSite(site, names) {
+  site.zones = site.zones || [];
+  let added = 0;
+  names.forEach((name) => {
+    const n = (name || "").trim();
+    if (!n) return;
+    if (site.zones.some((z) => normalizeForCompare(z.name) === normalizeForCompare(n))) return;
+    site.zones.push({ id: uid(), name: n });
+    added++;
+  });
+  return added;
+}
+function removeZone(site, zoneId) {
+  site.zones = zonesOf(site).filter((z) => z.id !== zoneId);
+  ["tasks", "stages"].forEach((k) => {
+    site[k] = (site[k] || []).map((it) => (it.zoneId === zoneId ? { ...it, zoneId: null } : it));
+  });
+}
+function itemExistsInZone(list, text, zoneId) {
+  const norm = normalizeForCompare(text);
+  return list.some((it) => (it.zoneId || null) === (zoneId || null) && normalizeForCompare(it.text) === norm);
+}
+function cloneItemToZone(site, key, src, zoneId) {
+  const copy = { ...src, id: uid(), done: false, zoneId: zoneId || null };
+  copy.requiredEquipment = (src.requiredEquipment || []).map((r) => ({ ...r }));
+  if (key === "tasks") {
+    copy.closeDate = "";
+    copy.closeTime = "";
+    copy.closeNote = "";
+    const srcStage = src.stageId ? (site.stages || []).find((s) => s.id === src.stageId) : null;
+    if (srcStage && srcStage.zoneId && srcStage.zoneId !== zoneId) {
+      const sibling = (site.stages || []).find((s) => s.zoneId === zoneId && normalizeForCompare(s.text) === normalizeForCompare(srcStage.text));
+      if (sibling) copy.stageId = sibling.id;
+    }
+  }
+  return copy;
+}
+function duplicateItems(site, key, ids, zoneIds) {
+  const sources = ids.map((id) => (site[key] || []).find((i) => i.id === id)).filter(Boolean);
+  let created = 0;
+  zoneIds.forEach((zid) => {
+    sources.forEach((src) => {
+      if (itemExistsInZone(site[key], src.text, zid)) return;
+      site[key] = [...site[key], cloneItemToZone(site, key, src, zid)];
+      created++;
+    });
+  });
+  if (key === "tasks") {
+    new Set((site.tasks || []).map((t) => t.stageId).filter(Boolean)).forEach((id) => syncStageFromTasks(site, id));
+  }
+  return created;
+}
+function suggestionTargets(t, selectedIds) {
+  if (t.zoneIds && t.zoneIds.length) return t.zoneIds;
+  if (t.perZone && selectedIds.length) return selectedIds;
+  return [null];
+}
+
+/* ---------------- analysis engine ---------------- */
+const PHASES = {
+  plan: "תכנון והזמנת חומר",
+  infra: "התקנת צנרת ותשתית",
+  cables: "משיכת כבלים",
+  panels: "התקנת לוחות חשמל",
+  endpoints: "חיבור נקודות קצה",
+  test: "בדיקות ואישור חשמלאי בודק",
+  handover: "מסירה ללקוח",
+};
+const PHASE_ORDER = Object.keys(PHASES).map((k) => PHASES[k]);
+
+const HEB_NUM = { "אחת": 1, "שתי": 2, "שתיים": 2, "שלוש": 3, "ארבע": 4, "חמש": 5, "שש": 6, "שבע": 7, "שמונה": 8, "תשע": 9, "עשר": 10 };
+const ORDINAL_ALIASES = { 1: ["ראשונה", "א"], 2: ["שנייה", "שניה", "ב"], 3: ["שלישית", "ג"], 4: ["רביעית", "ד"], 5: ["חמישית", "ה"], 6: ["שישית", "ו"] };
+const SCOPE_ALL_RE = /בכל\s+(ה)?קומות|בכל\s+קומה|כל\s+הקומות|לכל\s+קומה|בכל\s+הדירות|בכל\s+דירה|בכל\s+חדר|בכל\s+החדרים|בכל\s+האזורים/;
+
+function hasHebWord(text, word) {
+  return new RegExp("(^|[^א-ת])[בהולמכש]{0,2}" + escapeRegex(word) + "(?![א-ת])").test(text);
+}
+
+function detectZonePlan(text) {
+  let n = null;
+  let m = text.match(/(\d{1,2})\s+קומות/);
+  if (m) n = parseInt(m[1], 10);
+  else {
+    m = text.match(/(אחת|שתי|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר)\s+קומות/);
+    if (m) n = HEB_NUM[m[1]];
+  }
+  const structural = ["מרתף", "גג", "חדר מדרגות", "חניה", "לובי", "מחסן"].filter((w) => hasHebWord(text, w));
+  const yard = ["גינה", "חצר"].filter((w) => hasHebWord(text, w));
+  const names = [];
+  if (n && n >= 2 && n <= 20) {
+    if (/קרקע/.test(text)) {
+      names.push("קרקע");
+      const upper = /כולל\s+(קומת\s+)?קרקע/.test(text) ? n - 1 : n;
+      for (let i = 1; i <= upper; i++) names.push("קומה " + i);
+    } else {
+      for (let i = 1; i <= n; i++) names.push("קומה " + i);
+    }
+    structural.forEach((w) => names.push(w));
+    yard.forEach((w) => names.push(w));
+  } else if (structural.length >= 2) {
+    structural.forEach((w) => names.push(w));
+    yard.forEach((w) => names.push(w));
+  }
+  return names.length >= 2 ? names.slice(0, 24) : null;
+}
+
+function zoneAliases(z) {
+  const name = normalizeForCompare(z.name);
+  const out = [name];
+  const m = name.match(/^קומה\s*(\d+)$/);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    out.push("קומה " + n);
+    (ORDINAL_ALIASES[n] || []).forEach((o) => out.push("קומה " + o));
+  }
+  if (name === "קרקע") out.push("קומת קרקע", "קומה 0");
+  return out;
+}
+function zoneMentioned(normLine, z) {
+  return zoneAliases(z).some((a) =>
+    new RegExp("(^|[^א-ת0-9])[בהולמכש]{0,2}" + escapeRegex(a) + "(?![א-ת0-9])").test(normLine));
+}
+function lineScope(line, zones) {
+  const norm = normalizeForCompare(line);
+  return {
+    all: SCOPE_ALL_RE.test(norm),
+    ids: zones.filter((z) => zoneMentioned(norm, z)).map((z) => z.id),
+  };
+}
+function findQty(lines, nounPattern) {
+  const re = new RegExp("(\\d{1,3})\\s*(?:יח[׳']?|יחידות)?\\s*(?:" + nounPattern + ")");
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(re);
+    if (m) return parseInt(m[1], 10);
+  }
+  return null;
+}
+
+const ANALYSIS_RULES = [
+  { key: "safety", test: /בטיחות|מסוכן|סכנה|סכנת|פגום|חשוף|חוטים\s+חשופים|התחשמל|ניצוצות|שרוף|מתחמם/,
+    task: "טיפול בממצא הבטיחות שנמצא בסיור", perZone: false },
+  { key: "panel", test: /לוח\s+(חשמל|ראשי|משני|קומתי|דירתי)|ארון\s+חשמל|מפסק\s+ראשי|לוחות/,
+    task: "בדיקת מצב הלוח הקיים וצילומו",
+    variants: [{ re: /החלפ|חדש|שדרוג|הגדל|להתקין|הקמ/, task: "החלפה / שדרוג לוח חשמל" }],
+    phase: PHASES.panels, perZone: false },
+  { key: "grounding", test: /הארקה|הארקות|פחת/,
+    task: "בדיקת הארקה ומפסק פחת",
+    variants: [{ re: /חסר|אין|להתקין|להוסיף|לא\s+תקין/, task: "התקנה / תיקון הארקה ומפסק פחת" }],
+    phase: PHASES.test, perZone: false },
+  { key: "connection", test: /חברת\s+חשמל|חיבור\s+(קיים|חדש|תלת|חד)|מונה|תלת\s*פאזי|חד\s*פאזי|הספק|אמפר|גודל\s+חיבור|\bkw\b/i,
+    task: "בדיקת גודל החיבור וההספק הזמין",
+    variants: [{ re: /הגדל|שדרוג\s+חיבור|חיבור\s+חדש|מונה\s+חדש/, task: "תיאום הגדלת חיבור מול חברת החשמל" }],
+    phase: PHASES.plan, perZone: false },
+  { key: "cabling", test: /צנרת|שרשור|חפירה|חריצה|חציבה|תעלות|תעלה|משיכת\s+כבל|כבילה|הנחת\s+כבל|תשתית\s+חשמל/,
+    task: "הכנת צנרת ומשיכת כבלים", phase: PHASES.infra, perZone: true },
+  { key: "sockets", test: /שקע|שקעים|נקודות\s+כוח|נקודת\s+כוח/,
+    task: "התקנת / החלפת שקעים",
+    variants: [
+      { re: /החלפ/, task: "החלפת שקעים" },
+      { re: /הוספ|תוספת|חדש|להתקין|נקודות\s+חדשות/, task: "הוספת שקעים" },
+    ],
+    qty: "שקעים|נקודות\\s+כוח", phase: PHASES.endpoints, perZone: true },
+  { key: "lighting", test: /תאורה|גופי\s+תאורה|ספוט|נורה|נורות|מנורה|מנורות|פסי\s+תאורה/,
+    task: "התקנת גופי תאורה",
+    variants: [
+      { re: /החלפ|לד|led/i, task: "החלפת גופי תאורה" },
+      { re: /הוספ|חדש|תוספת|להתקין/, task: "הוספת נקודות תאורה" },
+    ],
+    qty: "גופי\\s+תאורה|ספוטים|נקודות\\s+תאורה|מנורות", phase: PHASES.endpoints, perZone: true },
+  { key: "switches", test: /מפסק(?!\s+(ראשי|פחת))|מפסקים|מתג|מתגים|דימר|דימרים/,
+    task: "התקנת מפסקים ודימרים", phase: PHASES.endpoints, perZone: true },
+  { key: "comms", test: /תקשורת|אינטרנט|ראוטר|cat\s?[56]|סיבים|סיב\s+אופטי|wifi|wi-fi|אנטנה|טלוויזיה|טלויזיה|נקודות\s+רשת/i,
+    task: "משיכת כבלי תקשורת ורשת", phase: PHASES.infra, perZone: true },
+  { key: "shutters", test: /תריס|תריסים|וילון\s+חשמלי/,
+    task: "הכנת חיבור לתריסים חשמליים", phase: PHASES.endpoints, perZone: true },
+  { key: "security", test: /אינטרקום|פעמון|מצלמות|מצלמה|אזעקה|גלאי|גלאים|מערכת\s+אבטחה/,
+    task: "התקנת מערכות אבטחה ואינטרקום", phase: PHASES.endpoints, perZone: false },
+  { key: "ac", test: /מזגן|מזגנים|מיזוג|מיני\s+מרכזי/,
+    task: "הכנת קו חשמל ייעודי למזגנים", qty: "מזגנים|יחידות", phase: PHASES.infra, perZone: false },
+  { key: "water_heater", test: /דוד|בוילר|חימום\s+מים|גוף\s+חימום/,
+    task: "הכנת חיבור חשמל לדוד / חימום מים", phase: PHASES.endpoints, perZone: false },
+  { key: "kitchen", test: /מטבח|כיריים|תנור|מדיח|פלטה/,
+    task: "הכנת קווים ייעודיים למטבח (תנור, כיריים, מדיח)", phase: PHASES.infra, perZone: false },
+  { key: "outdoor", test: /גינה|חצר|בריכה|גדר|שער|תאורת\s+חוץ|חשמל\s+חיצוני/,
+    task: "התקנת חשמל חיצוני (אטום למים)", phase: PHASES.endpoints, perZone: false },
+  { key: "ev", test: /עמדת\s+טעינה|טעינה\s+לרכב|רכב\s+חשמלי|\bev\b/i,
+    task: "הכנת קו ייעודי ועמדת טעינה לרכב חשמלי", phase: PHASES.infra, perZone: false },
+  { key: "solar", test: /סולארי|סולרי|פאנלים\s+סולאריים|פוטו[\s-]?וולט/,
+    task: "תיאום והתקנת מערכת סולארית", phase: PHASES.plan, perZone: false },
+  { key: "generator", test: /גנרטור|\bups\b|גיבוי\s+חשמל/i,
+    task: "בדיקת אפשרות לגיבוי חשמל / גנרטור", phase: PHASES.plan, perZone: false },
+  { key: "smart_home", test: /בית\s+חכם|אוטומציה|שליטה\s+מרחוק|knx/i,
+    task: "תכנון תשתית לבית חכם", phase: PHASES.plan, perZone: false },
+  { key: "access", test: /גישה|מפתח|מפתחות|חניה|מעלית|קוד\s+כניסה|ועד\s+בית/,
+    task: "תיאום גישה לאתר (מפתחות, חניה, מעלית)", perZone: false },
+  { key: "coordination", test: /שיפוץ|הריסה|טיח|ריצוף|גבס|קבלן|קבלנים|אינסטלטור|נגר|מסגר|אדריכל|מעצב/,
+    task: "תיאום מועדים מול קבלנים ובעלי מקצוע אחרים באתר", perZone: false },
+  { key: "schedule", test: /מועד|תאריך|דחוף|עד\s+(סוף|תחילת)|בתוך\s+\d+|כניסה\s+לדירה|מסירת\s+מפתח|להתחיל/,
+    task: "תיאום מועד תחילת עבודה עם הלקוח", requiresDateTime: true, perZone: false },
+  { key: "budget", test: /תקציב|הצעת\s+מחיר|עלות|מחיר/,
+    task: "הכנת הצעת מחיר מפורטת ללקוח", perZone: false },
+  { key: "inspection", test: /חשמלאי\s+בודק|אישור\s+חשמל|טופס\s+4|תעודת\s+גמר|אישור\s+חיבור/,
+    task: "תיאום חשמלאי בודק וקבלת אישור", phase: PHASES.test, requiresDateTime: true, perZone: false },
 ];
 
-function localHeuristicSuggestions(site) {
-  const allLines = [...parseListLines(site.requirements), ...parseListLines(site.firstImpressions)];
-  const fullText = allLines.join(" ");
+
+/* ---------------- work templates (draft knowledge base - to be reviewed by the electrician) ---------------- */
+// t: [text, perZone?, requiresDateTime?]   verify=true marks items that rely on regulations/standards and should be confirmed
+const WORK_TEMPLATES = [
+  { key: "apartment", name: "דירה חדשה / שיפוץ מלא",
+    detect: /דירה\s+חדשה|שיפוץ\s+(מלא|כללי|יסודי)|שיפוץ\s+דירה|חשמל\s+לדירה|דירת\s+\S+\s+חדרים/,
+    phases: {
+      plan: [["סיור מדידות והגדרת מיקום הנקודות עם הלקוח"], ["תכנון סכמת הלוח והמעגלים"], ["הכנת רשימת חומרים והזמנה"], ["תיאום לוח זמנים מול קבלן ומעצב", false, true]],
+      infra: [["סימון נקודות על הקירות והרצפה", true], ["חריצה וקידוח לצנרת", true], ["הנחת צנרת וקופסאות בחדר", true], ["הכנת צנרת לתקשורת וטלוויזיה"], ["הכנת צנרת למזגנים ותריסים"]],
+      cables: [["משיכת כבלים למעגלי כוח ותאורה בחדר", true], ["משיכת כבלי תקשורת בחדר", true], ["משיכת קווים ייעודיים: תנור, כיריים, מדיח, כביסה, דוד"]],
+      panels: [["התקנת הלוח הדירתי"], ["חיווט הלוח, מפסקים ופחת"], ["שילוט ותיעוד המעגלים בלוח"]],
+      endpoints: [["התקנת שקעים ומפסקים בחדר", true], ["התקנת גופי תאורה בחדר", true], ["חיבור מזגנים ותריסים"], ["חיבור מכשירי חשמל במטבח ובמקלחות"]],
+      test: [["בדיקת רציפות והארקה", false, false, true], ["בדיקת פחת ותקינות מעגלים", false, false, true], ["הזמנת חשמלאי בודק", false, true, true], ["תיקון ליקויים מהבדיקה"]],
+      handover: [["הדרכת לקוח ומסירת הלוח"], ["מסירת סכמה מעודכנת ותמונות תשתיות"]],
+    } },
+  { key: "panel", name: "לוח חשמל והגדלת חיבור",
+    detect: /החלפת\s+לוח|שדרוג\s+לוח|הגדלת\s+חיבור|לוח\s+חדש|הגדלה\s+(ל|מ)|לוח\s+ישן|שדרוג\s+חיבור/,
+    phases: {
+      plan: [["צילום ותיעוד הלוח הקיים"], ["בדיקת גודל החיבור וההספק הנדרש"], ["חישוב עומסים ובחירת מפסק ראשי וכבלי הזנה"], ["הגשת בקשה והגדלת חיבור מול חברת החשמל", false, false, true], ["תיאום מועד הפסקת חשמל עם הלקוח", false, true], ["הזמנת לוח ומפסקים"]],
+      panels: [["סימון וזיהוי כל המעגלים הקיימים"], ["ניתוק והוצאת הלוח הישן"], ["התקנת הלוח החדש וחיבור ההזנה"], ["חיבור המעגלים והתקנת פחת"], ["שילוט ותיעוד המעגלים"]],
+      test: [["בדיקת הארקה ורציפות", false, false, true], ["בדיקת פחת", false, false, true], ["הפעלה מחדש יחד עם הלקוח"], ["הזמנת חשמלאי בודק וקבלת אישור", false, true, true]],
+      handover: [["מסירת סכמת לוח מעודכנת"]],
+    } },
+  { key: "commercial", name: "בניין רב-קומות / משרדים / מסחרי",
+    detect: /רב\s*קומות|בניין\s+(חדש|משרדים|מגורים)|משרדים|מבנה\s+מסחרי|מסחרי|קומות\s+משרדים/,
+    phases: {
+      plan: [["סיור מדידות ותיאום מול אדריכל ומתכנן חשמל"], ["בדיקת סכמה חד-קווית ותכנון לוחות קומתיים"], ["תיאום תעלות ומעברים מול שאר המקצועות"], ["הזמנת חומרים ולוח זמנים לאספקה לפי קומות"]],
+      infra: [["התקנת תעלות ומגשי כבלים בקומה", true], ["הנחת צנרת וקופסאות בקומה", true], ["שרוולים ואטימת מעברים בקומה", true, false, true], ["התקנת עמודים עולים ללוחות הקומתיים"]],
+      cables: [["משיכת כבלי הזנה ללוח הקומתי", true], ["משיכת כבלי כוח ותאורה בקומה", true], ["כבילת תקשורת ורשת בקומה", true]],
+      panels: [["התקנת לוח קומתי", true], ["חיווט הלוח ושילוט המעגלים", true], ["השלמת הלוח הראשי וחדר החשמל"]],
+      endpoints: [["התקנת שקעים ומפסקים בקומה", true], ["התקנת גופי תאורה ותאורת חירום בקומה", true], ["חיבור מיזוג, אוורור ומערכות בטיחות", true]],
+      test: [["בדיקה פנימית של הקומה לפני הזמנת הבודק", true], ["בדיקת הארקות ומדידת התנגדות", false, false, true], ["תיאום חשמלאי בודק ובדיקת מערכות חירום", false, true, true], ["תיקון ליקויים מהבדיקה", true]],
+      handover: [["מסירת תיק מתקן: סכמות, בדיקות ותמונות"]],
+    } },
+];
+
+function detectTemplates(text) {
+  return WORK_TEMPLATES.filter((t) => t.detect.test(text)).map((t) => t.key);
+}
+
+function analyzeSite(site, tplSel) {
+  const zones = zonesOf(site);
+  const lines = [...parseListLines(site.requirements), ...parseListLines(site.firstImpressions)];
+  const zonePlan = zones.length === 0 ? detectZonePlan(lines.join("\n")) : null;
   const existingTasks = site.tasks || [];
   const existingStages = site.stages || [];
+  const tasks = [];
+  const usedPhases = new Set();
+  const matchedLineIdx = new Set();
+
+  ANALYSIS_RULES.forEach((rule) => {
+    const matched = [];
+    lines.forEach((l, i) => {
+      if (rule.test.test(l)) { matched.push(l); matchedLineIdx.add(i); }
+    });
+    if (!matched.length) return;
+
+    let text = rule.task;
+    if (rule.variants) {
+      const hits = rule.variants.filter((v) => matched.some((l) => v.re.test(l)));
+      if (hits.length === 1) text = hits[0].task;
+    }
+
+    let scopeAll = false;
+    const idSet = new Set();
+    matched.forEach((l) => {
+      const sc = lineScope(l, zones);
+      if (sc.all) scopeAll = true;
+      sc.ids.forEach((id) => idSet.add(id));
+    });
+    const explicit = !scopeAll && idSet.size > 0 ? Array.from(idSet) : null;
+    const perZone = scopeAll || !!rule.perZone;
+
+    if (rule.qty && !perZone && (!explicit || explicit.length === 1)) {
+      const q = findQty(matched, rule.qty);
+      if (q) text = text + " (" + q + ")";
+    }
+
+    const targets = explicit || (perZone && zones.length ? zones.map((z) => z.id) : [null]);
+    const covered = targets.every((zid) =>
+      alreadyCovered(text, existingTasks.filter((t) => (t.zoneId || null) === zid)));
+    if (covered) return;
+
+    tasks.push({
+      text, perZone, zoneIds: explicit, stageText: rule.phase || null,
+      requiresDateTime: !!rule.requiresDateTime, raw: false,
+    });
+    if (rule.phase) usedPhases.add(rule.phase);
+  });
+
+  const detectedTemplates = detectTemplates(lines.join(" "));
+  const chosenTpl = tplSel ? Array.from(tplSel) : detectedTemplates;
+  const tplTasks = [];
+  const seen = tasks.map((t) => ({ text: t.text, zoneId: null }));
+  WORK_TEMPLATES.filter((t) => chosenTpl.includes(t.key)).forEach((tpl) => {
+    Object.keys(tpl.phases).forEach((pk) => {
+      tpl.phases[pk].forEach((e) => {
+        const text = e[0];
+        if (alreadyCovered(text, existingTasks) || alreadyCovered(text, seen) || alreadyCovered(text, tplTasks)) return;
+        tplTasks.push({ text, perZone: !!e[1], zoneIds: null, stageText: PHASES[pk], requiresDateTime: !!e[2], verify: !!e[3], raw: false, tpl: tpl.name });
+        usedPhases.add(PHASES[pk]);
+      });
+    });
+  });
 
   const stages = [];
-  const tasks = [];
-
-  TOPIC_RULES.forEach((rule) => {
-    if (!rule.test.test(fullText)) return;
-    if (rule.taskText && tasks.length < 10 && !alreadyCovered(rule.taskText, existingTasks) && !tasks.includes(rule.taskText)) {
-      tasks.push(rule.taskText);
-    }
-    if (rule.stageText && stages.length < 8 && !alreadyCovered(rule.stageText, existingStages) && !stages.includes(rule.stageText)) {
-      stages.push(rule.stageText);
-    }
+  PHASE_ORDER.forEach((p) => {
+    const needed = usedPhases.has(p) || p === PHASES.plan || p === PHASES.test || p === PHASES.handover;
+    if (needed && !alreadyCovered(p, existingStages)) stages.push({ text: p });
   });
 
-  // Baseline process stages that make sense for most electrical projects —
-  // added only if there's room and they're not already covered.
-  ["סקירת דרישות הלקוח ואישור היקף העבודה", "הזמנת חומרים וציוד נדרש",
-   "בדיקות חשמל ואישור חשמלאי בודק", "מסירה ללקוח וסיכום עבודה"].forEach((s) => {
-    if (stages.length < 8 && !alreadyCovered(s, existingStages) && !stages.includes(s)) stages.push(s);
+  const extras = [];
+  lines.forEach((l, i) => {
+    if (matchedLineIdx.has(i)) return;
+    if (l.length < 6 || l.length > 110) return;
+    if (/\d+\s+קומות|^\s*קומה\s*\d+\s*$/.test(l)) return;
+    if (alreadyCovered(l, existingTasks)) return;
+    extras.push({ text: l, perZone: false, zoneIds: null, stageText: null, requiresDateTime: false, raw: true });
   });
 
-  return { stages: stages.slice(0, 8), tasks: tasks.slice(0, 10) };
+  return { zonePlan, stages, detectedTemplates, tasks: [...tasks.slice(0, 16), ...tplTasks.slice(0, 60), ...extras.slice(0, 8)] };
 }
+
 
 const state = {
   loading: true, sites: [], view: "home", activeSite: null, errorMsg: "", saving: false, search: "",
   wizard: { step: 0, form: emptyForm() },
-  detail: { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" } },
+  detail: { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" }, zoneFilter: "all", addZone: null, duplicating: null },
   siteCache: {},
   backup: { open: false },
   cloudMode: false,
@@ -853,7 +1134,7 @@ async function openSite(id) {
   if (state.siteCache[id]) {
     state.activeSite = state.siteCache[id];
     state.view = "detail";
-    state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" } };
+    state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" }, zoneFilter: "all", addZone: null, duplicating: null };
     render();
     return;
   }
@@ -869,7 +1150,7 @@ async function openSite(id) {
   state.siteCache[id] = data;
   state.activeSite = data;
   state.view = "detail";
-  state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" } };
+  state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" }, zoneFilter: "all", addZone: null, duplicating: null };
   render();
 }
 
@@ -1015,7 +1296,7 @@ async function createSiteFromWizard(form) {
   state.siteCache[site.id] = site;
   state.activeSite = site;
   state.view = "detail";
-  state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" } };
+  state.detail = { tab: "overview", editing: false, editForm: null, confirmDelete: false, suggestions: freshSuggestions(), addingEquipmentFor: null, closingTaskId: null, closingDraft: { note: "", date: "", time: "" }, zoneFilter: "all", addZone: null, duplicating: null };
   state.saving = false;
 
   if (!res.ok || !idxRes.ok) {
@@ -1066,9 +1347,10 @@ function renderDetail() {
   const body = h("div", { class: "detail-body" });
   if (d.tab === "overview") body.appendChild(overviewTab(site));
   if (d.tab === "plans") body.appendChild(plansSection(site));
+  if (d.tab === "tasks") body.appendChild(smartSuggestionsPanel(site));
   if (d.tab === "tasks") body.appendChild(checklistSection({
     title: "רשימת משימות", iconName: "checkSquare", items: site.tasks, key: "tasks",
-    reorderable: true, withEquipmentLink: true, withStageLink: true, withCloseRequirements: true, withPhotoCapture: true,
+    reorderable: true, withEquipmentLink: true, withStageLink: true, withCloseRequirements: true, withPhotoCapture: true, withZones: true,
     onAfterToggle: (item) => syncStageFromTasks(state.activeSite, item.stageId),
     onAfterDelete: (item) => syncStageFromTasks(state.activeSite, item.stageId),
   }));
@@ -1079,6 +1361,7 @@ function renderDetail() {
   if (d.editing) screen.appendChild(editSheet(site, d));
   if (d.confirmDelete) screen.appendChild(deleteConfirm(site));
   if (d.closingTaskId) screen.appendChild(taskCloseModal(site));
+  if (d.duplicating) screen.appendChild(duplicateSheet(site));
 
   return screen;
 }
@@ -1098,8 +1381,131 @@ function overviewTab(site) {
   wrap.appendChild(h("h3", { class: "field-label" }, "רשמים ראשוניים מהאתר"));
   wrap.appendChild(h("p", { style: "font-size:14px;color:#C7CCD4;line-height:1.6;white-space:pre-wrap;margin:0;" }, site.firstImpressions || "לא הוזנו רשמים."));
 
+  wrap.appendChild(zonesCard(site));
   wrap.appendChild(h("button", { class: "delete-link", onclick: () => { state.detail.confirmDelete = true; render(); } }, icon("trash", { size: 14 }), "מחק אתר זה"));
   return wrap;
+}
+
+
+/* ---------------- zones (floors / areas) UI ---------------- */
+function zoneChipBtn(label, active, onclick) {
+  return h("button", {
+    style: `flex-shrink:0;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;border:1px solid ${active ? "rgba(245,165,36,.55)" : "var(--border2)"};background:${active ? "rgba(245,165,36,.14)" : "none"};color:${active ? "var(--amber)" : "var(--muted)"};`,
+    onclick,
+  }, label);
+}
+
+function zonesCard(site) {
+  const card = h("div", { class: "review-card", style: "margin-top:16px;" });
+  card.appendChild(h("div", { class: "section-title", style: "margin-bottom:6px;" }, icon("mapPin", { size: 15 }), h("h3", {}, "קומות ואזורים")));
+  card.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 10px;" },
+    "הגדר פעם אחת את הקומות באתר, ואז אפשר להוסיף או לשכפל משימות לכל הקומות בלחיצה אחת."));
+  const zones = zonesOf(site);
+  if (zones.length) {
+    const chips = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" });
+    zones.forEach((z) => {
+      chips.appendChild(h("span", { style: "display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 6px 4px 10px;border-radius:999px;border:1px solid var(--border2);color:var(--text);" },
+        z.name,
+        h("button", { class: "icon-btn", style: "padding:2px;", title: "הסר אזור", onclick: () => { removeZone(state.activeSite, z.id); if (state.detail.zoneFilter === z.id) state.detail.zoneFilter = "all"; persistUpdatedSite(state.activeSite); } }, icon("x", { size: 12 }))));
+    });
+    card.appendChild(chips);
+  }
+  const addRow = h("div", { class: "add-row" });
+  const nameField = textInput({ placeholder: "שם אזור (למשל מרתף)" });
+  const doAdd = () => { if (addZonesToSite(state.activeSite, [nameField.value])) persistUpdatedSite(state.activeSite); };
+  nameField.addEventListener("keydown", (e) => { if (e.key === "Enter") doAdd(); });
+  addRow.appendChild(nameField);
+  addRow.appendChild(h("button", { class: "add-btn", onclick: doAdd }, icon("plus", { size: 18 })));
+  card.appendChild(addRow);
+
+  const gen = h("div", { class: "add-row", style: "margin-top:8px;" });
+  const numField = textInput({ placeholder: "מספר קומות", type: "number", inputmode: "numeric" });
+  const doGen = () => {
+    const n = parseInt(numField.value, 10);
+    if (!n || n < 1 || n > 40) return;
+    const names = [];
+    for (let i = 1; i <= n; i++) names.push("קומה " + i);
+    if (addZonesToSite(state.activeSite, names)) persistUpdatedSite(state.activeSite);
+  };
+  gen.appendChild(numField);
+  gen.appendChild(h("button", { class: "btn-secondary", style: "padding:0 14px;", onclick: doGen }, "צור קומות"));
+  card.appendChild(gen);
+
+  const quick = ["קרקע", "מרתף", "גג", "חדר מדרגות", "חניה"].filter((n) => !zones.some((z) => normalizeForCompare(z.name) === normalizeForCompare(n)));
+  if (quick.length) {
+    const q = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;" });
+    quick.forEach((n) => q.appendChild(zoneChipBtn("+ " + n, false, () => { addZonesToSite(state.activeSite, [n]); persistUpdatedSite(state.activeSite); })));
+    card.appendChild(q);
+  }
+  return card;
+}
+
+function zoneFilterBar(site, key, visibleItems, items) {
+  const zones = zonesOf(site);
+  const f = state.detail.zoneFilter;
+  const bar = h("div", { style: "margin-bottom:10px;" });
+  const scroller = h("div", { style: "display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;" });
+  const set = (v) => () => { state.detail.zoneFilter = v; state.detail.addZone = null; render(); };
+  scroller.appendChild(zoneChipBtn(`הכל (${items.length})`, f === "all", set("all")));
+  zones.forEach((z) => scroller.appendChild(zoneChipBtn(`${z.name} (${items.filter((i) => i.zoneId === z.id).length})`, f === z.id, set(z.id))));
+  const noZone = items.filter((i) => !i.zoneId).length;
+  if (noZone) scroller.appendChild(zoneChipBtn(`ללא אזור (${noZone})`, f === "none", set("none")));
+  bar.appendChild(scroller);
+  if (zones.length >= 2 && visibleItems.length && f !== "all") {
+    bar.appendChild(h("button", {
+      class: "btn-secondary",
+      style: "width:100%;margin-top:6px;padding:8px 12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;",
+      onclick: () => { state.detail.duplicating = { key, ids: visibleItems.map((i) => i.id), zoneIds: new Set(), fromZone: f === "none" ? null : f }; render(); },
+    }, icon("copy", { size: 14 }), `שכפל את כל הרשימה (${visibleItems.length}) לאזורים אחרים`));
+  }
+  return bar;
+}
+
+function duplicateSheet(site) {
+  const d = state.detail;
+  const dup = d.duplicating;
+  const close = () => { d.duplicating = null; render(); };
+  const sources = dup.ids.map((id) => (site[dup.key] || []).find((i) => i.id === id)).filter(Boolean);
+  if (!sources.length) { d.duplicating = null; return document.createDocumentFragment(); }
+  const srcZones = new Set(sources.map((s) => s.zoneId || null));
+  const targets = zonesOf(site).filter((z) => !(srcZones.size === 1 && srcZones.has(z.id)));
+
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "שכפול לאזורים"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  sheet.appendChild(h("p", { class: "muted", style: "font-size:13px;margin:0 0 12px;line-height:1.5;" },
+    sources.length === 1 ? sources[0].text : `${sources.length} פריטים יועתקו עם הציוד והשיוך לשלב, ללא סימון הושלם.`));
+
+  const chips = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" });
+  chips.appendChild(zoneChipBtn("בחר הכל", dup.zoneIds.size === targets.length && targets.length > 0, () => {
+    if (dup.zoneIds.size === targets.length) dup.zoneIds = new Set(); else dup.zoneIds = new Set(targets.map((z) => z.id));
+    render();
+  }));
+  targets.forEach((z) => chips.appendChild(zoneChipBtn(z.name, dup.zoneIds.has(z.id), () => {
+    if (dup.zoneIds.has(z.id)) dup.zoneIds.delete(z.id); else dup.zoneIds.add(z.id);
+    render();
+  })));
+  sheet.appendChild(chips);
+
+  let fresh = 0, existing = 0;
+  dup.zoneIds.forEach((zid) => sources.forEach((s) => { if (itemExistsInZone(site[dup.key], s.text, zid)) existing++; else fresh++; }));
+  if (dup.zoneIds.size) {
+    sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;" },
+      `יווצרו ${fresh} פריטים חדשים` + (existing ? ` (${existing} כבר קיימים ידולגו)` : "")));
+  }
+  const go = h("button", { class: "btn-primary", style: "width:100%;" + (fresh ? "" : "opacity:.5;"), onclick: () => {
+    if (!fresh) return;
+    duplicateItems(state.activeSite, dup.key, dup.ids, Array.from(dup.zoneIds));
+    d.duplicating = null;
+    persistUpdatedSite(state.activeSite);
+  } }, "שכפל");
+  sheet.appendChild(go);
+
+  const container = document.createDocumentFragment();
+  container.appendChild(overlay);
+  container.appendChild(sheet);
+  return container;
 }
 
 /* ---------------- photo capture -> auto-filed into plans ---------------- */
@@ -1155,13 +1561,20 @@ function imageLightbox() {
 }
 
 function checklistSection(cfg) {
-  const { title, iconName, items, key, withQty, reorderable, withEquipmentLink, equipmentMode, autoStatusFn, withStageLink, onAfterToggle, onAfterDelete, withCloseRequirements, withPhotoCapture } = cfg;
+  let { title, iconName, items, key, withQty, reorderable, withEquipmentLink, equipmentMode, autoStatusFn, withStageLink, onAfterToggle, onAfterDelete, withCloseRequirements, withPhotoCapture, withZones } = cfg;
   const wrap = h("div", {});
+  const allZones = withZones ? zonesOf(state.activeSite) : [];
+  const useZones = withZones && allZones.length > 0;
+  if (useZones && state.detail.zoneFilter !== "all" && state.detail.zoneFilter !== "none" && !zoneById(state.activeSite, state.detail.zoneFilter)) state.detail.zoneFilter = "all";
+  const zf = useZones ? state.detail.zoneFilter : "all";
+  const allItems = items;
+  items = zf === "all" ? allItems : allItems.filter((it) => (zf === "none" ? !it.zoneId : it.zoneId === zf));
   const done = equipmentMode ? items.filter(isEquipmentReady).length : items.filter((i) => i.done).length;
   wrap.appendChild(h("div", { class: "section-title", style: "justify-content:space-between;" },
     h("div", { style: "display:flex;align-items:center;gap:8px;" }, icon(iconName, { size: 16 }), h("h3", {}, title)),
     h("span", { class: "count-badge" }, `${done}/${items.length}`)));
 
+  if (useZones) wrap.appendChild(zoneFilterBar(state.activeSite, key, items, allItems));
   const list = h("div", {});
   if (items.length === 0) list.appendChild(h("p", { class: "empty-hint" }, "עדיין לא נוספו פריטים."));
   if (reorderable && items.length > 1) list.appendChild(h("p", { class: "empty-hint", style: "padding:0 0 6px;" }, "אפשר לגרור פריטים (בעזרת הידית) כדי לשנות את הסדר."));
@@ -1214,6 +1627,10 @@ function checklistSection(cfg) {
     }
     textLine.appendChild(document.createTextNode(item.text));
     textCol.appendChild(textLine);
+    if (useZones && zf === "all" && item.zoneId) {
+      const zn = zoneById(state.activeSite, item.zoneId);
+      if (zn) textCol.appendChild(h("span", { style: "display:inline-block;margin-top:4px;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border2);color:var(--muted);" }, zn.name));
+    }
     if (item.qty) textCol.appendChild(h("p", { class: "checklist-qty" }, "כמות: " + item.qty));
     if (auto) textCol.appendChild(h("p", { class: "checklist-qty" }, `${auto.doneCount}/${auto.total} משימות הושלמו`));
 
@@ -1278,6 +1695,9 @@ function checklistSection(cfg) {
       row.appendChild(camBtn);
     }
 
+    if (useZones && allZones.length >= 2) {
+      row.appendChild(h("button", { class: "icon-btn", title: "שכפל לאזורים", onclick: (e) => { e.stopPropagation(); state.detail.duplicating = { key, ids: [item.id], zoneIds: new Set(), fromZone: item.zoneId || null }; render(); } }, icon("copy", { size: 15 })));
+    }
     row.appendChild(h("button", { class: "del-btn", onclick: () => {
       state.activeSite[key] = state.activeSite[key].filter((i) => i.id !== item.id);
       if (onAfterDelete) onAfterDelete(item);
@@ -1295,16 +1715,37 @@ function checklistSection(cfg) {
   addRow.appendChild(textField);
   let qtyField = null;
   if (withQty) { qtyField = textInput({ placeholder: "כמות", class: "qty-input" }); addRow.appendChild(qtyField); }
+  let zoneSelect = null;
+  if (useZones) {
+    zoneSelect = document.createElement("select");
+    zoneSelect.className = "input";
+    zoneSelect.style.cssText = "width:auto;max-width:112px;flex-shrink:0;font-size:13px;padding:8px 6px;";
+    const initial = state.detail.addZone != null ? state.detail.addZone : (zf !== "all" && zf !== "none" ? zf : "");
+    [["", "ללא אזור"], ...allZones.map((z) => [z.id, z.name]), ...(allZones.length >= 2 ? [["__all", "כל האזורים"]] : [])].forEach(([v, label]) => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = label;
+      if (v === initial) o.selected = true;
+      zoneSelect.appendChild(o);
+    });
+    zoneSelect.addEventListener("change", () => { state.detail.addZone = zoneSelect.value; });
+    addRow.appendChild(zoneSelect);
+  }
   const doAdd = () => {
     const text = textField.value.trim();
     if (!text) return;
-    const newItem = { id: uid(), text, done: false };
-    if (withQty && qtyField.value.trim()) newItem.qty = qtyField.value.trim();
-    if (withEquipmentLink) newItem.requiredEquipment = [];
-    if (withStageLink) newItem.stageId = null;
-    if (withCloseRequirements) { newItem.requiresDateTime = false; newItem.closeDate = ""; newItem.closeTime = ""; newItem.closeNote = ""; }
-    if (equipmentMode) newItem.status = "missing";
-    state.activeSite[key] = [...state.activeSite[key], newItem];
+    const mk = (zoneId) => {
+      const newItem = { id: uid(), text, done: false };
+      if (withZones) newItem.zoneId = zoneId || null;
+      if (withQty && qtyField.value.trim()) newItem.qty = qtyField.value.trim();
+      if (withEquipmentLink) newItem.requiredEquipment = [];
+      if (withStageLink) newItem.stageId = null;
+      if (withCloseRequirements) { newItem.requiresDateTime = false; newItem.closeDate = ""; newItem.closeTime = ""; newItem.closeNote = ""; }
+      if (equipmentMode) newItem.status = "missing";
+      return newItem;
+    };
+    let targets = [null];
+    if (zoneSelect) targets = zoneSelect.value === "__all" ? allZones.map((z) => z.id) : [zoneSelect.value || null];
+    state.activeSite[key] = [...state.activeSite[key], ...targets.map(mk)];
     persistUpdatedSite(state.activeSite);
   };
   textField.addEventListener("keydown", (e) => { if (e.key === "Enter") doAdd(); });
@@ -1439,7 +1880,9 @@ function startDrag(e, handleEl, rowEl, listEl, key) {
     const arr = state.activeSite[key];
     const byId = {};
     arr.forEach((it) => { byId[it.id] = it; });
-    state.activeSite[key] = finalIds.map((id) => byId[id]).filter(Boolean);
+    const visSet = new Set(finalIds);
+    let k = 0;
+    state.activeSite[key] = arr.map((it) => (visSet.has(it.id) ? (byId[finalIds[k++]] || it) : it));
     persistUpdatedSite(state.activeSite);
   };
 
@@ -1496,7 +1939,7 @@ function stagesTab(site) {
   }
   wrap.appendChild(checklistSection({
     title: "שלבי עבודה", iconName: "list", items: site.stages, key: "stages",
-    reorderable: true, withEquipmentLink: true,
+    reorderable: true, withEquipmentLink: true, withZones: true,
     autoStatusFn: (stage) => {
       const linked = (state.activeSite.tasks || []).filter((t) => t.stageId === stage.id);
       if (linked.length === 0) return null;
@@ -1512,25 +1955,61 @@ function stagesTab(site) {
 /* ---------------- smart suggestions (local, offline analysis) ---------------- */
 async function runAnalysis(site) {
   const sug = state.detail.suggestions;
-  sug.loading = true;
-  render();
-
-  const result = localHeuristicSuggestions(site);
+  const result = analyzeSite(site, sug.tplSel);
+  if (!sug.tplSel) sug.tplSel = new Set(result.detectedTemplates);
+  sug.ran = true;
+  sug.loading = false;
+  sug.zonePlan = result.zonePlan;
   sug.stages = result.stages;
   sug.tasks = result.tasks;
   sug.stagesChecked = new Set(result.stages.map((_, i) => i));
-  sug.tasksChecked = new Set(result.tasks.map((_, i) => i));
-  sug.loading = false;
+  sug.tasksChecked = new Set(result.tasks.map((t, i) => i).filter((i) => !result.tasks[i].raw));
+  if (!sug.zoneSel) sug.zoneSel = new Set(zonesOf(site).map((z) => z.id));
   render();
+}
+
+function selectedZoneIds(site) {
+  const sug = state.detail.suggestions;
+  return zonesOf(site).filter((z) => !sug.zoneSel || sug.zoneSel.has(z.id)).map((z) => z.id);
+}
+
+function countSuggestionItems(site) {
+  const sug = state.detail.suggestions;
+  const sel = selectedZoneIds(site);
+  let n = 0;
+  sug.tasks.forEach((t, i) => { if (sug.tasksChecked.has(i)) n += suggestionTargets(t, sel).length; });
+  return n + sug.stages.filter((_, i) => sug.stagesChecked.has(i)).length;
 }
 
 function applySuggestions() {
   const sug = state.detail.suggestions;
   const site = state.activeSite;
-  const newStages = sug.stages.filter((_, i) => sug.stagesChecked.has(i)).map((t) => ({ id: uid(), text: t, done: false }));
-  const newTasks = sug.tasks.filter((_, i) => sug.tasksChecked.has(i)).map((t) => ({ id: uid(), text: t, done: false }));
-  if (newStages.length) site.stages = [...site.stages, ...newStages];
-  if (newTasks.length) site.tasks = [...site.tasks, ...newTasks];
+  const sel = selectedZoneIds(site);
+  site.stages = site.stages || [];
+  site.tasks = site.tasks || [];
+
+  sug.stages.forEach((s, i) => {
+    if (!sug.stagesChecked.has(i)) return;
+    if (alreadyCovered(s.text, site.stages)) return;
+    site.stages.push({ id: uid(), text: s.text, done: false, requiredEquipment: [], zoneId: null });
+  });
+
+  const touched = new Set();
+  sug.tasks.forEach((t, i) => {
+    if (!sug.tasksChecked.has(i)) return;
+    const stage = t.stageText ? findSimilarItem(t.stageText, site.stages.filter((s) => !s.zoneId)) : null;
+    suggestionTargets(t, sel).forEach((zid) => {
+      if (itemExistsInZone(site.tasks, t.text, zid)) return;
+      site.tasks.push({
+        id: uid(), text: t.text, done: false, zoneId: zid || null,
+        requiredEquipment: [], stageId: stage ? stage.id : null,
+        requiresDateTime: !!t.requiresDateTime, closeDate: "", closeTime: "", closeNote: "",
+      });
+      if (stage) touched.add(stage.id);
+    });
+  });
+  touched.forEach((id) => syncStageFromTasks(site, id));
+
   sug.stages = sug.stages.filter((_, i) => !sug.stagesChecked.has(i));
   sug.tasks = sug.tasks.filter((_, i) => !sug.tasksChecked.has(i));
   sug.stagesChecked = new Set();
@@ -1538,20 +2017,25 @@ function applySuggestions() {
   persistUpdatedSite(site);
 }
 
-function suggestionRow(text, checkedSet, idx) {
-  const row = h("div", { class: "checklist-row" });
+function suggestionRow(text, checkedSet, idx, sub, extra) {
+  const row = h("div", { class: "checklist-row", style: "align-items:flex-start;" });
   row.appendChild(h("button", {
-    class: "icon-btn", style: "padding:0;", onclick: () => {
+    class: "icon-btn", style: "padding:0;margin-top:2px;", onclick: () => {
       if (checkedSet.has(idx)) checkedSet.delete(idx); else checkedSet.add(idx);
       render();
     }
   }, breaker(checkedSet.has(idx))));
-  row.appendChild(h("p", { class: "checklist-text", style: "flex:1;" }, text));
+  const col = h("div", { style: "flex:1;min-width:0;" });
+  col.appendChild(h("p", { class: "checklist-text", style: "margin:0;" }, text));
+  if (sub) col.appendChild(h("p", { class: "checklist-qty", style: "margin:2px 0 0;" }, sub));
+  if (extra) col.appendChild(extra);
+  row.appendChild(col);
   return row;
 }
 
 function smartSuggestionsPanel(site) {
   const sug = state.detail.suggestions;
+  const zones = zonesOf(site);
   const hasText = (site.requirements || "").trim() || (site.firstImpressions || "").trim();
   const card = h("div", { class: "review-card" });
   card.appendChild(h("div", { class: "section-title", style: "margin-bottom:8px;" },
@@ -1563,31 +2047,87 @@ function smartSuggestionsPanel(site) {
     return card;
   }
 
-  if (!sug.stages.length && !sug.tasks.length && !sug.loading) {
+  if (!sug.ran) {
     card.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 10px;" },
-      "ניתוח מקומי (בלי אינטרנט) של דרישות הלקוח והרשמים מהאתר, עם הצעות לשלבי עבודה ומשימות שאפשר להוסיף לרשימות בלחיצה."));
+      "מנתח את הדרישות והרשמים, מזהה קומות ואזורים, ומציע משימות שאפשר להוסיף לכל הקומות בבת אחת."));
     card.appendChild(h("button", { class: "btn-primary", style: "width:100%;", onclick: () => runAnalysis(site) },
-      icon("zap", { size: 15 }), " נתח והצע שלבים ומשימות"));
+      icon("zap", { size: 15 }), " נתח והצע"));
+    return card;
   }
 
-  if (sug.loading) {
-    card.appendChild(h("div", { style: "display:flex;align-items:center;gap:8px;justify-content:center;padding:8px 0;" },
-      h("div", { class: "spinner", style: "width:16px;height:16px;border-width:2px;" }),
-      h("span", { class: "muted", style: "font-size:13px;" }, "מנתח את הדרישות...")));
+  if (sug.zonePlan && zones.length === 0) {
+    const box = h("div", { style: "border:1px solid rgba(245,165,36,.4);background:rgba(245,165,36,.08);border-radius:10px;padding:10px;margin-bottom:12px;" });
+    box.appendChild(h("p", { style: "margin:0 0 8px;font-size:13px;line-height:1.5;" }, "זוהו אזורים בטקסט: " + sug.zonePlan.join(", ")));
+    const btns = h("div", { style: "display:flex;gap:8px;" });
+    btns.appendChild(h("button", { class: "btn-primary", style: "flex:1;", onclick: () => {
+      addZonesToSite(site, sug.zonePlan);
+      sug.zonePlan = null;
+      sug.zoneSel = null;
+      runAnalysis(site);
+      persistUpdatedSite(site);
+    } }, "צור אזורים"));
+    btns.appendChild(h("button", { class: "btn-secondary", style: "padding:0 14px;", onclick: () => { sug.zonePlan = null; render(); } }, "התעלם"));
+    box.appendChild(btns);
+    card.appendChild(box);
   }
+
+  if (zones.length && sug.tasks.length) {
+    card.appendChild(h("p", { class: "field-label" }, "אזורים שהמשימות יתווספו אליהם"));
+    const chips = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" });
+    zones.forEach((z) => {
+      chips.appendChild(zoneChipBtn(z.name, selectedZoneIds(site).includes(z.id), () => {
+        const cur = new Set(selectedZoneIds(site));
+        if (cur.has(z.id)) cur.delete(z.id); else cur.add(z.id);
+        sug.zoneSel = cur;
+        render();
+      }));
+    });
+    card.appendChild(chips);
+  }
+
+  card.appendChild(h("p", { class: "field-label" }, "תבניות עבודה"));
+  const tchips = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" });
+  WORK_TEMPLATES.forEach((tp) => {
+    tchips.appendChild(zoneChipBtn(tp.name, !!(sug.tplSel && sug.tplSel.has(tp.key)), () => {
+      if (!sug.tplSel) sug.tplSel = new Set();
+      if (sug.tplSel.has(tp.key)) sug.tplSel.delete(tp.key); else sug.tplSel.add(tp.key);
+      runAnalysis(site);
+    }));
+  });
+  card.appendChild(tchips);
 
   if (sug.stages.length) {
-    card.appendChild(h("p", { class: "field-label", style: "margin-top:12px;" }, "שלבי עבודה מוצעים"));
-    sug.stages.forEach((s, i) => card.appendChild(suggestionRow(s, sug.stagesChecked, i)));
+    card.appendChild(h("p", { class: "field-label", style: "margin-top:12px;" }, "שלבי עבודה"));
+    sug.stages.forEach((s, i) => card.appendChild(suggestionRow(s.text, sug.stagesChecked, i)));
   }
   if (sug.tasks.length) {
-    card.appendChild(h("p", { class: "field-label", style: "margin-top:14px;" }, "משימות מוצעות"));
-    sug.tasks.forEach((t, i) => card.appendChild(suggestionRow(t, sug.tasksChecked, i)));
+    const allOn = sug.tasks.every((_, i) => sug.tasksChecked.has(i));
+    card.appendChild(h("div", { style: "display:flex;align-items:center;justify-content:space-between;margin-top:14px;" },
+      h("p", { class: "field-label", style: "margin:0;" }, "משימות"),
+      h("button", { class: "icon-btn", style: "font-size:12px;color:var(--amber);", onclick: () => {
+        sug.tasksChecked = allOn ? new Set() : new Set(sug.tasks.map((_, i) => i)); render();
+      } }, allOn ? "בטל הכל" : "בחר הכל")));
+    sug.tasks.forEach((t, i) => {
+      let sub = t.stageText ? "שלב: " + t.stageText : "";
+      if (t.verify) sub += (sub ? " · " : "") + "לאימות מול התקן";
+      let extra = null;
+      if (t.zoneIds && t.zoneIds.length) {
+        sub = (sub ? sub + " · " : "") + t.zoneIds.map((id) => (zoneById(site, id) || {}).name).filter(Boolean).join(", ");
+      } else if (zones.length) {
+        extra = h("div", { style: "margin-top:4px;" }, zoneChipBtn(t.perZone ? "בכל אזור" : "פעם אחת", t.perZone, () => { t.perZone = !t.perZone; render(); }));
+      }
+      sug.tasks.length && card.appendChild(suggestionRow(t.text, sug.tasksChecked, i, sub, extra));
+    });
   }
-  if (sug.stages.length || sug.tasks.length) {
-    card.appendChild(h("button", { class: "btn-primary", style: "width:100%;margin-top:12px;", onclick: applySuggestions }, "הוסף את הנבחרים לרשימות"));
-    card.appendChild(h("button", { class: "btn-secondary", style: "width:100%;margin-top:8px;", onclick: () => { state.detail.suggestions = freshSuggestions(); render(); } }, "נקה הצעות"));
+
+  if (!sug.stages.length && !sug.tasks.length) {
+    card.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;" }, "אין הצעות חדשות כרגע."));
+  } else {
+    const n = countSuggestionItems(site);
+    card.appendChild(h("button", { class: "btn-primary", style: "width:100%;margin-top:12px;" + (n ? "" : "opacity:.5;"), onclick: () => { if (n) applySuggestions(); } },
+      n ? `הוסף ${n} פריטים לרשימות` : "לא נבחרו פריטים"));
   }
+  card.appendChild(h("button", { class: "btn-secondary", style: "width:100%;margin-top:8px;padding:9px 0;", onclick: () => runAnalysis(site) }, "נתח מחדש"));
 
   return card;
 }
