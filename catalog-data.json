@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29",
+ "updatedAt": "2026-12-06",
  "suppliers": [
   {
    "supplierName": "ERCO",
@@ -37,7 +37,7 @@
      "sku": "47500020",
      "category": "material",
      "unit": "יח'",
-     "price": 146.32,
+     "price": 146.3,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/4/7/47500020_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/mpsq-ldvd-16a-wifi-lqvp-gvvis-3-mqvm.html"
     },
@@ -1014,6 +1014,15 @@
      "productUrl": "https://www.erco.co.il/b2c/hvt-0-75-irvq-nyaf-gmiw.html"
     },
     {
+     "name": "חוט 0.75 אפור NYAF גמיש",
+     "sku": "5955082",
+     "category": "material",
+     "unit": "מ'",
+     "price": 0.7,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/5/9/5955082_1.jpg",
+     "productUrl": "https://www.erco.co.il/b2c/hvt-0-75-apvr-nyaf-gmiw.html"
+    },
+    {
      "name": "חוט 0.75 צ/י  NYAF גמיש",
      "sku": "5955080",
      "category": "material",
@@ -1077,15 +1086,6 @@
      "productUrl": "https://www.erco.co.il/b2c/cables-wires/wires/560431.html"
     },
     {
-     "name": "חוט 35 צהוב/ירוק  PVC קשיח",
-     "sku": "56043",
-     "category": "material",
-     "unit": "יח'",
-     "price": 24.9,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/5/6/56043_1.jpg",
-     "productUrl": "https://www.erco.co.il/b2c/cables-wires/wires/56043.html"
-    },
-    {
      "name": "מטר כבל (בחבילה) 5X16 N2XY ממ\"ר",
      "sku": "59520701",
      "category": "material",
@@ -1144,7 +1144,7 @@
      "sku": "590201_MAIN",
      "category": "material",
      "unit": "יח'",
-     "price": 6.5,
+     "price": 10.3,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/5/9/590201_MAIN_1.png",
      "productUrl": "https://www.erco.co.il/b2c/cables-wires/low-voltage-power-cables/590201-main.html"
     },
@@ -1180,7 +1180,7 @@
      "sku": "995650434",
      "category": "tool",
      "unit": "יח'",
-     "price": 173.02,
+     "price": 121.63,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/995650434_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/pls-mgnti-60-s-m-vega.html"
     },
@@ -1216,7 +1216,7 @@
      "sku": "995651243",
      "category": "tool",
      "unit": "יח'",
-     "price": 126.87,
+     "price": 126.9,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/995651243_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/sales/sales-new-in-erco/995651243.html"
     },
@@ -1225,7 +1225,7 @@
      "sku": "995651244",
      "category": "tool",
      "unit": "יח'",
-     "price": 180.27,
+     "price": 180.3,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/995651244_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/sales/sales-new-in-erco/995651244.html"
     },
@@ -1846,7 +1846,7 @@
      "sku": "163028_MAIN",
      "category": "material",
      "unit": "יח'",
-     "price": 3.7,
+     "price": 3.66,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/6/163028_MAIN_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/163028-main.html"
     },
@@ -2143,7 +2143,7 @@
      "sku": "3940101_MAIN",
      "category": "material",
      "unit": "יח'",
-     "price": 84.1,
+     "price": 104.8,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/3/9/3940101_MAIN_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/3940101-main.html"
     },
@@ -2476,7 +2476,7 @@
      "sku": "245DTD152Z",
      "category": "tool",
      "unit": "יח'",
-     "price": 347.51,
+     "price": 299.0,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DTD152Z_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dtd152z.html"
     },
@@ -2488,15 +2488,6 @@
      "price": 2021.05,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCK266P2_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dck266p2.html"
-    },
-    {
-     "name": "גוף מברגת אימפקט דיוולט 18V 887 דיוולט",
-     "sku": "245DCF887N",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 579.96,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCF887N_1.jpg",
-     "productUrl": "https://www.erco.co.il/b2c/245dcf887n.html"
     },
     {
      "name": "גוף מברגת אימפקט קומפקטית מקיטה 155Nm DTD156+תיק",
@@ -2557,7 +2548,7 @@
      "sku": "246DV6602B",
      "category": "material",
      "unit": "יח'",
-     "price": 1366.26,
+     "price": 669.0,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/246DV6602B_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/246dv6602b.html"
     },
@@ -2656,7 +2647,7 @@
      "sku": "99598620",
      "category": "material",
      "unit": "מ'",
-     "price": 148.8,
+     "price": 148.82,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/99598620_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/99598620.html"
     },
@@ -2692,7 +2683,7 @@
      "sku": "9956536820",
      "category": "material",
      "unit": "יח'",
-     "price": 166.18,
+     "price": 166.2,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/9956536820_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/lvhc-rc-t-rg-6-rg-59-lhibvr-vega-yes.html"
     },
@@ -2854,7 +2845,7 @@
      "sku": "9411109",
      "category": "material",
      "unit": "יח'",
-     "price": 45.73,
+     "price": 45.7,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/4/9411109.jpg",
      "productUrl": "https://www.erco.co.il/b2c/work-tools/hand-tools/9411109.html"
     },
@@ -3531,7 +3522,7 @@
      "sku": "6545176",
      "category": "tool",
      "unit": "יח'",
-     "price": 664.0,
+     "price": 734.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496200/show/2da96084efb86e2f40cae0b691c59c31.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6545176-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-Bosch-GBH-185-LI\n"
     },
@@ -3540,7 +3531,7 @@
      "sku": "8767005",
      "category": "tool",
      "unit": "יח'",
-     "price": 890.0,
+     "price": 1100.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/19838863/show/3c6593920aa7303d08378f77abe971dc.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8767005-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-24-%D7%9E-%D7%9E-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-METABO-18V-Metabo-KH-18-LTX-BL-24-%D7%9E%D7%98%D7%90%D7%91%D7%95-Metabo\n"
     },
@@ -3572,15 +3563,6 @@
      "productUrl": "https://www.dror-tools.co.il  /items/8604832-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%A8%D7%90%D7%A9%D7%9C%D7%A1-MAKITA-DHR242Z-BL-18V-%D7%92%D7%95%D7%A3-%D7%91%D7%9C%D7%91%D7%93-%D7%9E%D7%A4%D7%99%D7%A8%D7%95%D7%A7-%D7%A1%D7%98-Makita-%D7%9E%D7%A7%D7%99%D7%98%D7%94\n"
     },
     {
-     "name": "פטישון בוש BOSCH GBH 240 790W",
-     "sku": "6357668",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 499.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/31895614/show/993bc1ca8fcdc1fc96dc1e12c43d3610.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/6357668-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%91%D7%95%D7%A9-BOSCH-GBH-240-790W\n"
-    },
-    {
      "name": "פטישון 3 מצבים נטען 28 מ\"מ + 2 סוללות-5ah 40V ומטען, 3.0J 40V מקיטה HR007GZ",
      "sku": "HR007GZ",
      "category": "tool",
@@ -3594,7 +3576,7 @@
      "sku": "8263802",
      "category": "tool",
      "unit": "יח'",
-     "price": 858.0,
+     "price": 949.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/17317404/show/4f7736d3b86761ebabf3f250fc7b31a4.png",
      "productUrl": "https://www.dror-tools.co.il  /items/8263802-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-BOSCH-GBH-18V-22-X-Professional-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3612,7 +3594,7 @@
      "sku": "7873735",
      "category": "tool",
      "unit": "יח'",
-     "price": 275.0,
+     "price": 289.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16431677/show/ce20848e1eaf6ca0b82c0cc40894a628.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/7873735-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%97%D7%A9%D7%9E%D7%9C%D7%99-EH810-T13621-%D7%98%D7%A8%D7%92%D7%98-TARGET\n"
     },
@@ -3657,9 +3639,18 @@
      "sku": "6329642",
      "category": "tool",
      "unit": "יח'",
-     "price": 599.0,
+     "price": 765.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13250487/show/b9ac4f927c81da503681472ee53d3135.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6329642-KHE-2645-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-3-%D7%9E%D7%A6%D7%91%D7%99%D7%9D-22-%D7%9E-%D7%9E-2-%D7%90%D7%99%D7%96%D7%9E%D7%9C%D7%99%D7%9D-800W-%D7%9E%D7%98%D7%90%D7%91%D7%95-Metabo\n"
+    },
+    {
+     "name": "פטישון בוש BOSCH GBH 240 790W",
+     "sku": "6357668",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 505.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/33281316/show/10d59c4f94e3b270811113a7473b218e.jpg",
+     "productUrl": "https://www.dror-tools.co.il  /items/6357668-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%91%D7%95%D7%A9-BOSCH-GBH-240-790W\n"
     },
     {
      "name": "פטישון חשמלי שלושה מצבים MAKITA HR2470 780W",
@@ -3720,7 +3711,7 @@
      "sku": "7786764",
      "category": "tool",
      "unit": "יח'",
-     "price": 3265.0,
+     "price": 3628.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16268638/show/5dde82547d5a70a6ff8a14a95284eec0.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/7786764-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-GBH-18V-26F-2X5-5P-C-%D7%A9%D7%95%D7%90%D7%91-%D7%90%D7%91%D7%A7-%D7%A2%D7%9D-%D7%A4%D7%95%D7%98%D7%A8-%D7%9E%D7%AA%D7%97%D7%9C%D7%A3-%D7%91%D7%9E%D7%96%D7%95%D7%95%D7%93%D7%94-11910-00G-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3729,7 +3720,7 @@
      "sku": "8892178",
      "category": "tool",
      "unit": "יח'",
-     "price": 1257.0,
+     "price": 1397.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496165/show/3b925426a4b0394a47cd9da2390ae46d.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892178-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A2%D7%9D-%D7%9E%D7%A0%D7%95%D7%A2-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-GBH-18V-18-%D7%A2%D7%9D-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-2AH-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3738,7 +3729,7 @@
      "sku": "8892194",
      "category": "tool",
      "unit": "יח'",
-     "price": 696.0,
+     "price": 774.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496254/show/e0ee757c39e7067b55579f7b89745812.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892194-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-BOSCH-GBH-18V-18-X-Professional-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3747,7 +3738,7 @@
      "sku": "8246057",
      "category": "tool",
      "unit": "יח'",
-     "price": 1493.0,
+     "price": 1659.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/17243629/show/48636bf80c9b927b66690c3142c32eaa.png",
      "productUrl": "https://www.dror-tools.co.il  /items/8246057-%D7%A1%D7%98-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-EC-GBH-185-LI-2X4AH-2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-4A-%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3756,7 +3747,7 @@
      "sku": "8246063",
      "category": "tool",
      "unit": "יח'",
-     "price": 994.0,
+     "price": 1105.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18409664/show/93b053151b4d746be9bcbf5f945bdc76.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8246063-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-187-LI-%D7%92%D7%95%D7%A3-%D7%91%D7%9C%D7%91%D7%93-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3765,7 +3756,7 @@
      "sku": "7785332",
      "category": "tool",
      "unit": "יח'",
-     "price": 3428.0,
+     "price": 3809.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16265076/show/b0bf73672b6459a5e358076c62fb2c8e.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/7785332-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-36VF-LI-2X6AH-%D7%91-LBOXX-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%9C%D7%99%D7%AA%D7%99%D7%95%D7%9D-6Ah-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3783,7 +3774,7 @@
      "sku": "6103698",
      "category": "tool",
      "unit": "יח'",
-     "price": 1040.0,
+     "price": 1156.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13756822/show/beb17250440f7f59bb75d29e54251e3e.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/6103698-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-18V-GBH-187-LI-ONE-CHUCK-%D7%9E%D7%AA%D7%90%D7%99%D7%9D-%D7%92%D7%9D-%D7%9C%D7%97%D7%99%D7%91%D7%95%D7%A8-%D7%A8%D7%92%D7%99%D7%9C-%D7%95%D7%92%D7%9D-%D7%9C%D7%97%D7%99%D7%91%D7%95%D7%A8-Bosch-SDS-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3792,7 +3783,7 @@
      "sku": "GDE",
      "category": "tool",
      "unit": "יח'",
-     "price": 623.0,
+     "price": 693.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13141188/show/7bcb2a312de07ef1455da32381c8b818.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6273010-%D7%90%D7%91%D7%99%D7%96%D7%A8-%D7%A9%D7%90%D7%99%D7%91%D7%AA-%D7%90%D7%91%D7%A7-%D7%9C%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-BOSCH-18V-16-GDE-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3801,7 +3792,7 @@
      "sku": "6272249",
      "category": "tool",
      "unit": "יח'",
-     "price": 1493.0,
+     "price": 1659.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13139127/show/342d3af2a6c267b323bc65476b97066b.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/6272249-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-GBH-18V-26F-18V-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3810,7 +3801,7 @@
      "sku": "8892157",
      "category": "tool",
      "unit": "יח'",
-     "price": 629.0,
+     "price": 699.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20496121/show/a0d8536c6f7182b90df1e63316a82102.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8892157-%D7%92%D7%95%D7%A3-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%A2%D7%9D-%D7%9E%D7%A0%D7%95%D7%A2-%D7%9C%D7%9C%D7%90-%D7%A4%D7%97%D7%9E%D7%99%D7%9D-Bosch-GBH-18V-18-%D7%91%D7%95%D7%A9-\n"
     },
@@ -3921,15 +3912,6 @@
      "price": 199.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/8762967/show/59e528381c5443cac16cbcd76ae3ee72.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/4624669-%D7%9E%D7%A1%D7%99%D7%9B%D7%94-%D7%A8%D7%91-%D7%A9%D7%99%D7%9E%D7%95%D7%A9%D7%99%D7%AA-%D7%97%D7%A6%D7%99-%D7%A4%D7%A0%D7%99%D7%9D-3M-4251\n"
-    },
-    {
-     "name": "מתקן אלכוג",
-     "sku": "7578661",
-     "category": "material",
-     "unit": "יח'",
-     "price": 284.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/15827584/show/35a084dfed2ec5a2e39c0ecb85bb37eb.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/7578661-%D7%9E%D7%AA%D7%A7%D7%9F-%D7%90%D7%9C%D7%9B%D7%95%D7%92-%D7%9C-%D7%A1%D7%91%D7%95%D7%9F-%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%98%D7%99-SmartAir\n"
     },
     {
      "name": "אוזניות מגן 3M OPTIME 2 H520",
@@ -4202,6 +4184,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/3232071-%D7%9E%D7%A9%D7%97%D7%94-%D7%9C%D7%A0%D7%99%D7%A7%D7%95%D7%99-%D7%99%D7%93%D7%99%D7%99%D7%9D-4-%D7%A7%D7%99%D7%9C%D7%95-Wurth\n"
     },
     {
+     "name": "מארז 100 כפפות ניטריל ללא אבקה צבע שחור",
+     "sku": "4447054",
+     "category": "material",
+     "unit": "יח'",
+     "price": 35.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/8329777/show/dfaecbd47101247a28a6b5a562dd4a57.webp",
+     "productUrl": "https://www.dror-tools.co.il  /items/4447054-%D7%9E%D7%90%D7%A8%D7%96-100-%D7%9B%D7%A4%D7%A4%D7%95%D7%AA-%D7%A0%D7%99%D7%98%D7%A8%D7%99%D7%9C-%D7%9C%D7%9C%D7%90-%D7%90%D7%91%D7%A7%D7%94-%D7%A6%D7%91%D7%A2-%D7%A9%D7%97%D7%95%D7%A8\n"
+    },
+    {
      "name": "מצלמת ציר Laserliner VideoFlex G4. מק\"ט: Laserliner 082.242A",
      "sku": "6546451",
      "category": "material",
@@ -4233,7 +4224,7 @@
      "sku": "7960283",
      "category": "tool",
      "unit": "יח'",
-     "price": 3350.0,
+     "price": 3880.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/31532095/show/a20d61c99217df94625d969de5b27962.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/7960283-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-GLL-18V-120-33-CG-Professional-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4269,7 +4260,7 @@
      "sku": "8722072",
      "category": "tool",
      "unit": "יח'",
-     "price": 380.0,
+     "price": 420.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/19678169/show/92bbc48a597833a8f43a1ef40d312157.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8722072-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-Bosch-GLM-40-31-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%95%D7%A0%D7%A8%D7%AA%D7%99%D7%A7-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4281,15 +4272,6 @@
      "price": 1490.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11958124/show/ee08b38f66c0c9e66b8412ddcb0cf23e.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/5822404-Fluke-115-%D7%A8%D7%91-%D7%9E%D7%95%D7%93%D7%93-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-True-RMS-Fluke-%D7%A4%D7%9C%D7%95%D7%A7\n"
-    },
-    {
-     "name": "מד טווח לייזר STABILA LD320 - מד לייזר קומפקטי ומדויק לטווח של עד 60 מטר",
-     "sku": "8022035",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 499.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/31858590/show/c842254e4071584646e1be92d930a5d1.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/8022035-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-STABILA-LD320-%D7%9E%D7%93-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A7%D7%95%D7%9E%D7%A4%D7%A7%D7%98%D7%99-%D7%95%D7%9E%D7%93%D7%95%D7%99%D7%A7-%D7%9C%D7%98%D7%95%D7%95%D7%97-%D7%A9%D7%9C-%D7%A2%D7%93-60-%D7%9E%D7%98%D7%A8-Stabila-%D7%A1%D7%98%D7%91%D7%99%D7%9C%D7%94\n"
     },
     {
      "name": "רב מודד דיגיטלי - Fluke 179 כולל זוג פרובים מקוריים",
@@ -4305,7 +4287,7 @@
      "sku": "DCE089D1G",
      "category": "tool",
      "unit": "יח'",
-     "price": 2090.0,
+     "price": 2150.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13366516/show/0bd71fff7ddc2e59a255f399bb127a1a.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3233106-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-%D7%94%D7%99%D7%A7%D7%A4%D7%99-%D7%A0%D7%98%D7%A2%D7%9F-3-%D7%9E%D7%A2%D7%92%D7%9C%D7%99%D7%9D-30-%D7%9E%D7%98%D7%A8-%D7%9B%D7%95%D7%9C%D7%9C-%D7%A1%D7%95%D7%9C%D7%9C%D7%94-DeWALT-DCE089D1G-12V-2Ah-DeWalt-%D7%93%D7%99%D7%95%D7%95%D7%9C%D7%98\n"
     },
@@ -4341,18 +4323,9 @@
      "sku": "6137755",
      "category": "tool",
      "unit": "יח'",
-     "price": 678.0,
+     "price": 749.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/13547210/show/675388ca54a9404bf3c601a22596282e.jpg",
      "productUrl": "https://www.dror-tools.co.il  /items/6137755-%D7%9E%D7%91%D7%A8%D7%92%D7%94-%D7%9E%D7%A7%D7%93%D7%97%D7%94-%D7%A8%D7%95%D7%98%D7%98%D7%AA-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-%D7%91%D7%95%D7%A918V-GSB-185-LI-%D7%91%D7%9E%D7%96%D7%95%D7%95%D7%93%D7%94-%D7%A9%D7%AA%D7%99-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-2AH-%D7%95%D7%9E%D7%98%D7%A2%D7%9F-%D7%AA%D7%95%D7%A6%D7%A8%D7%AA-BOSCH\n"
-    },
-    {
-     "name": "פלס לייזר שלושה מעגלים ירוק מיני 3D | כולל מעמד ושלט 30 מטר 103200-004 Hunter",
-     "sku": "103200-004",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 550.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/31858515/show/91ce0299879e594b9f0004c9290348b4.webp",
-     "productUrl": "https://www.dror-tools.co.il  /items/4913051-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A9%D7%9C%D7%95%D7%A9%D7%94-%D7%9E%D7%A2%D7%92%D7%9C%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A7-%D7%9E%D7%99%D7%A0%D7%99-3D-%D7%9B%D7%95%D7%9C%D7%9C-%D7%9E%D7%A2%D7%9E%D7%93-%D7%95%D7%A9%D7%9C%D7%98-30-%D7%9E%D7%98%D7%A8-103200-004-Hunter-%D7%9B%D7%9C%D7%99-%D7%A2%D7%91%D7%95%D7%93%D7%94-Hunter-%D7%94%D7%90%D7%A0%D7%98%D7%A8\n"
     },
     {
      "name": "סורק/גלאי מקצועי לאיתור עץ, מתכת וחוטי חשמל - Multi Finder Pro 080.966A",
@@ -4418,6 +4391,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/3233092-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-30-%D7%9E%D7%98%D7%A8-%D7%A4%D7%99%D7%9C%D7%95%D7%A1-%D7%A2%D7%A6%D7%9E%D7%99-Stabila-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%99%D7%A8%D7%95%D7%A7-LAX-50-G-Stabila-%D7%A1%D7%98%D7%91%D7%99%D7%9C%D7%94\n"
     },
     {
+     "name": "פלס לייזר שלושה מעגלים ירוק מיני 3D | כולל מעמד ושלט 30 מטר 103200-004 Hunter",
+     "sku": "103200-004",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 499.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/33281116/show/3d4ebe13946243df5b2f9b17ff80a19b.jpg",
+     "productUrl": "https://www.dror-tools.co.il  /items/4913051-%D7%A4%D7%9C%D7%A1-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A9%D7%9C%D7%95%D7%A9%D7%94-%D7%9E%D7%A2%D7%92%D7%9C%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A7-%D7%9E%D7%99%D7%A0%D7%99-3D-%D7%9B%D7%95%D7%9C%D7%9C-%D7%9E%D7%A2%D7%9E%D7%93-%D7%95%D7%A9%D7%9C%D7%98-30-%D7%9E%D7%98%D7%A8-103200-004-Hunter-%D7%9B%D7%9C%D7%99-%D7%A2%D7%91%D7%95%D7%93%D7%94-Hunter-%D7%94%D7%90%D7%A0%D7%98%D7%A8\n"
+    },
+    {
      "name": "פלס דיגיטלי 40 ס\"מ STABILA TECH 196 DL – עמיד במים IP67, ללא כיול (מק\"ט 19830)",
      "sku": "9729954",
      "category": "tool",
@@ -4481,6 +4463,15 @@
      "productUrl": "https://www.dror-tools.co.il  /items/6338526-%D7%91%D7%95%D7%93%D7%A7-%D7%A2%D7%9E%D7%93%D7%AA-%D7%98%D7%A2%D7%99%D7%A0%D7%94-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-Fluke-%D7%A4%D7%9C%D7%95%D7%A7\n"
     },
     {
+     "name": "מד טווח לייזר STABILA LD320 - מד לייזר קומפקטי ומדויק לטווח של עד 60 מטר",
+     "sku": "8022035",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 505.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/33282167/show/6748fb8922a98d0c378281a629c86541.jpg",
+     "productUrl": "https://www.dror-tools.co.il  /items/8022035-%D7%9E%D7%93-%D7%98%D7%95%D7%95%D7%97-%D7%9C%D7%99%D7%99%D7%96%D7%A8-STABILA-LD320-%D7%9E%D7%93-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A7%D7%95%D7%9E%D7%A4%D7%A7%D7%98%D7%99-%D7%95%D7%9E%D7%93%D7%95%D7%99%D7%A7-%D7%9C%D7%98%D7%95%D7%95%D7%97-%D7%A9%D7%9C-%D7%A2%D7%93-60-%D7%9E%D7%98%D7%A8-Stabila-%D7%A1%D7%98%D7%91%D7%99%D7%9C%D7%94\n"
+    },
+    {
      "name": "מברגת אימפקט  נטען 18V BOSCH GDX 18V-285 עם 2 סוללות 4Ah",
      "sku": "9661719",
      "category": "tool",
@@ -4494,7 +4485,7 @@
      "sku": "9002247",
      "category": "tool",
      "unit": "יח'",
-     "price": 1268.0,
+     "price": 1409.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20887708/show/3def591b4b74594a40021e863333454d.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/9002247-%D7%A4%D7%9C%D7%A1-%D7%9E%D7%93-%D7%96%D7%95%D7%95%D7%99%D7%AA-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-GAM-270-MFL-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4503,7 +4494,7 @@
      "sku": "120C",
      "category": "material",
      "unit": "יח'",
-     "price": 1790.0,
+     "price": 1989.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/7430342/show/435f6e9bf9673f84b79a0458f82c77ef.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/4092169-%D7%92%D7%95%D7%A3-%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A8-%D7%92%D7%9E%D7%99%D7%A9-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-BOSCH-GIC-120C-12V-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4512,7 +4503,7 @@
      "sku": "9002517",
      "category": "tool",
      "unit": "יח'",
-     "price": 950.0,
+     "price": 1056.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20888915/show/072769471bac6c8961290d5115fbb3dd.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/9002517-%D7%A4%D7%9C%D7%A1-LB10-%D7%AA%D7%95%D7%A9%D7%91%D7%AA-GLL-20-22G-%D7%9C%D7%99%D7%99%D7%96%D7%A8-%D7%A6%D7%9C%D7%91-%D7%A7%D7%A8%D7%A0%D7%99%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A7%D7%95%D7%AA-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4521,7 +4512,7 @@
      "sku": "1000-17",
      "category": "material",
      "unit": "יח'",
-     "price": 266.0,
+     "price": 294.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18964419/show/a4a0c982b7fb96dd8c786e5adf06d2e3.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580377-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%AA%D7%97-%D7%98%D7%A1%D7%98%D7%A8-%D7%9C%D7%9C%D7%90-%D7%9E%D7%92%D7%A2-Bosch-GVD-1000-17-Professional-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4530,7 +4521,7 @@
      "sku": "3232036",
      "category": "material",
      "unit": "יח'",
-     "price": 519.0,
+     "price": 577.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/5586856/show/bf33d6fabe80aa18885b89652d52aa11.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/3232036-%D7%A7%D7%95%D7%9C%D7%98-%D7%A7%D7%A8%D7%9F-%D7%9C%D7%99%D7%99%D7%96%D7%A8-50-%D7%9E%D7%98%D7%A8-BOSCH-LR2-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4539,7 +4530,7 @@
      "sku": "600-15",
      "category": "material",
      "unit": "יח'",
-     "price": 854.0,
+     "price": 949.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849092/show/1288494e537c4e320fff552e9dd7cb07.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580395-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%95%D7%9C%D7%98%D7%99%D7%9E%D7%98%D7%A8-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-Bosch-GDM-600-15-Professional-TRUE-RMS-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4548,7 +4539,7 @@
      "sku": "1000-15",
      "category": "material",
      "unit": "יח'",
-     "price": 447.0,
+     "price": 497.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849115/show/7a9e5a1c2cc53e8224a2a071a426117b.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580403-%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%AA%D7%97-Bosch-GVT-1000-15-Professional-%D7%91%D7%95%D7%A9-\n"
     },
@@ -4557,7 +4548,7 @@
      "sku": "8580409",
      "category": "material",
      "unit": "יח'",
-     "price": 1025.0,
+     "price": 1139.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/18849129/show/c1b84b551c908a0319a3a40075bb917c.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8580409-%D7%92%D7%9C%D7%90%D7%99-%D7%96%D7%A8%D7%9D-%D7%9E%D7%96%D7%9C%D7%92-Bosch-GFM-1000-15-Professional-%D7%91%D7%95%D7%A9-\n"
     }
@@ -4568,7 +4559,7 @@
    "supplierWebsite": "https://yashir-group.biz",
    "products": [
     {
-     "name": "קטר PULSE 6\" 1000V VDE",
+     "name": "קטר לחיתוך צד מבודד 6 אינץ' 1000V VDE PULSE",
      "sku": "plst-01cu00006",
      "category": "material",
      "unit": "יח'",
@@ -4577,7 +4568,7 @@
      "productUrl": "https://yashir-group.biz/products/קטר-pulse-6-1000v-vde"
     },
     {
-     "name": "פלייר אף ארוך מכופף PULSE 8\" 1000V VDE",
+     "name": "פלייר אף ארוך מכופף מבודד 8 אינץ' 1000V VDE PULSE",
      "sku": "plst-01plbn008",
      "category": "tool",
      "unit": "יח'",
@@ -4613,25 +4604,16 @@
      "productUrl": "https://yashir-group.biz/products/סט-3-מקדחים-מדורגים-טיטניום-לאימפקט-copy"
     },
     {
-     "name": "מקצץ תוכי לכבל חשמל 150 מ''מ TTC",
+     "name": "קטרי תוכי לחיתוך כבלי חשמל TTC",
      "sku": "impca22",
      "category": "material",
      "unit": "יח'",
      "price": 86.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/impca22.jpg?v=1730151988",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/1_afa47d12-5c95-464b-b549-801fab5eba3e.jpg?v=1796546002",
      "productUrl": "https://yashir-group.biz/products/מקצץ-תוכי-לכבל-חשמל-150-ממ-ttc"
     },
     {
-     "name": "מקצץ תוכי לכבל חשמל 250 מ''מ TTC",
-     "sku": "impca60",
-     "category": "material",
-     "unit": "יח'",
-     "price": 144.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/impca60.jpg?v=1730151964",
-     "productUrl": "https://yashir-group.biz/products/מקצץ-תוכי-לכבל-חשמל-250-ממ-ttc"
-    },
-    {
-     "name": "מקצץ תוכי לכבל חשמל 150 מ''מ בידוד עבה TTC",
+     "name": "קטר תוכי לחיתוך כבלי חשמל עם ידיות אחיזה עבות 150 מ\"מ TTC",
      "sku": "impca22g",
      "category": "material",
      "unit": "יח'",
@@ -4640,7 +4622,7 @@
      "productUrl": "https://yashir-group.biz/products/מקצץ-תוכי-לכבל-חשמל-150-ממ-בידוד-עבה-ttc"
     },
     {
-     "name": "מקצץ תוכי לכבל חשמל 150ממ קפיצי TTC",
+     "name": "קטר תוכי קפיצי לחיתוך כבלי חשמל 150 מ\"מ TTC",
      "sku": "impca22s",
      "category": "material",
      "unit": "יח'",
@@ -4703,15 +4685,6 @@
      "productUrl": "https://yashir-group.biz/products/גל-השחלה-ירוק-650cc"
     },
     {
-     "name": "ג'ל מבודד לאיטום IP68 בשפורפרת 300 מ\"ל",
-     "sku": "us8280",
-     "category": "material",
-     "unit": "יח'",
-     "price": 94.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/8280.jpg?v=1730155435",
-     "productUrl": "https://yashir-group.biz/products/גל-מבודד-לאיטום-ip68-בשפורפרת-300-מל"
-    },
-    {
      "name": "חותך ידני לכבל נחושת/אלומ' עד 125 ממ\"ר/קוטר 15מ\"מ",
      "sku": "plst-tc-100",
      "category": "material",
@@ -4730,22 +4703,13 @@
      "productUrl": "https://yashir-group.biz/products/חותך-ידני-לכבל-נחושת-אלומ-עד-240-ממר-קוטר-30ממ"
     },
     {
-     "name": "לוחץ רצ'ט לסופיות ניקל לחיצת טרפז 0.5-6 ממ\"ר",
+     "name": "לוחצי רצ'ט לסופיות ניקל בלחיצת טרפז ZUPPER",
      "sku": "plst-an-04wfl",
      "category": "material",
      "unit": "יח'",
      "price": 144.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-an-04wfl.jpg?v=1737444377",
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לסופיות-ניקל-לחיצת-טרפז-0-5-6-ממר"
-    },
-    {
-     "name": "לוחץ רצ'ט לסופיות ניקל לחיצת טרפז 6-16 ממ\"ר",
-     "sku": "plst-an-16wf",
-     "category": "material",
-     "unit": "יח'",
-     "price": 167.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-an-16wf.jpg?v=1737444192",
-     "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לסופיות-ניקל-לחיצת-טרפז-6-16-ממר"
     },
     {
      "name": "חותך כבל רצ'ט מקצועי לכבל נח'/אלו' עד 36 מ\"מ",
@@ -4809,15 +4773,6 @@
      "price": 166.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/29.png?v=1737445759",
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-פליז-0-5-6-ממר"
-    },
-    {
-     "name": "לוחץ רצ'ט לסופיות ניקל לחיצת טרפז 10-35 ממ\"ר",
-     "sku": "plst-an-35wf",
-     "category": "material",
-     "unit": "יח'",
-     "price": 154.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-an-35wf.jpg?v=1737444248",
-     "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לסופיות-ניקל-לחיצת-טרפז-10-35-ממר"
     },
     {
      "name": "לוחץ רצ'ט לנעלי כבל מבודדות 0.5-6 ממ\"ר",
@@ -4896,9 +4851,27 @@
      "sku": "plst-m5accset4/4.5",
      "category": "material",
      "unit": "יח'",
-     "price": 35.0,
+     "price": 0.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Gemini_Generated_Image_2ufic82ufic82ufi_1.jpg?v=1793271416",
      "productUrl": "https://yashir-group.biz/products/סט-של-עינית-ראש-קפיצי-לולאת-משיכה-לסרט-משיכה-4-4-5ממ"
+    },
+    {
+     "name": "עוגן ג'מבו וו סגור PULSE",
+     "sku": "pls-j5/16e",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4c2794c7c63bc386dc56bf89bb21b144.png?v=1789628765",
+     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו-וו-סגור-ראש-משושה-pulse"
+    },
+    {
+     "name": "עוגן ג'מבו ראש משושה PULSE",
+     "sku": "pls-j1/4hex",
+     "category": "material",
+     "unit": "יח'",
+     "price": 1.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/6735e9a3132435558873d3a21590d6b2.png?v=1789627134",
+     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו"
     },
     {
      "name": "סרט משיכה פוליאסטר ספירלי בשבלול",
@@ -4928,7 +4901,7 @@
      "productUrl": "https://yashir-group.biz/products/גליל-חבל-משיכה-10-ממ-כ-14-קג-300-מטר-copy"
     },
     {
-     "name": "פלייר אף ארוך PULSE 1000V VDE",
+     "name": "פליירים אף ארוך מבודדים 1000V VDE PULSE",
      "sku": "plst-01pln0006",
      "category": "tool",
      "unit": "יח'",
@@ -4937,7 +4910,7 @@
      "productUrl": "https://yashir-group.biz/products/פלייר-אף-ארוך-pulse-8-1000v-vde-copy"
     },
     {
-     "name": "פלייר PULSE 1000V VDE",
+     "name": "פליירים משולבים מבודדים 1000V VDE PULSE",
      "sku": "plst-01pl00007",
      "category": "tool",
      "unit": "יח'",
@@ -5000,7 +4973,7 @@
      "productUrl": "https://yashir-group.biz/products/רולטקה-מטר-מדידרה-5-מטר-רוחב-19-ממ-מגנטי"
     },
     {
-     "name": "פלייר לוחץ סופיות ניקל 0.5-16 ממ\"ר",
+     "name": "פלייר לוחץ סופיות ניקל 0.5-16 ממ\"ר PULSE",
      "sku": "plst-pz0.5-16",
      "category": "tool",
      "unit": "יח'",
@@ -5045,13 +5018,22 @@
      "productUrl": "https://yashir-group.biz/products/סט-עינית-וראש-דחיפה-8-ממ-הברגה-m5"
     },
     {
-     "name": "מקלף חוטים PULSE 6\" 1000V VDE",
+     "name": "מקלף חוטים ידני מבודד 6 אינץ' 1000V VDE PULSE",
      "sku": "plst-01ws00006",
      "category": "material",
      "unit": "יח'",
      "price": 67.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-01ws00006.jpg?v=1730179637",
      "productUrl": "https://yashir-group.biz/products/מקלף-חוטים-pulse-6-1000v-vde"
+    },
+    {
+     "name": "דיבל קיר גבס דפיקה שטוח PULSE",
+     "sku": "pls-meygd",
+     "category": "material",
+     "unit": "יח'",
+     "price": 43.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/imptds100.jpg?v=1730174328",
+     "productUrl": "https://yashir-group.biz/products/דיבל-קיר-גבס-דפיקה-שטוח-100-יח"
     },
     {
      "name": "לוחץ משולב למחברים RJ45-RJ-11",
@@ -5099,6 +5081,24 @@
      "productUrl": "https://yashir-group.biz/products/סט-3-מקדחים-מדורגים-טיטניום-לאימפקט"
     },
     {
+     "name": "עוגן ג'מבו וו פתוח PULSE",
+     "sku": "pls-j1/4h",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/3890dae562dfa6c60f8880c4959c56b0.png?v=1789628333",
+     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו-1-4-וו-סגור-פתוח"
+    },
+    {
+     "name": "עוגן ג'מבו לונג ראש משושה PULSE",
+     "sku": "pls-j5/16l",
+     "category": "material",
+     "unit": "יח'",
+     "price": 2.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/14e3a871c31550c9ed1c6320e2ac1926.png?v=1789627185",
+     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו-5-16-לונג"
+    },
+    {
      "name": "מקדח מדורג 4-32 מ\"מ לאימפקט",
      "sku": "plst-hc58000003",
      "category": "tool",
@@ -5126,6 +5126,24 @@
      "productUrl": "https://yashir-group.biz/products/גליל-חוט-משיכה-ניילון-כ-2-קג-בחבילה"
     },
     {
+     "name": "שלט EMERGENCY STOP  צהוב",
+     "sku": "zby9320",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/PF140240_4000x4000_89354ef3-cf3a-4ccb-993b-d2cd17ab0b76.png?v=1732102376",
+     "productUrl": "https://yashir-group.biz/products/שלט-emergency-stop-קוטר-90-ממ-צהוב-copy"
+    },
+    {
+     "name": "שלט לסימון",
+     "sku": "zby2179",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_40_23226988-c697-4c46-b763-dcf0c1acb88d.png?v=1763640333",
+     "productUrl": "https://yashir-group.biz/products/שלט-לסימון"
+    },
+    {
      "name": "עגלה מתקפלת BT701",
      "sku": "tashbltstgbt701",
      "category": "material",
@@ -5142,6 +5160,114 @@
      "price": 42.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/BOLT_d79568f6-56d2-46c8-9b4f-657f611757c2.jpg?v=1781763552",
      "productUrl": "https://yashir-group.biz/products/בדיל-הלחמה-60-40-1-2ממ-100-גרם"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על שקוף 9 ממ",
+     "sku": "us937112",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A9_D7_A7_D7_95_D7_A3.jpg?v=1732099709",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-שקוף-9-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על שקוף 12 ממ",
+     "sku": "us937114",
+     "category": "material",
+     "unit": "יח'",
+     "price": 83.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A9_D7_A7_D7_95_D7_A3_eedb317b-55fc-48b6-a420-a9781f41d2c3.jpg?v=1732100203",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-שקוף-12-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על לבן 9 ממ",
+     "sku": "us937116",
+     "category": "material",
+     "unit": "יח'",
+     "price": 79.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9C_D7_91_D7_9F_d2599cff-a9ad-4669-9fe3-e225f762f97c.jpg?v=1732100204",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-לבן-9-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על לבן 12 ממ",
+     "sku": "us937118",
+     "category": "material",
+     "unit": "יח'",
+     "price": 93.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9C_D7_91_D7_9F.jpg?v=1732100204",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-לבן-12-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על אדום 9 ממ",
+     "sku": "us937120",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_90_D7_93_D7_95_D7_9D_c72352f6-14b9-409c-a957-78ea6967d708.jpg?v=1732100204",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-אדום-9-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על אדום 12 ממ",
+     "sku": "us937122",
+     "category": "material",
+     "unit": "יח'",
+     "price": 92.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_90_D7_93_D7_95_D7_9D.jpg?v=1732100204",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-אדום-12-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על כחול 12 ממ",
+     "sku": "us937126",
+     "category": "material",
+     "unit": "יח'",
+     "price": 76.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9B_D7_97_D7_95_D7_9C_02851bb9-efbd-4cfc-a957-aef5c2255739.jpg?v=1732100204",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-כחול-12-ממ"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על צהוב 9 ממ",
+     "sku": "us937128",
+     "category": "material",
+     "unit": "יח'",
+     "price": 0.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A6_D7_94_D7_95_D7_91_1720f437-6b8a-4169-97d9-af464d6ce6fc.jpg?v=1732100203",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-צהוב-9-ממ"
+    },
+    {
+     "name": "מדפסת להפקת תוויות ידנית P-TOUCH H-110",
+     "sku": "us937100",
+     "category": "material",
+     "unit": "יח'",
+     "price": 342.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/us937100.jpg?v=1730197774",
+     "productUrl": "https://yashir-group.biz/products/מדפסת-להפקת-תוויות-ידנית-p-touch-h-110"
+    },
+    {
+     "name": "סרט סימון ל P-TOUCH שחור על צהוב 12 ממ",
+     "sku": "us937130",
+     "category": "material",
+     "unit": "יח'",
+     "price": 141.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A6_D7_94_D7_95_D7_91.jpg?v=1732099717",
+     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-צהוב-12-ממ"
+    },
+    {
+     "name": "סרט דיימו במגוון צבעים 12 מ\"מ",
+     "sku": "tcm45021",
+     "category": "material",
+     "unit": "יח'",
+     "price": 121.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_45_367ab05c-e2f1-4d30-afd1-ba692e81e5d3.png?v=1765701505",
+     "productUrl": "https://yashir-group.biz/products/סרט-דיימו-במגוון-צבעים"
+    },
+    {
+     "name": "מכשיר דיימו 6-12 ממ DX LM210D+ספק בתיק",
+     "sku": "tcmdxlm210d",
+     "category": "material",
+     "unit": "יח'",
+     "price": 419.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tcmdxlm210d.png?v=1730196831",
+     "productUrl": "https://yashir-group.biz/products/מכשיר-דיימו-6-12-ממ-dx-lm210d-ספק-בתיק"
     },
     {
      "name": "רב מודד FLUKE  115",
@@ -6116,16 +6242,7 @@
      "productUrl": "https://yashir-group.biz/products/מתאם-עבור-מתקן-xboard"
     },
     {
-     "name": "מקצץ תוכי לכבל חשמל 200 מ''מ TTC",
-     "sku": "impca38",
-     "category": "material",
-     "unit": "יח'",
-     "price": 110.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/impca38.jpg?v=1730151972",
-     "productUrl": "https://yashir-group.biz/products/מקצץ-תוכי-לכבל-חשמל-200-ממ-ttc"
-    },
-    {
-     "name": "קטר לפלסטיק להב שטוח 125 מ''מ TTC",
+     "name": "קטר צד קפיצי לפלסטיק עם להב שטוח 125 מ\"מ TTC",
      "sku": "imppn125",
      "category": "tool",
      "unit": "יח'",
@@ -6159,15 +6276,6 @@
      "price": 0.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/uni-t202f600A.jpg?v=1781767027",
      "productUrl": "https://yashir-group.biz/products/צבת-זרם-uni-t-202f-600a-ac"
-    },
-    {
-     "name": "עוגן ג'מבו וו סגור PULSE",
-     "sku": "pls-j5/16e",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4c2794c7c63bc386dc56bf89bb21b144.png?v=1789628765",
-     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו-וו-סגור-ראש-משושה-pulse"
     },
     {
      "name": "אטמי אוזניים דגם 1100 3M",
@@ -6206,15 +6314,6 @@
      "productUrl": "https://yashir-group.biz/products/m10-3-8xx21x1-דיסקית-אבץ-copy"
     },
     {
-     "name": "עוגן ג'מבו ראש משושה PULSE",
-     "sku": "pls-j1/4hex",
-     "category": "material",
-     "unit": "יח'",
-     "price": 1.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/6735e9a3132435558873d3a21590d6b2.png?v=1789627134",
-     "productUrl": "https://yashir-group.biz/products/עוגן-גמבו"
-    },
-    {
      "name": "בורג איסכורית + אטם מקדח 1/4",
      "sku": "tmiv226366",
      "category": "tool",
@@ -6251,166 +6350,22 @@
      "productUrl": "https://yashir-group.biz/products/בורג-פח-פח-מגולוון-מקדח"
     },
     {
-     "name": "בורג עץ שטוח PZ סיבית",
-     "sku": "tmiv117001",
-     "category": "material",
-     "unit": "יח'",
-     "price": 1.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tmiv117130_92ad1979-0560-405a-b7fc-8c52b615e64b.jpg?v=1736320483",
-     "productUrl": "https://yashir-group.biz/products/בורג-עץ-שטוח-pz-סיבית"
-    },
-    {
-     "name": "סולם עץ תיקני",
-     "sku": "thag100104",
-     "category": "material",
-     "unit": "יח'",
-     "price": 289.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/thag100104_3ce09121-9d97-4c70-8f7f-1c1d1ae87670.png?v=1732100649",
-     "productUrl": "https://yashir-group.biz/products/סולם-עץ-תיקני-4-שלבים-copy"
-    },
-    {
-     "name": "פלס ג'נסיס לייט 3 עיניים מגנטי",
-     "sku": "tashkpr78141plm40",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 158.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tashkpr78141plm100_95e4b184-ce1f-41f6-b51b-57e5ee1ea90c.jpg?v=1730172850",
-     "productUrl": "https://yashir-group.biz/products/פלס-גנסיס-לייט-3-עיניים-מגנטי"
-    },
-    {
-     "name": "רינג פתוח סיגנט",
-     "sku": "tpld030206",
-     "category": "material",
-     "unit": "יח'",
-     "price": 15.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_82_bedaf0a2-343c-4c69-88ed-9dfadf302cc8.png?v=1767531901",
-     "productUrl": "https://yashir-group.biz/products/רינג-פתוח-סיגנט"
-    },
-    {
-     "name": "ביט מגנטי פיליפס",
-     "sku": "brg-wi62110253",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Default_efa14228-11dd-4e9b-a717-abf44c7c4b6e.jpg?v=1730185516",
-     "productUrl": "https://yashir-group.biz/products/ביט-מגנטי-פיליפס"
-    },
-    {
-     "name": "מברג סיגנט שטוח",
-     "sku": "tpld052401",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 21.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052401_f0561585-e3f8-4b7d-bdf7-a38133c238d1.jpg?v=1730188051",
-     "productUrl": "https://yashir-group.biz/products/מברג-סיגנט-שטוח"
-    },
-    {
-     "name": "מברג מבודד VDE 1000V פיליפס",
-     "sku": "tpld052575",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 17.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052571_330d8738-5933-40fc-acd3-f5489a365406.jpg?v=1730188221",
-     "productUrl": "https://yashir-group.biz/products/מברג-מבודד-vde-1000v-פיליפס"
-    },
-    {
-     "name": "מברג מבודד VDE 1000V",
-     "sku": "tpld052596",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 18.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052595_0c09d83f-70bb-4abc-950c-408353cc39b0.jpg?v=1730188146",
-     "productUrl": "https://yashir-group.biz/products/מברג-מבודד-vde-1000v"
-    },
-    {
-     "name": "בוקסה T סיגנט מ\"מ",
-     "sku": "tpld050773",
+     "name": "פטריית חימום אינפרא אדום לתלייה TROOPER 2000W IP34 עם מפסק משיכה",
+     "sku": "snip34-tro2000ht-cl",
      "category": "material",
      "unit": "יח'",
      "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/050773_fb77626e-bbf7-43a5-9cc4-3224e097f30f.jpg?v=1730188129",
-     "productUrl": "https://yashir-group.biz/products/בוקסה-t-סיגנט-ממ"
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/HangingInfraredHeaterwithGlowingRings.png?v=1794121163",
+     "productUrl": "https://yashir-group.biz/products/פטריית-חימום-אינפרא-אדום-לתלייה-trooper-2000w-ip34-עם-מפסק-משיכה"
     },
     {
-     "name": "אלן ידית T כדורי VDE",
-     "sku": "tpld037062",
-     "category": "material",
-     "unit": "יח'",
-     "price": 29.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/037062_1c2aaeac-7ec9-496a-afd5-d9738261a8ab.jpg?v=1730188205",
-     "productUrl": "https://yashir-group.biz/products/אלן-ידית-t-כדורי-vde"
-    },
-    {
-     "name": "סרט משיכה פוליאסטר ספירלי קוטר 4.5 מ\"מ",
-     "sku": "plst-smpolsp4.5mm15m",
-     "category": "material",
-     "unit": "יח'",
-     "price": 77.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_22_8491c010-d18d-4734-85b8-6b478557dfc1.png?v=1763470257",
-     "productUrl": "https://yashir-group.biz/products/סרט-משיכה-פוליאסטר-ספירלי-4-5-מטר"
-    },
-    {
-     "name": "אום פלסטי שחור (מגיע בכפולות של 10 יח')",
-     "sku": "mo260960",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 2.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_100.png?v=1759054622",
-     "productUrl": "https://yashir-group.biz/products/אום-פלסטי-שחור"
-    },
-    {
-     "name": "בסיס לחבק עם דבק (100 יח' באריזה)",
-     "sku": "pls-lhmp20",
-     "category": "material",
-     "unit": "יח'",
-     "price": 33.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/pls-lhmp20_baa86ff8-f404-4be7-9a5e-3796db2d1dc3.png?v=1732106185",
-     "productUrl": "https://yashir-group.biz/products/בסיס-לחבק-עם-דבק-100-יח-באריזה"
-    },
-    {
-     "name": "בסיס לחבק עם חור (100 יח' במארז)",
-     "sku": "pls-lhsc15",
-     "category": "material",
-     "unit": "יח'",
-     "price": 24.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/pls-lhsc15_184fa659-e990-4407-9095-740db6be2c22.png?v=1732106185",
-     "productUrl": "https://yashir-group.biz/products/בסיס-לחבק-עם-חור-100-יח-במארז"
-    },
-    {
-     "name": "חבק נירוסטה 304 עם נעילה מתכתית (100 יח' בחבילה)",
-     "sku": "pls-lhss260",
+     "name": "פטריית חימום אינפרא אדום על סטנד TROOPER 3000W IP34",
+     "sku": "snip34-tro3000ht-st",
      "category": "material",
      "unit": "יח'",
      "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/pls-lhss260_0e9a909a-0f8e-45a0-b639-fb93967f6bde.png?v=1732106185",
-     "productUrl": "https://yashir-group.biz/products/חבק-נירוסטה-100-יח-בחבילה"
-    },
-    {
-     "name": "חבק סימון דגלון (100 יח' באריזה)",
-     "sku": "pls-lh100-f",
-     "category": "material",
-     "unit": "יח'",
-     "price": 9.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_-_2025-10-12T090155.186.png?v=1760248948",
-     "productUrl": "https://yashir-group.biz/products/חבק-סימון-דגלון"
-    },
-    {
-     "name": "מחזיר אור עגול קוטר 80 מ'מ",
-     "sku": "xuzc80",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzc80.jpg?v=1732099827",
-     "productUrl": "https://yashir-group.biz/products/מחזיר-אור-עגול-קוטר-80-ממ"
-    },
-    {
-     "name": "מחזיר אור קוטר 31מ מ עגול",
-     "sku": "xuzc31",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzc21_1cf3a802-51e5-4cd5-9d26-a08d52808f6f.jpg?v=1732099838",
-     "productUrl": "https://yashir-group.biz/products/מחזיר-אור-קוטר-31מ-מ-עגול"
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/trooper_3000w_500x500_edbe1016-2748-4d47-88c2-7c2650d89afd.jpg?v=1794122416",
+     "productUrl": "https://yashir-group.biz/products/פטריית-חימום-אינפרא-אדום-על-סטנד-trooper-3000w-ip34"
     },
     {
      "name": "אטמור לכיור 1P 5.5KW דגם Super 900 נסתר",
@@ -6467,123 +6422,6 @@
      "productUrl": "https://yashir-group.biz/products/חמם-מהיר-לדוד"
     },
     {
-     "name": "חבקי ניילון (100 יח' בחבילה)",
-     "sku": "pls-lh100",
-     "category": "material",
-     "unit": "יח'",
-     "price": 4.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_24_f352aaf1-c753-4091-8c79-97d4520318f8.png?v=1781005775",
-     "productUrl": "https://yashir-group.biz/products/חבקי-ניילון-לבן-שחור"
-    },
-    {
-     "name": "חבקי ניילון 200X2.5 צבע לבן (100 יח' בכל חבילה)",
-     "sku": "pls-lh200m",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_23_6cfa98bf-f20b-4528-bb58-54bf980625bd.png?v=1781005574",
-     "productUrl": "https://yashir-group.biz/products/חבקי-ניילון-200x2-5-lh-200m-לבן"
-    },
-    {
-     "name": "חבקי ניילון 4.8X250 מ\"מ לבן - 100 יחידות",
-     "sku": "pls-lh250",
-     "category": "material",
-     "unit": "יח'",
-     "price": 13.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/c98a5a43efa251b4d1c080f23105f171.webp?v=1789454116",
-     "productUrl": "https://yashir-group.biz/products/חבקי-ניילון-250x4-8-lh-250-לבן"
-    },
-    {
-     "name": "שלט EMERGENCY STOP  צהוב",
-     "sku": "zby9320",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/PF140240_4000x4000_89354ef3-cf3a-4ccb-993b-d2cd17ab0b76.png?v=1732102376",
-     "productUrl": "https://yashir-group.biz/products/שלט-emergency-stop-קוטר-90-ממ-צהוב-copy"
-    },
-    {
-     "name": "שלט לסימון",
-     "sku": "zby2179",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_40_23226988-c697-4c46-b763-dcf0c1acb88d.png?v=1763640333",
-     "productUrl": "https://yashir-group.biz/products/שלט-לסימון"
-    },
-    {
-     "name": "התקן קיבוע מתכתי עבור XUX",
-     "sku": "xuzx2000",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzx2000.jpg?v=1732099827",
-     "productUrl": "https://yashir-group.biz/products/התקן-קיבוע-מתכתי-עבור-xux"
-    },
-    {
-     "name": "ווקוסטט BAR דיפרנציאל מתכוונן-14.0-...1",
-     "sku": "xmlbm02v2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlbm02v2s11.jpg?v=1732100061",
-     "productUrl": "https://yashir-group.biz/products/ווקוסטט-bar-דיפרנציאל-מתכוונן-14-0-1"
-    },
-    {
-     "name": "ווקוסטט BAR דיפרנציאל קבוע-28.0-...1",
-     "sku": "xmlam01v2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_029c65cc-5f10-4ca6-a784-13a3c467e56c.jpg?v=1732100095",
-     "productUrl": "https://yashir-group.biz/products/ווקוסטט-bar-דיפרנציאל-קבוע-28-0-1"
-    },
-    {
-     "name": "לכיסוי לברגי כוונון- XMLA/B",
-     "sku": "xmlzl001",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlzl001.jpg?v=1732100059",
-     "productUrl": "https://yashir-group.biz/products/לכיסוי-לברגי-כוונון-xmla-b"
-    },
-    {
-     "name": "מחזיר אור מרובע 50X50 ממ' IP67",
-     "sku": "xuzc50",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzc50.jpg?v=1732099828",
-     "productUrl": "https://yashir-group.biz/products/מחזיר-אור-מרובע-50x50-ממ-ip67"
-    },
-    {
-     "name": "מחזיר אור מרובע X21ממ 24'",
-     "sku": "xuzc24",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzc24.jpg?v=1732099838",
-     "productUrl": "https://yashir-group.biz/products/מחזיר-אור-מרובע-x21ממ-24"
-    },
-    {
-     "name": "מחזיר אור קוטר 39מ מ עגול",
-     "sku": "xuzc39",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xuzc39.jpg?v=1732099838",
-     "productUrl": "https://yashir-group.biz/products/מחזיר-אור-קוטר-39מ-מ-עגול"
-    },
-    {
-     "name": "פרסוסטט BAR 1.3...12 4 כניסות 2NC",
-     "sku": "xmpa12b2131",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmpa12b2131.jpg?v=1732100058",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-1-3-12-4-כניסות-2nc"
-    },
-    {
      "name": "גוף חימום לדוד 2500W ניקל אטם סיליקון",
      "sku": "yl20105",
      "category": "material",
@@ -6609,114 +6447,6 @@
      "price": 107.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/87610003_01_EVERDAY.jpg?v=1730149305",
      "productUrl": "https://yashir-group.biz/products/גלאי-עשן-עצמאי-everday-sd728-102x30"
-    },
-    {
-     "name": "דף מדבקות מלבניות 230VAC",
-     "sku": "ca5070",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5070.gif?v=1730178505",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-230vac"
-    },
-    {
-     "name": "דף מדבקות מלבניות 24VAC",
-     "sku": "ca5072",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5072.gif?v=1730178445",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-24vac"
-    },
-    {
-     "name": "דף מדבקות מלבניות 400VAC 29 מדבקות",
-     "sku": "ca5073",
-     "category": "material",
-     "unit": "יח'",
-     "price": 8.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5073.gif?v=1730178436",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-400vac-1"
-    },
-    {
-     "name": "דף מדבקות מלבניות 400VAC 79 מדבקות",
-     "sku": "ca5082",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5082.gif?v=1730178404",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-400vac"
-    },
-    {
-     "name": "דף מדבקות מלבניות הארקה לא לפרק 3 מדבקות",
-     "sku": "ca5321",
-     "category": "material",
-     "unit": "יח'",
-     "price": 6.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5321.gif?v=1730178383",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-הארקה-לא-לפרק-1"
-    },
-    {
-     "name": "דף מדבקות מלבניות הארקה לא לפרק 8 מדבקות",
-     "sku": "ca5322",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5322.gif?v=1730178374",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-הארקה-לא-לפרק"
-    },
-    {
-     "name": "דף מדבקות מלבניות הארקת יסוד 3 מדבקות",
-     "sku": "ca4345",
-     "category": "material",
-     "unit": "יח'",
-     "price": 10.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4345.gif?v=1730178671",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-הארקת-יסוד"
-    },
-    {
-     "name": "דף מדבקות מלבניות זהירות חשמל 6 מדבקות",
-     "sku": "ca5036",
-     "category": "material",
-     "unit": "יח'",
-     "price": 6.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5036.gif?v=1730178572",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-זהירות-חשמל"
-    },
-    {
-     "name": "דף מדבקות מלבניות מפסק חירום 3 מדבקות",
-     "sku": "ca5039",
-     "category": "material",
-     "unit": "יח'",
-     "price": 3.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5039.gif?v=1730178525",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-מפסק-חירום"
-    },
-    {
-     "name": "דף מדבקות מלבניות סכנה חשמל",
-     "sku": "ca4309",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4309.gif?v=1730178709",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-סכנה-חשמל"
-    },
-    {
-     "name": "דף מדבקות מלבניות סמל הארקה 79 מדבקות",
-     "sku": "ca5087",
-     "category": "material",
-     "unit": "יח'",
-     "price": 7.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5087.gif?v=1730178394",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-סמל-הארקה"
-    },
-    {
-     "name": "דף מדבקות מלבניות סמל הארקה E 71 מדבקות",
-     "sku": "ca4556",
-     "category": "material",
-     "unit": "יח'",
-     "price": 7.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4556.gif?v=1730178621",
-     "productUrl": "https://yashir-group.biz/products/דף-מדבקות-מלבניות-סמל-הארקה-e"
     },
     {
      "name": "זמזם ביתי דגם 73 (עה\"ט) 230V-7.5V",
@@ -6746,114 +6476,6 @@
      "productUrl": "https://yashir-group.biz/products/מאוורר-רוטורי-16-גדול-איכותי"
     },
     {
-     "name": "מדבקה מלבנית ארון חשמל",
-     "sku": "ca4056",
-     "category": "material",
-     "unit": "יח'",
-     "price": 3.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4056.gif?v=1730178354",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-ארון-חשמל"
-    },
-    {
-     "name": "מדבקה מלבנית הארקה לא לפרק",
-     "sku": "ca4282",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4282.gif?v=1730177972",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-הארקה-לא-לפרק"
-    },
-    {
-     "name": "מדבקה מלבנית הארקת יסוד",
-     "sku": "ca4281",
-     "category": "material",
-     "unit": "יח'",
-     "price": 6.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Default_be88001b-14f7-4bae-81f9-ef18571ffa58.jpg?v=1730178131",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-הארקת-יסוד"
-    },
-    {
-     "name": "מדבקה מלבנית הלוח מוזן ממספר מקורות מתח",
-     "sku": "ca4271",
-     "category": "material",
-     "unit": "יח'",
-     "price": 4.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4271.gif?v=1730178315",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-הלוח-מוזן-ממספר-מקורות-מתח"
-    },
-    {
-     "name": "מדבקה מלבנית הצבע הכחול של בידוד מוליך..",
-     "sku": "ca5020",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5020.gif?v=1730178476",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-הצבע-הכחול-של-בידוד-מוליך"
-    },
-    {
-     "name": "מדבקה מלבנית זהירות כאן מתח!",
-     "sku": "ca4303",
-     "category": "material",
-     "unit": "יח'",
-     "price": 4.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4303.gif?v=1730178554",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-זהירות-כאן-מתח"
-    },
-    {
-     "name": "מדבקה מלבנית כבל מתח גבוה",
-     "sku": "ca4301",
-     "category": "material",
-     "unit": "יח'",
-     "price": 4.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4301.gif?v=1730178582",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-כבל-מתח-גבוה-1"
-    },
-    {
-     "name": "מדבקה מלבנית לוח חשמל",
-     "sku": "ca4306",
-     "category": "material",
-     "unit": "יח'",
-     "price": 6.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4306.gif?v=1730178534",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-לוח-חשמל"
-    },
-    {
-     "name": "מדבקה מלבנית סכנה חשמל",
-     "sku": "ca4285",
-     "category": "material",
-     "unit": "יח'",
-     "price": 5.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4285.gif?v=1730178728",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-סכנה-חשמל"
-    },
-    {
-     "name": "מדבקה מלבנית סכנה מתח גבוה",
-     "sku": "ca4284",
-     "category": "material",
-     "unit": "יח'",
-     "price": 8.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4284.gif?v=1730178748",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-סכנה-מתח-גבוה-1"
-    },
-    {
-     "name": "מדבקה מלבנית פס השוואת פוטנציאלים",
-     "sku": "ca4291",
-     "category": "material",
-     "unit": "יח'",
-     "price": 7.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4291.gif?v=1730178642",
-     "productUrl": "https://yashir-group.biz/products/מדבקה-מלבנית-פס-השוואת-פוטנציאלים"
-    },
-    {
-     "name": "מדפסת להפקת תוויות ידנית P-TOUCH H-110",
-     "sku": "us937100",
-     "category": "material",
-     "unit": "יח'",
-     "price": 342.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/us937100.jpg?v=1730197774",
-     "productUrl": "https://yashir-group.biz/products/מדפסת-להפקת-תוויות-ידנית-p-touch-h-110"
-    },
-    {
      "name": "מחבט חשמלי לקטילת יתושים OMEGA",
      "sku": "snom-iksb1-bk",
      "category": "material",
@@ -6881,15 +6503,6 @@
      "productUrl": "https://yashir-group.biz/products/מיקרוגל-מכני-מפואר-20-ליטר-לבן"
     },
     {
-     "name": "מכשיר דיימו 6-12 ממ DX LM210D+ספק בתיק",
-     "sku": "tcmdxlm210d",
-     "category": "material",
-     "unit": "יח'",
-     "price": 419.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tcmdxlm210d.png?v=1730196831",
-     "productUrl": "https://yashir-group.biz/products/מכשיר-דיימו-6-12-ממ-dx-lm210d-ספק-בתיק"
-    },
-    {
      "name": "מנעול תוצרת ספרד,כולל מנגנון שבת",
      "sku": "kob12v-180",
      "category": "material",
@@ -6912,7 +6525,7 @@
      "sku": "el21",
      "category": "material",
      "unit": "יח'",
-     "price": 199.0,
+     "price": 0.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Futuristic_White_Air_Purifier_with_Cord.png?v=1794742935",
      "productUrl": "https://yashir-group.biz/products/מפזר-חום-לאמבטייה-2600w-לבן"
     },
@@ -7097,123 +6710,6 @@
      "productUrl": "https://yashir-group.biz/products/סוללת-כפתור-ליתיום-טושיבה-cr-2032-3v"
     },
     {
-     "name": "סטרץ' ידני קטן 10 ס'מ",
-     "sku": "ro604100",
-     "category": "material",
-     "unit": "יח'",
-     "price": 11.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/OIP_ca0e983f-0a11-451a-94b4-d77dba95b2a4.jpg?v=1739445652",
-     "productUrl": "https://yashir-group.biz/products/סטרץ-ידני-למשטחים-500-ממ"
-    },
-    {
-     "name": "סרט דיימו במגוון צבעים 12 מ\"מ",
-     "sku": "tcm45021",
-     "category": "material",
-     "unit": "יח'",
-     "price": 121.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_45_367ab05c-e2f1-4d30-afd1-ba692e81e5d3.png?v=1765701505",
-     "productUrl": "https://yashir-group.biz/products/סרט-דיימו-במגוון-צבעים"
-    },
-    {
-     "name": "סרט זהירות כבל חשמל-צהוב (250 מ\"א)",
-     "sku": "po9675",
-     "category": "material",
-     "unit": "יח'",
-     "price": 52.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Default_35a47fa6-a829-4978-befe-2bcdc54f1614.jpg?v=1730150268",
-     "productUrl": "https://yashir-group.biz/products/סרט-זהירות-כבל-חשמל-צהוב-250-מא"
-    },
-    {
-     "name": "סרט סימון אדום לבן",
-     "sku": "po9678",
-     "category": "material",
-     "unit": "יח'",
-     "price": 15.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/OIP_56696378-6a1e-4812-b00e-0ef715040a4b.jpg?v=1742885237",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-שקוף-9-ממ-copy"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על אדום 12 ממ",
-     "sku": "us937122",
-     "category": "material",
-     "unit": "יח'",
-     "price": 92.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_90_D7_93_D7_95_D7_9D.jpg?v=1732100204",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-אדום-12-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על אדום 9 ממ",
-     "sku": "us937120",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_90_D7_93_D7_95_D7_9D_c72352f6-14b9-409c-a957-78ea6967d708.jpg?v=1732100204",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-אדום-9-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על כחול 12 ממ",
-     "sku": "us937126",
-     "category": "material",
-     "unit": "יח'",
-     "price": 76.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9B_D7_97_D7_95_D7_9C_02851bb9-efbd-4cfc-a957-aef5c2255739.jpg?v=1732100204",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-כחול-12-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על לבן 12 ממ",
-     "sku": "us937118",
-     "category": "material",
-     "unit": "יח'",
-     "price": 93.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9C_D7_91_D7_9F.jpg?v=1732100204",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-לבן-12-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על לבן 9 ממ",
-     "sku": "us937116",
-     "category": "material",
-     "unit": "יח'",
-     "price": 79.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_9C_D7_91_D7_9F_d2599cff-a9ad-4669-9fe3-e225f762f97c.jpg?v=1732100204",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-לבן-9-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על צהוב 12 ממ",
-     "sku": "us937130",
-     "category": "material",
-     "unit": "יח'",
-     "price": 141.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A6_D7_94_D7_95_D7_91.jpg?v=1732099717",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-צהוב-12-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על צהוב 9 ממ",
-     "sku": "us937128",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A6_D7_94_D7_95_D7_91_1720f437-6b8a-4169-97d9-af464d6ce6fc.jpg?v=1732100203",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-צהוב-9-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על שקוף 12 ממ",
-     "sku": "us937114",
-     "category": "material",
-     "unit": "יח'",
-     "price": 83.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A9_D7_A7_D7_95_D7_A3_eedb317b-55fc-48b6-a420-a9781f41d2c3.jpg?v=1732100203",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-שקוף-12-ממ"
-    },
-    {
-     "name": "סרט סימון ל P-TOUCH שחור על שקוף 9 ממ",
-     "sku": "us937112",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/D7_A9_D7_97_D7_95_D7_A8_20_D7_A2_D7_9C_20_D7_A9_D7_A7_D7_95_D7_A3.jpg?v=1732099709",
-     "productUrl": "https://yashir-group.biz/products/סרט-סימון-ל-p-touch-שחור-על-שקוף-9-ממ"
-    },
-    {
      "name": "עמדת טעינה לרכב חשמלי 22KW-T2 עם כבל 5מטר EVNISKO Home V3",
      "sku": "n62000024",
      "category": "material",
@@ -7259,186 +6755,6 @@
      "productUrl": "https://yashir-group.biz/products/פעמון-זמזם-ביתי-עגול-מכני-r-73"
     },
     {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן10...7.0",
-     "sku": "xmlb010a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb010a2s11.jpg?v=1732100086",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן10-7-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן160..10",
-     "sku": "xmlb160d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb070d2s11_711e3b92-c9c2-4355-9452-ba7e74a3855d.jpg?v=1732100098",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן160-10"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן20...3.1",
-     "sku": "xmlb020a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb010a2s11_4ae57034-ba6a-478d-a6ae-108726e5853b.jpg?v=1732100088",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן20-3-1"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן35..5.3",
-     "sku": "xmlb035a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb010a2s11_ad41a244-f52e-4c2d-8d3b-dada830e1b58.jpg?v=1732100098",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן35-5-3"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן500..30",
-     "sku": "xmlb500d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb070d2s11.jpg?v=1732100275",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן500-30"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן5.2..3.0",
-     "sku": "xmlb002a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb002a2s11_11de9f4c-3b82-45e5-88eb-74c38cbcc603.jpg?v=1732100095",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן5-2-3-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן5...5.0",
-     "sku": "xmlbm05a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlbm05a2s11.jpg?v=1732100056",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן5-5-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל מתכוונן70...7",
-     "sku": "xmlb070d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb070d2s11_761a006b-4af6-4e08-96a3-30cb8458f2d0.jpg?v=1732100094",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-מתכוונן70-7"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע 10...6.0",
-     "sku": "xmla010c2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_ab8a995f-151b-43f5-aaad-fcd0406dd110.jpg?v=1732100075",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע-10-6-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע10...6.0",
-     "sku": "xmla010a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_9e268e61-0504-4ca3-be33-638c0bc12006.jpg?v=1732100076",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע10-6-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע160...10",
-     "sku": "xmla160d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_531b143b-444b-4e28-a1f2-a684dec28bad.jpg?v=1732100079",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע160-10"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע20...7.0",
-     "sku": "xmla020a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_f06edd27-ac3f-458b-8773-bf369fa62a60.jpg?v=1732100076",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע20-7-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע35...5.1",
-     "sku": "xmla035a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_1e1c62f1-a0dc-416c-bdce-8dcdb3732967.jpg?v=1732100079",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע35-5-1"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע4....4.0",
-     "sku": "xmla004a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11.jpg?v=1732100086",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע4-4-0"
-    },
-    {
-     "name": "פרסוסטט BAR דיפרנציאל קבוע70....5",
-     "sku": "xmla070d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_01ca4ec3-b3c0-442f-860c-c4ce03c3d3c2.jpg?v=1732100076",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-דיפרנציאל-קבוע70-5"
-    },
-    {
-     "name": "פרסוסטט BAR טבים עם כפתור ושחרור לחץ 12 4כניסות",
-     "sku": "xmpr12c2433",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmpr12c2433.jpg?v=1732100056",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-bar-טבים-עם-כפתור-ושחרור-לחץ-12-4כניסות"
-    },
-    {
-     "name": "פרסוסטט דיפרנציאל מתכוונן 1C/O 0.25..4 bar",
-     "sku": "xmlb004a2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb002a2s11.jpg?v=1732100088",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-דיפרנציאל-מתכוונן-1c-o-0-25-4-bar"
-    },
-    {
-     "name": "פרסוסטט דיפרנציאל מתכוונן BAR 300..22",
-     "sku": "xmlb300d2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmlb070d2s11_2de6076c-ca9b-4465-adc5-98832f812e76.jpg?v=1732100076",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-דיפרנציאל-מתכוונן-bar-300-22"
-    },
-    {
-     "name": "פרסוסטט כח BAR טבים עם כפתור ושחרור לחץ 12 כניסה",
-     "sku": "xmpr12c2133",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmpr12c2133.jpg?v=1732100059",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-כח-bar-טבים-עם-כפתור-ושחרור-לחץ-12-כניסה"
-    },
-    {
-     "name": "פרסוסטט קבוע 0.7-20BAR",
-     "sku": "xmla020c2s11",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/xmla004a2s11_3a075f8e-1665-41e5-a27b-90eae5e7c2a3.jpg?v=1732100079",
-     "productUrl": "https://yashir-group.biz/products/פרסוסטט-קבוע-0-7-20bar"
-    },
-    {
      "name": "קומקום חשמלי - גוף חימום נסתר",
      "sku": "el162",
      "category": "material",
@@ -7475,105 +6791,6 @@
      "productUrl": "https://yashir-group.biz/products/קטלן-יתושים-לד-אולטרה-סגול"
     },
     {
-     "name": "שלט PVC קשיח הארקה לא לנתק",
-     "sku": "ca5283",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5283.gif?v=1730178897",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-הארקה-לא-לנתק"
-    },
-    {
-     "name": "שלט PVC קשיח הארקה לא לפרק",
-     "sku": "ca4228",
-     "category": "material",
-     "unit": "יח'",
-     "price": 6.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4228.gif?v=1730178954",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-הארקה-לא-לפרק-1"
-    },
-    {
-     "name": "שלט PVC קשיח הארקה לא לפרק",
-     "sku": "ca5282",
-     "category": "material",
-     "unit": "יח'",
-     "price": 8.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5282.gif?v=1730178906",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-הארקה-לא-לפרק"
-    },
-    {
-     "name": "שלט PVC קשיח הארקת יסוד",
-     "sku": "ca5281",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5281.gif?v=1730178916",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-הארקת-יסוד"
-    },
-    {
-     "name": "שלט PVC קשיח כבלי חשמל",
-     "sku": "ca4025",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4025.gif?v=1730178973",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-כבלי-חשמל"
-    },
-    {
-     "name": "שלט PVC קשיח לוח חשמל",
-     "sku": "ca5306",
-     "category": "material",
-     "unit": "יח'",
-     "price": 10.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5306.gif?v=1730178859",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-לוח-חשמל"
-    },
-    {
-     "name": "שלט PVC קשיח מפסק חירום",
-     "sku": "ca4022",
-     "category": "material",
-     "unit": "יח'",
-     "price": 11.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4022.gif?v=1730178982",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-מפסק-חירום"
-    },
-    {
-     "name": "שלט PVC קשיח סכנה חשמל",
-     "sku": "ca4275",
-     "category": "material",
-     "unit": "יח'",
-     "price": 7.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4275.gif?v=1730178944",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-סכנה-חשמל-1"
-    },
-    {
-     "name": "שלט PVC קשיח סכנה חשמל",
-     "sku": "ca5285",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5285.gif?v=1730178878",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-סכנה-חשמל"
-    },
-    {
-     "name": "שלט PVC קשיח סכנה מתח גבוה",
-     "sku": "ca5284",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/5284.gif?v=1730178888",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-סכנה-מתח-גבוה"
-    },
-    {
-     "name": "שלט PVC קשיח תעלת תקשורת",
-     "sku": "ca4277",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/4277.gif?v=1730178935",
-     "productUrl": "https://yashir-group.biz/products/שלט-pvc-קשיח-תעלת-תקשורת"
-    },
-    {
      "name": "שלט דיגיטלי למזגן צ'מפיון 1,000 קודים",
      "sku": "kobkf-162",
      "category": "material",
@@ -7581,87 +6798,6 @@
      "price": 55.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/kobkf-162.jpg?v=1730174219",
      "productUrl": "https://yashir-group.biz/products/שלט-דיגיטלי-למזגן-צמפיון-1-000-קודים"
-    },
-    {
-     "name": "שלטים פולטי אור 220V",
-     "sku": "ca61103",
-     "category": "material",
-     "unit": "יח'",
-     "price": 9.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61103.gif?v=1730178840",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-220v"
-    },
-    {
-     "name": "שלטים פולטי אור ארון חשמל DANGER",
-     "sku": "ca61275",
-     "category": "material",
-     "unit": "יח'",
-     "price": 28.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61275.gif?v=1730178786",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-ארון-חשמל-danger"
-    },
-    {
-     "name": "שלטים פולטי אור ארון תקשורת",
-     "sku": "ca61120",
-     "category": "material",
-     "unit": "יח'",
-     "price": 0.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61120.gif?v=1730178822",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-ארון-תקשורת"
-    },
-    {
-     "name": "שלטים פולטי אור חדר חשמל",
-     "sku": "ca61504",
-     "category": "material",
-     "unit": "יח'",
-     "price": 41.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61504.gif?v=1730178776",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-חדר-חשמל"
-    },
-    {
-     "name": "שלטים פולטי אור חדר חשמל ראשי",
-     "sku": "ca61505",
-     "category": "material",
-     "unit": "יח'",
-     "price": 38.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Default_afdfe375-1ece-4da0-87a4-f0a3a9b3d2b9.jpg?v=1730178767",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-חדר-חשמל-ראשי"
-    },
-    {
-     "name": "שלטים פולטי אור לוח חשמל DANGER",
-     "sku": "ca61274",
-     "category": "material",
-     "unit": "יח'",
-     "price": 27.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61274.gif?v=1730178795",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-לוח-חשמל-danger"
-    },
-    {
-     "name": "שלטים פולטי אור סכנה חשמל DANGER",
-     "sku": "ca61116",
-     "category": "material",
-     "unit": "יח'",
-     "price": 28.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/61116.gif?v=1730178832",
-     "productUrl": "https://yashir-group.biz/products/שלטים-פולטי-אור-סכנה-חשמל-danger"
-    },
-    {
-     "name": "שנאי מבדל 150VA -230/24V",
-     "sku": "bk-24-150",
-     "category": "material",
-     "unit": "יח'",
-     "price": 190.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/shanai_856829bb-8634-4324-b81a-2c9309b8fb1f.jpg?v=1752044803",
-     "productUrl": "https://yashir-group.biz/products/שנאי-מבדל-750va-230-2x12v-copy"
-    },
-    {
-     "name": "שנאי מבדל במארז+מפסק טרמי לגינה מתח כניסה - 230VA",
-     "sku": "bk-8008",
-     "category": "material",
-     "unit": "יח'",
-     "price": 404.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/shanailagina_10f2041b-972d-4a5f-b244-77e35f08a4bd.jpg?v=1730185253",
-     "productUrl": "https://yashir-group.biz/products/שנאי-מבדל-במארז-מפסק-טרמי-לגינה-מתח-כניסה-230va"
     },
     {
      "name": "שעון קיר לד דיגיטלי אדום כול טמפ' ותאריך HEB",
@@ -7696,15 +6832,6 @@
    "supplierName": "עץ האורן",
    "supplierWebsite": "https://www.etzhaoren.co.il",
    "products": [
-    {
-     "name": "בדיקה",
-     "sku": "9594350",
-     "category": "material",
-     "unit": "יח'",
-     "price": 1.0,
-     "imageUrl": "",
-     "productUrl": "https://www.etzhaoren.co.il  /items/9594350-%D7%91%D7%93%D7%99%D7%A7%D7%94\n"
-    },
     {
      "name": "מברגת אימפקט נטענת מקיטה דגם - XDT11/DTD152",
      "sku": "5037061",
@@ -7868,15 +6995,6 @@
      "productUrl": "https://www.etzhaoren.co.il  /items/7690103-BHT4141\n"
     },
     {
-     "name": "סט מקדחי פרפר מקיטה דגם E-08698",
-     "sku": "7689879",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 120.0,
-     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/16060990/show/3ebf5c59f4c2bd78c69cdc4f4e19d5e8.png",
-     "productUrl": "https://www.etzhaoren.co.il  /items/7689879-E-08698\n"
-    },
-    {
      "name": "סט 5 מקדחים לבטון מקיטה דגם D-03888",
      "sku": "7255311",
      "category": "tool",
@@ -7920,6 +7038,15 @@
      "price": 250.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/20901149/show/af0ddbfa813ead47c1dfda2afa03ce0f.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/9005059-%D7%A1%D7%98-9-%D7%9E%D7%A7%D7%93%D7%97%D7%99-%D7%9B%D7%95%D7%A1-%D7%9C%D7%91%D7%A8%D7%96%D7%9C-756509-WOKIN\n"
+    },
+    {
+     "name": "מקדח סיבוב HSS CO5% תעשייתי 1 מ\"מ דגם 750410",
+     "sku": "8337935",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 6.0,
+     "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/17582040/show/622ced21a428bdbdc73e0bb571f98e5b.png",
+     "productUrl": "https://www.etzhaoren.co.il  /items/8337935-750410\n"
     },
     {
      "name": "פלייר פטנט לפחים שפתיים רחבות \"10 ROHER דגם 1126500",
