@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06",
+ "updatedAt": "2026-12-13",
  "suppliers": [
   {
    "supplierName": "ERCO",
@@ -37,7 +37,7 @@
      "sku": "47500020",
      "category": "material",
      "unit": "יח'",
-     "price": 146.3,
+     "price": 146.32,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/4/7/47500020_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/mpsq-ldvd-16a-wifi-lqvp-gvvis-3-mqvm.html"
     },
@@ -55,7 +55,7 @@
      "sku": "1313419",
      "category": "material",
      "unit": "יח'",
-     "price": 42.1,
+     "price": 31.1,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/3/1313419_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/1313419.html"
     },
@@ -94,6 +94,15 @@
      "price": 87.8,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/5/1516345ER_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/1516345er.html"
+    },
+    {
+     "name": "שקע קופלונג כח - צבע לבחירה",
+     "sku": "15240067_MAIN",
+     "category": "material",
+     "unit": "יח'",
+     "price": 4.7,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/5/15240067_MAIN.png",
+     "productUrl": "https://www.erco.co.il/b2c/15240067-main.html"
     },
     {
      "name": "שקע תקע ישראלי + שעון (דמוי טיימאון)",
@@ -355,15 +364,6 @@
      "price": 44.4,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/99761217_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/sockets-plugs/home-office-switching/99761217.html"
-    },
-    {
-     "name": "מפסק חילוף/יחיד יורו",
-     "sku": "1532004",
-     "category": "material",
-     "unit": "יח'",
-     "price": 8.8,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/1/5/1532004_2_1.jpg",
-     "productUrl": "https://www.erco.co.il/b2c/1532004.html"
     },
     {
      "name": "ממסר פחת 2X40A 30MA 10K דגם VEGA A",
@@ -1230,15 +1230,6 @@
      "productUrl": "https://www.erco.co.il/b2c/sales/sales-new-in-erco/995651244.html"
     },
     {
-     "name": "בודק התנגדות בידוד מתח גבוה 6 טווחים UT516B 500V-12000V",
-     "sku": "248UT516B",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 6584.4,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/248UT516B.jpg",
-     "productUrl": "https://www.erco.co.il/b2c/248ut516b.html"
-    },
-    {
      "name": "נרתיק  FLUKE  C23",
      "sku": "99451008",
      "category": "material",
@@ -1525,6 +1516,15 @@
      "price": 175.6,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/248UT377A_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/248ut377a.html"
+    },
+    {
+     "name": "מד רעש 30-130 דציבל אלקטרוני UT353",
+     "sku": "248UT353",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 150.0,
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/248UT353_1.jpg",
+     "productUrl": "https://www.erco.co.il/b2c/248ut353.html"
     },
     {
      "name": "אקדח למתיחת אזיקונים VEGA",
@@ -2143,7 +2143,7 @@
      "sku": "3940101_MAIN",
      "category": "material",
      "unit": "יח'",
-     "price": 104.8,
+     "price": 191.1,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/3/9/3940101_MAIN_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/3940101-main.html"
     },
@@ -2486,7 +2486,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 2021.05,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCK266P2_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCK266P2_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dck266p2.html"
     },
     {
@@ -2513,7 +2513,7 @@
      "category": "tool",
      "unit": "יח'",
      "price": 2286.25,
-     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCK2071P2T_1.jpg",
+     "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/2/4/245DCK2071P2T_1_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/245dck2071p2t.html"
     },
     {
@@ -2647,7 +2647,7 @@
      "sku": "99598620",
      "category": "material",
      "unit": "מ'",
-     "price": 148.82,
+     "price": 148.8,
      "imageUrl": "https://www.erco.co.il/media/catalog/product/cache/ad635d812d41de9ea3e3c5a90bfe7e58/9/9/99598620_1.jpg",
      "productUrl": "https://www.erco.co.il/b2c/99598620.html"
     },
@@ -3558,7 +3558,7 @@
      "sku": "DHR242Z",
      "category": "tool",
      "unit": "יח'",
-     "price": 839.0,
+     "price": 798.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/19029711/show/b0d0a5a1c1ee4b7c0678c34ee4e4f039.webp",
      "productUrl": "https://www.dror-tools.co.il  /items/8604832-%D7%A4%D7%98%D7%99%D7%A9%D7%95%D7%9F-%D7%A0%D7%98%D7%A2%D7%9F-%D7%91%D7%A8%D7%90%D7%A9%D7%9C%D7%A1-MAKITA-DHR242Z-BL-18V-%D7%92%D7%95%D7%A3-%D7%91%D7%9C%D7%91%D7%93-%D7%9E%D7%A4%D7%99%D7%A8%D7%95%D7%A7-%D7%A1%D7%98-Makita-%D7%9E%D7%A7%D7%99%D7%98%D7%94\n"
     },
@@ -4577,7 +4577,7 @@
      "productUrl": "https://yashir-group.biz/products/פלייר-אף-ארוך-מכופף-pulse-8-1000v-vde"
     },
     {
-     "name": "סט מברגים 8 יח' 1000V בקופסא PULSE VDE",
+     "name": "סט מברגים מבודדים 1000V VDE עם טסטר 8 חלקים PULSE",
      "sku": "plst-010sscbox",
      "category": "tool",
      "unit": "יח'",
@@ -4586,7 +4586,7 @@
      "productUrl": "https://yashir-group.biz/products/סט-מברגים-8-יח-1000v-בקופסא-pulse-vde"
     },
     {
-     "name": "מברג סט להבים מתחלפים בנרתיק 9 חלקים VDE 1000V",
+     "name": "סט מברג עם להבים מתחלפים מבודדים 1000V VDE בנרתיק 9 חלקים PULSE",
      "sku": "plst-scr9set",
      "category": "tool",
      "unit": "יח'",
@@ -4631,16 +4631,7 @@
      "productUrl": "https://yashir-group.biz/products/מקצץ-תוכי-לכבל-חשמל-150ממ-קפיצי-ttc"
     },
     {
-     "name": "מברג מבודד 2.5-75 סיגנט VDE",
-     "sku": "tpld052595",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 18.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052595.jpg?v=1730158230",
-     "productUrl": "https://yashir-group.biz/products/מברג-מבודד-2-5-75-סיגנט-vde"
-    },
-    {
-     "name": "מברג מבודד PZ1-80 VDE סיגנט",
+     "name": "מברגי פוזידרייב PZ מבודדים 1000V VDE SIGNET",
      "sku": "tpld052571",
      "category": "tool",
      "unit": "יח'",
@@ -4649,16 +4640,7 @@
      "productUrl": "https://yashir-group.biz/products/מברג-מבודד-pz1-80-vde-סיגנט"
     },
     {
-     "name": "מברג מבודד PZ2-100 VDE סיגנט",
-     "sku": "tpld052572",
-     "category": "tool",
-     "unit": "יח'",
-     "price": 24.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052571_e2c9cb7a-7ae9-4bc5-8192-f5aa45bddbe8.jpg?v=1730158332",
-     "productUrl": "https://yashir-group.biz/products/מברג-מבודד-pz2-100-vde-סיגנט"
-    },
-    {
-     "name": "סט מברגים מבודדים 6 יח' VDE 1000V",
+     "name": "סט מברגים מבודדים 1000V VDE ‏6 יחידות SIGNET",
      "sku": "tpld052590",
      "category": "tool",
      "unit": "יח'",
@@ -4667,7 +4649,7 @@
      "productUrl": "https://yashir-group.biz/products/סט-מברגים-מבודדים-6-יח-vde-1000v-1"
     },
     {
-     "name": "סט מברגים מבודד 1000V מקצועי WIHA",
+     "name": "סט מברגים מבודדים 1000V VDE ‏6 יחידות WIHA",
      "sku": "tnog732059",
      "category": "tool",
      "unit": "יח'",
@@ -4685,7 +4667,7 @@
      "productUrl": "https://yashir-group.biz/products/גל-השחלה-ירוק-650cc"
     },
     {
-     "name": "חותך ידני לכבל נחושת/אלומ' עד 125 ממ\"ר/קוטר 15מ\"מ",
+     "name": "חותכי כבלים ידניים לנחושת ואלומיניום ZUPPER",
      "sku": "plst-tc-100",
      "category": "material",
      "unit": "יח'",
@@ -4694,25 +4676,16 @@
      "productUrl": "https://yashir-group.biz/products/חותך-ידני-לכבל-נחושת-אלומ-עד-125-ממר-קוטר-15ממ"
     },
     {
-     "name": "חותך ידני לכבל נחושת/אלומ' עד 240 ממ\"ר/קוטר 30מ\"מ",
-     "sku": "plst-tc-250",
-     "category": "material",
-     "unit": "יח'",
-     "price": 337.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-tc-100.png?v=1737378183",
-     "productUrl": "https://yashir-group.biz/products/חותך-ידני-לכבל-נחושת-אלומ-עד-240-ממר-קוטר-30ממ"
-    },
-    {
      "name": "לוחצי רצ'ט לסופיות ניקל בלחיצת טרפז ZUPPER",
      "sku": "plst-an-04wfl",
      "category": "material",
      "unit": "יח'",
      "price": 144.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-an-04wfl.jpg?v=1737444377",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/Three_Teal_Crimping_Pliers_Collection.png?v=1796642851",
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לסופיות-ניקל-לחיצת-טרפז-0-5-6-ממר"
     },
     {
-     "name": "חותך כבל רצ'ט מקצועי לכבל נח'/אלו' עד 36 מ\"מ",
+     "name": "חותך רצ'ט לכבלי נחושת ואלומיניום עד 36 מ\"מ ZUPPER",
      "sku": "plst-zc-36a",
      "category": "material",
      "unit": "יח'",
@@ -4721,7 +4694,7 @@
      "productUrl": "https://yashir-group.biz/products/חותך-כבל-רצט-מקצועי-לכבל-נח-אלו-עד-36-ממ"
     },
     {
-     "name": "חותך רצ'ט מקצועי לכבל נחושת/אלומיניום עד 52 מ\"מ",
+     "name": "חותך רצ'ט לכבלי נחושת ואלומיניום עם ידיות טלסקופיות עד 40 מ\"מ ZUPPER",
      "sku": "plst-tcr-500s",
      "category": "material",
      "unit": "יח'",
@@ -4730,7 +4703,7 @@
      "productUrl": "https://yashir-group.biz/products/חותך-רצט-מקצועי-לכבל-נחושת-אלומיניום-עד-52-ממ"
     },
     {
-     "name": "חותך כבל רצ'ט מקצועי לכבל נחושת/אלומיניום עד 65 מ\"מ",
+     "name": "חותך רצ'ט לכבלים משוריינים, נחושת ואלומיניום עם ידיות טלסקופיות ZUPPER",
      "sku": "plst-zc-70a",
      "category": "material",
      "unit": "יח'",
@@ -4739,7 +4712,7 @@
      "productUrl": "https://yashir-group.biz/products/חותך-כבל-רצט-מקצועי-לכבל-נחושת-אלומיניום-עד-65-ממ"
     },
     {
-     "name": "חותך כבל הידראולי נטען לכבל נחושת/אלומיניום עד 85 מ\"מ",
+     "name": "חותך כבלים הידראולי נטען לנחושת ואלומיניום עד 85 מ\"מ ZUPPER",
      "sku": "plst-eb-85c",
      "category": "material",
      "unit": "יח'",
@@ -4748,25 +4721,16 @@
      "productUrl": "https://yashir-group.biz/products/חותך-כבל-הידראולי-נטען-לכבל-נחושת-אלומיניום-עד-85-ממ"
     },
     {
-     "name": "לוחץ רצ'ט לנעלי כבל נחושת 0.25-16 ממ\"ר",
+     "name": "לוחצי רצ'ט לנעלי כבל נחושת בלחיצת גומה ZUPPER",
      "sku": "plst-hd-16l",
      "category": "material",
      "unit": "יח'",
      "price": 149.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-hd-16l.jpg?v=1737446308",
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/ZUPPER_HD_500x500_cf462810-841e-43fa-b4e4-3da93e725d4f.png?v=1796563834",
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-נחושת-0-25-16-ממר"
     },
     {
-     "name": "לוחץ רצ'ט לנעלי כבל נחושת 6-25 ממ\"ר לחיצה משושה",
-     "sku": "plst-hx-26b",
-     "category": "material",
-     "unit": "יח'",
-     "price": 200.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-hx-26b.png?v=1737379960",
-     "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-נחושת-6-25-ממר-לחיצה-משושה"
-    },
-    {
-     "name": "לוחץ רצ'ט לנעלי כבל פליז 0.5-6 ממ\"ר",
+     "name": "לוחץ רצ'ט לנעלי כבל ומחברים מהירים מפליז 6-0.5 ממ\"ר ZUPPER",
      "sku": "plst-g-230c",
      "category": "material",
      "unit": "יח'",
@@ -4775,7 +4739,7 @@
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-פליז-0-5-6-ממר"
     },
     {
-     "name": "לוחץ רצ'ט לנעלי כבל מבודדות 0.5-6 ממ\"ר",
+     "name": "לוחץ רצ'ט לנעלי כבל מבודדות בלחיצת ארבע כנפיים 6-0.5 ממ\"ר ZUPPER",
      "sku": "plst-hd-006",
      "category": "material",
      "unit": "יח'",
@@ -4784,31 +4748,13 @@
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-מבודדות-0-5-6-ממר"
     },
     {
-     "name": "לוחץ רצ'ט לנעלי כבל נחושת 6-16 ממ\"ר לחיצה משושה",
+     "name": "לוחצי רצ'ט לנעלי כבל נחושת בלחיצה משושה ZUPPER",
      "sku": "plst-hx-16",
      "category": "material",
      "unit": "יח'",
      "price": 131.0,
      "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-hd-50l.jpg?v=1737447048",
      "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-נחושת-6-16-ממר-לחיצה-משושה"
-    },
-    {
-     "name": "לוחץ רצ'ט לנעלי כבל נחושת 6-25 ממ\"ר",
-     "sku": "plst-hd-25l",
-     "category": "material",
-     "unit": "יח'",
-     "price": 189.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-hd-25l.jpg?v=1730167851",
-     "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-נחושת-6-25-ממר"
-    },
-    {
-     "name": "לוחץ רצ'ט לנעלי כבל נחושת 6-50 ממ\"ר לחיצת שן",
-     "sku": "plst-hd-50l",
-     "category": "material",
-     "unit": "יח'",
-     "price": 241.0,
-     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/plst-hd-50l.jpg?v=1737447048",
-     "productUrl": "https://yashir-group.biz/products/לוחץ-רצט-לנעלי-כבל-נחושת-6-50-ממר-לחיצת-שן"
     },
     {
      "name": "גלאי מתח ללא מגע FLUKE 1AC-E1 90-1000V",
@@ -4919,7 +4865,7 @@
      "productUrl": "https://yashir-group.biz/products/פלייר-pulse-7-1000v-vde-copy"
     },
     {
-     "name": "מברג שטוח PULSE 1000V VDE",
+     "name": "מברגים שטוחים מבודדים 1000V VDE PULSE",
      "sku": "plst-01ss02580",
      "category": "tool",
      "unit": "יח'",
@@ -4928,7 +4874,7 @@
      "productUrl": "https://yashir-group.biz/products/מברג-שטוח-pulse-1000v-vde"
     },
     {
-     "name": "מברג פיליפס PULSE PH 1000V VDE",
+     "name": "מברגי פיליפס PH מבודדים 1000V VDE PULSE",
      "sku": "plst-01ps00075",
      "category": "tool",
      "unit": "יח'",
@@ -4982,7 +4928,7 @@
      "productUrl": "https://yashir-group.biz/products/פלייר-לוחץ-סופיות-ניקל-0-5-16-ממר"
     },
     {
-     "name": "מוריד בידוד אוטומטי 0.25-6",
+     "name": "מקלף חוטים אוטומטי 6-0.25 ממ\"ר PULSE",
      "sku": "plst-ls-700d",
      "category": "material",
      "unit": "יח'",
@@ -5036,7 +4982,7 @@
      "productUrl": "https://yashir-group.biz/products/דיבל-קיר-גבס-דפיקה-שטוח-100-יח"
     },
     {
-     "name": "לוחץ משולב למחברים RJ45-RJ-11",
+     "name": "לוחץ משולב למחברי תקשורת RJ45 ו RJ11 PULSE",
      "sku": "plst-lt-568r",
      "category": "material",
      "unit": "יח'",
@@ -5045,7 +4991,7 @@
      "productUrl": "https://yashir-group.biz/products/לוחץ-משולב-למחברים-rj45-rj-11"
     },
     {
-     "name": "חותך ומקלף כבלים LK-22",
+     "name": "חותך ומקלף כבלים LK-22 PULSE",
      "sku": "plst-lk-22a",
      "category": "material",
      "unit": "יח'",
@@ -5054,7 +5000,7 @@
      "productUrl": "https://yashir-group.biz/products/חותך-ומקלף-כבלים-lk-22"
     },
     {
-     "name": "לוחץ מחבר RJ-45",
+     "name": "לוחץ מחברי תקשורת RJ45 PULSE",
      "sku": "plst-ls-208m",
      "category": "material",
      "unit": "יח'",
@@ -5108,7 +5054,7 @@
      "productUrl": "https://yashir-group.biz/products/מקדח-מדורג-4-32-ממ-לאימפקט"
     },
     {
-     "name": "טסטר סטנדרטי ראש עגול אדום",
+     "name": "טסטר לבדיקת מתח עם ראש עגול אדום PULSE",
      "sku": "pls-el10018-pdq",
      "category": "material",
      "unit": "יח'",
@@ -6350,6 +6296,60 @@
      "productUrl": "https://yashir-group.biz/products/בורג-פח-פח-מגולוון-מקדח"
     },
     {
+     "name": "בורג עץ שטוח PZ סיבית",
+     "sku": "tmiv117001",
+     "category": "material",
+     "unit": "יח'",
+     "price": 1.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tmiv117130_92ad1979-0560-405a-b7fc-8c52b615e64b.jpg?v=1736320483",
+     "productUrl": "https://yashir-group.biz/products/בורג-עץ-שטוח-pz-סיבית"
+    },
+    {
+     "name": "סולם עץ תיקני",
+     "sku": "thag100104",
+     "category": "material",
+     "unit": "יח'",
+     "price": 289.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/thag100104_3ce09121-9d97-4c70-8f7f-1c1d1ae87670.png?v=1732100649",
+     "productUrl": "https://yashir-group.biz/products/סולם-עץ-תיקני-4-שלבים-copy"
+    },
+    {
+     "name": "פלס ג'נסיס לייט 3 עיניים מגנטי",
+     "sku": "tashkpr78141plm40",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 158.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/tashkpr78141plm100_95e4b184-ce1f-41f6-b51b-57e5ee1ea90c.jpg?v=1730172850",
+     "productUrl": "https://yashir-group.biz/products/פלס-גנסיס-לייט-3-עיניים-מגנטי"
+    },
+    {
+     "name": "רינג פתוח סיגנט",
+     "sku": "tpld030206",
+     "category": "material",
+     "unit": "יח'",
+     "price": 15.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/500_x_500_82_bedaf0a2-343c-4c69-88ed-9dfadf302cc8.png?v=1767531901",
+     "productUrl": "https://yashir-group.biz/products/רינג-פתוח-סיגנט"
+    },
+    {
+     "name": "ביטים מגנטיים פיליפס PH להברגה",
+     "sku": "brg-wi62110253",
+     "category": "material",
+     "unit": "יח'",
+     "price": 5.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/whirlpower_PH2_250_500x500_062e2daf-96be-4349-b5e0-8c4838b203dc.png?v=1797165374",
+     "productUrl": "https://yashir-group.biz/products/ביט-מגנטי-פיליפס"
+    },
+    {
+     "name": "מברגים שטוחים מגנטיים SIGNET",
+     "sku": "tpld052401",
+     "category": "tool",
+     "unit": "יח'",
+     "price": 21.0,
+     "imageUrl": "https://cdn.shopify.com/s/files/1/0723/8539/6993/files/052401_f0561585-e3f8-4b7d-bdf7-a38133c238d1.jpg?v=1730188051",
+     "productUrl": "https://yashir-group.biz/products/מברג-סיגנט-שטוח"
+    },
+    {
      "name": "פטריית חימום אינפרא אדום לתלייה TROOPER 2000W IP34 עם מפסק משיכה",
      "sku": "snip34-tro2000ht-cl",
      "category": "material",
@@ -6846,7 +6846,7 @@
      "sku": "5577505",
      "category": "material",
      "unit": "יח'",
-     "price": 550.0,
+     "price": 500.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11193908/show/d29c426d0c8a80a81ddf07836a3ac180.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/5577505-makch2\n"
     },
@@ -6855,7 +6855,7 @@
      "sku": "3118373",
      "category": "tool",
      "unit": "יח'",
-     "price": 400.0,
+     "price": 350.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/15804571/show/3592d917508a365d2636a429c34962c0.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/3118373-DCF887\n"
     },
@@ -6909,7 +6909,7 @@
      "sku": "6092681",
      "category": "tool",
      "unit": "יח'",
-     "price": 230.0,
+     "price": 250.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/12752333/show/ca962edc0d4cf87fc59b67ba0fc90f17.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/6092681-IMPMAK\n"
     },
@@ -6936,7 +6936,7 @@
      "sku": "5680797",
      "category": "tool",
      "unit": "יח'",
-     "price": 850.0,
+     "price": 799.0,
      "imageUrl": "https://d3m9l0v76dty0.cloudfront.net/system/photos/11510482/show/edd2f913101902c60f7136cc608c568a.png",
      "productUrl": "https://www.etzhaoren.co.il  /items/5680797-Patishon8\n"
     },
