@@ -3592,7 +3592,7 @@ function billToCell(job) {
 }
 function parseBillToCell(v) {
   const t = String(v || "").trim();
-  if (!t) return { billTo: "", clientName: "" };
+  if (!t) return { billTo: String(gsyncSettings().defaultBillTo || "").trim(), clientName: "" }; // an old row with no column F
   if (t.startsWith("פרטי")) return { billTo: "", clientName: t.replace(/^פרטי\s*-?\s*/, "") };
   return { billTo: t, clientName: "" };
 }
@@ -3858,6 +3858,11 @@ function gsyncSheet() {
   const linkI = textInput({ value: st.sheetId ? `https://docs.google.com/spreadsheets/d/${st.sheetId}` : "", placeholder: "הדבק כאן את הקישור לגיליון \"יומן עבודות\"", dir: "ltr" });
   linkI.addEventListener("change", (e) => { const id = sheetIdFromInput(e.target.value); saveGsyncSettings({ sheetId: id }); gs.msg = id ? "הגיליון נשמר." : "זה לא נראה כמו קישור לגיליון Google."; render(); });
   sheet.appendChild(fieldWrap("הגיליון", linkI));
+  const defI = textInput({ value: st.defaultBillTo || "", placeholder: "ריק = לקוח פרטי" });
+  defI.setAttribute("list", "gsync-contractors");
+  defI.addEventListener("change", (e) => { saveGsyncSettings({ defaultBillTo: e.target.value.trim() }); });
+  sheet.appendChild(fieldWrap("שורות בגיליון בלי \"למי מחייבים\" שייכות לקבלן", defI));
+  sheet.appendChild(h("datalist", { id: "gsync-contractors" }, ...knownContractors().map((c) => h("option", { value: c }))));
   sheet.appendChild(h("div", { class: "chip-row", style: "margin-bottom:12px;" },
     h("button", { class: "choice-chip" + (st.calendarOn ? " active" : ""), onclick: () => { saveGsyncSettings({ calendarOn: !st.calendarOn }); render(); } }, st.calendarOn ? "✓ גם יומן Google" : "בלי יומן Google")));
   const btn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, gs.busy ? "מסנכרן..." : googleReady() ? "סנכרן עכשיו" : "התחבר ל-Google וסנכרן");
