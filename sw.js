@@ -3,7 +3,7 @@
    Other files (icons, fonts, scripts): served from the saved copy and refreshed in the background.
    Google and Firebase calls are never cached. */
 const CACHE = "elec-shell-v1";
-const CORE = ["home.html", "electric-checklist-app.html", "index.html", "manifest.webmanifest",
+const CORE = ["home.html", "electric-checklist-app.html", "index.html", "pricelist.html", "manifest.webmanifest",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 const NEVER = /(googleapis\.com|firestore|identitytoolkit|securetoken|accounts\.google\.com|gstatic\.com\/firebasejs|google-analytics)/;
 

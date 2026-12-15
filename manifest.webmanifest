@@ -18,6 +18,6 @@
     { "name": "עבודה חדשה", "url": "electric-checklist-app.html#job-new", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "לקוחות", "url": "electric-checklist-app.html#clients", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "הצעת מחיר", "url": "electric-checklist-app.html#quote-new", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "מחירון והזמנות", "url": "index.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "מחירון והזמנות", "url": "pricelist.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
