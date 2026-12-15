@@ -3351,7 +3351,7 @@ function renderQuoteEditor() {
         onclick: async () => {
           if (linked) { await upsertQuote(d); state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; state.jobsMonth = monthKeyOf(linked.date); openJobSheet(linked); return; }
           const saved = await upsertQuote(d);
-          const job = await upsertJob({ ...emptyJob(), date: todayISO(), place: [saved.client, saved.place].filter(Boolean).join(", "), billTo: saved.clientType === "contractor" ? saved.client : "", work: saved.lines.map((l) => `${l.name}${l.qty !== 1 ? " ×" + l.qty : ""}`).join(", "), amount: saved.finalPrice, status: "planned" });
+          const job = await upsertJob({ ...emptyJob(), date: todayISO(), place: [saved.client, saved.place].filter(Boolean).join(", "), billTo: saved.clientType === "contractor" ? saved.client : "", clientId: saved.clientId || "", clientName: saved.client || "", work: saved.lines.map((l) => `${l.name}${l.qty !== 1 ? " ×" + l.qty : ""}`).join(", "), amount: saved.finalPrice, status: "planned" });
           await upsertQuote({ ...saved, jobId: job.id });
           state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; storeSet("home-tab", "jobs"); state.jobsMonth = monthKeyOf(job.date);
           render();
@@ -3687,7 +3687,13 @@ function shareSheet() {
   const list = await loadIndex();
   state.sites = list;
   list.forEach((s) => { state.siteCache[s.id] = s; });
-  render();
+  // links from the home screen: #quotes opens the quotes tab, #quote-new opens a new quote
+  const qHash = (location.hash || "").toLowerCase();
+  if (qHash === "#quotes" || qHash === "#quote-new") {
+    state.view = "home"; state.homeTab = "quotes";
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+  if (qHash === "#quote-new") openQuote(); else render();
 
   if (await tryInitFirebase()) {
     fbAuth.onAuthStateChanged(async (user) => {
