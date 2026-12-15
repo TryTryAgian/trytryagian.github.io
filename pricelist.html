@@ -54,6 +54,16 @@
   .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none;}
   .chip{flex-shrink:0; border:1px solid var(--border2); background:var(--surface); color:var(--muted); border-radius:999px; padding:7px 12px; font-size:13px; min-height:36px;}
   .chip.on{background:var(--amber); color:var(--bg); border-color:var(--amber); font-weight:700;}
+  .plink{display:inline-block; margin-top:6px; font-size:13px; color:var(--amber); text-decoration:underline;}
+  .catgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .cattile{background:var(--surface); border:1px solid var(--border2); border-radius:12px; color:var(--text); padding:12px 10px; min-height:64px; display:flex; align-items:center; gap:8px; text-align:right; font-size:14px; font-weight:600;}
+  .cattile .ic{font-size:20px;}
+  .cattile .lb{flex:1; line-height:1.3;}
+  .cattile .ct{font-size:12px; color:var(--faint); font-weight:500;}
+  .cattabs{margin-top:2px;}
+  .filters{display:flex; flex-direction:column;}
+  .flabel{font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 6px;}
+  .filters .flabel:first-child{margin-top:0;}
   .section-title{font-size:13px; font-weight:800; color:var(--amber-soft); margin:8px 2px 0;}
   .empty{text-align:center; color:var(--muted); padding:40px 16px; font-size:14px; line-height:1.6;}
   .alts{margin-top:10px; border-top:1px solid var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;}
@@ -172,6 +182,34 @@ function isModelCode(n){
   if (/^IP\d+$/.test(n) || /^\d+X\d+/.test(n) || /^(VDE|TRMS|WIFI|USB|LED)\d*$/.test(n)) return false;
   return true;
 }
+/* product groups by words in the name (suppliers name their categories differently, so one
+   shared list is built here). Order matters: the first group whose word starts a word in the name wins. */
+const CATEGORIES = [
+  ['protect', 'מפסקים והגנות', '⚡', ['מאז', 'מא ז', 'פחת', 'ממסר', 'מגען', 'נתיך', 'נתיכ', 'נחשול', 'מגן ברק', 'מנתק', 'מפסק אוטומטי', 'מפסק ראשי', 'מפסק זרם', 'מפסק מגן', 'מפסק תלת', 'חצי אוטומט', 'mcb', 'rcd', 'rcbo', 'הגנת מנוע', 'קבל ', 'שנאי זרם', 'מונה', 'קוצב זמן', 'שעון שבת', 'מאמת', 'מא מ', 'מגע עזר', 'מתנע', 'סליל הפסקה', 'שעון', 'שעוני', 'פרסוסטט', 'מנוע']],
+  ['cables', 'כבלים וחוטים', '〰', ['כבל', 'חוט', 'מוליך', 'nyy', 'n2xy', 'h07', 'nyl', 'פנדל']],
+  ['light', 'תאורה ונורות', '💡', ['נורה', 'נורת', 'נורות', 'תאורה', 'תאורת', 'גוף תאורה', 'ספוט', 'פנל לד', 'פס לד', 'סרט לד', 'סטריפ', 'פלורסנט', 'מנורה', 'מנורת', 'הצפה', 'דרייבר', 'שקוע', 'צמוד תקרה', 'צמודת', 'פנס', 'חירום', 'שלט יציאה', 'בית נורה', 'אהיל', 'פלפון', 'גוון', '4000k', '3000k', '6500k', '2700k', 'lm', 'ארמטורה', 'זרוע לקיר', 'צילינדר', 'הרמטי', 'לד']],
+  ['sockets', 'שקעים ומתגים', '🔌', ['שקע', 'מתג', 'לחצן', 'דימר', 'מפסק', 'מסגרת', 'כפתור', 'תקע', 'מפצל', 'מאריך', 'גלגלת', 'cee', 'שוקו', 'תריס חשמלי', 'פעמון', 'מתאם', 'מודול', 'אופיס', 'עמעם', 'סוויץ', 'תריס', 'מעביר']],
+  ['boards', 'לוחות וקופסאות', '🗄', ['לוח חשמל', 'לוח ', 'קופסה', 'קופסת', 'קופסא', 'ארון', 'פס צבירה', 'פסי צבירה', 'מסילת din', 'מסילה', 'בית תקע', 'מבודד', 'פס הארקה']],
+  ['conduit', 'צנרת ותעלות', '🧵', ['צינור', 'צנרת', 'שרשור', 'תעלה', 'תעלת', 'תעלות', 'מגש', 'סולם כבלים', 'קוברה', 'מוביל', 'צמה', 'זווית לתעלה', 'קשתית', 'מופה', 'כפתורית']],
+  ['connect', 'מחברים וחיבורים', '🔗', ['מחבר', 'מהדק', 'סופית', 'נעל כבל', 'נעלי כבל', 'שרוול', 'כיווץ', 'וואגו', 'wago', 'איזולירבנד', 'סרט בידוד', 'בידוד', 'חבק', 'אזיקון', 'שטורמים', 'טרמינל', 'שקע rj', 'rj45', 'rj11', 'קרונה']],
+  ['power_tools', 'כלים חשמליים ונטענים', '🔋', ['מברגה', 'מברגת', 'מקדחה', 'מקדחת', 'פטישון', 'פטיש חציבה', 'פטיש קידוח', 'קונגו', 'משחזת', 'משחזה', 'מסור', 'מלטשת', 'מלטשה', 'אימפקט', 'נטען', 'נטענת', 'רוטר', 'מפתח רטיטה', 'אקדח חום', 'שואב', 'מפוח', 'מולטיטול', 'ג קסו', 'גיקסו', 'דרמל', 'ערכת כלים', 'קומבו', 'גוף בלבד', 'מחרצת', 'מחרצה', '18v', '12v', 'מסמרת', 'גנרטור']],
+  ['bits', 'מקדחים, ביטים ודיסקים', '🌀', ['מקדח', 'ביט', 'ביטים', 'כוס קידוח', 'כוסות', 'דיסק', 'להבים', 'להבי', 'איזמל', 'מסורית', 'פאזה', 'sds']],
+  ['measure', 'מדידה ובדיקה', '📏', ['מודד', 'מולטימטר', 'מולטימטר', 'צבת אמפר', 'צבת מדידה', 'בודק', 'טסטר', 'גלאי', 'לייזר', 'פלס', 'מטר ', 'סרגל', 'מד ', 'מגר', 'מצלמה תרמית', 'אוסילוסקופ', 'מד זרם', 'מד מתח', 'מד בידוד', 'קליבר', 'זווית נגרים', 'fluke', 'פרוב', 'גשש', 'מד']],
+  ['hand_tools', 'כלי עבודה ידניים', '🔧', ['פלייר', 'פליר', 'צבת', 'קטר', 'מברג', 'מקלף', 'סכין', 'אולר', 'מפתח', 'פטיש', 'בוקס', 'אלן', 'טורקס', 'מספר', 'מלחציים', 'קליבה', 'לוחץ', 'אקדח סיליקון', 'אקדח סיכות', 'מסור ידני', 'ארגז כלים', 'ארגז', 'תיק כלים', 'תיק', 'מזוודה', 'סט כלים', 'מלחם', 'חותך', 'שפכטל', 'מושך כבלים', 'נחש', 'סולם', 'סטלבנד', 'משיכה', 'השחלת', 'סט', 'ערכת', 'ערכה', 'חותכן', 'כלי']],
+  ['batteries', 'סוללות ומטענים', '🔋', ['סוללה', 'סוללת', 'סוללות', 'מטען', 'מצבר', 'ups', 'ספק כוח', 'ספק כח', 'שנאי']],
+  ['safety', 'ביגוד ובטיחות', '🦺', ['כפפ', 'משקפ', 'קסדה', 'אטמי', 'אוזני', 'נעלי עבודה', 'נעל ', 'מסכה', 'מסכת', 'ביגוד', 'אפוד', 'מכנס', 'חולצ', 'רתמה', 'ברכיות', 'מטף', 'עזרה ראשונה', 'נשמית', 'מגיני', 'שלט', 'שלטים']],
+  ['fasten', 'ברגים ועיגון', '🔩', ['בורג', 'ברגים', 'דיבל', 'עוגן', 'מוט הברגה', 'מוט מוברג', 'אום', 'דסקית', 'מסמר', 'וו ', 'ווים', 'תליה', 'תלייה', 'פרופיל', 'קושרות', 'סיליקון', 'דבק', 'קצף', 'ספריי', 'תרסיס', 'אומגה', 'אומגות', 'ברזל מגלוון', 'זוית', 'זווית']],
+  ['comm', 'תקשורת, מצלמות ואינטרקום', '📡', ['רשת', 'מצלמ', 'אינטרקום', 'אופטי', 'cat6', 'cat5', 'cat 6', 'טלפון', 'נתב', 'ראוטר', 'nvr', 'dvr', 'xvr', 'מערכת אזעקה', 'קודן', 'מנעול', 'hdmi', 'usb', 'אנטנה', 'קואקס', 'סיב']],
+  ['climate', 'אוורור, חימום ומים', '🌀', ['מאוורר', 'מאורר', 'מפזר חום', 'תנור', 'דוד', 'מחמם', 'מזגן', 'מצנן', 'אוורור', 'וונטה', 'משאבה', 'משאבת', 'טרמוסטט', 'ונטה', 'מכונת שטיפה']],
+  ['ev', 'טעינה לרכב חשמלי', '🚗', ['עמדת טעינה', 'עמדות טעינה', 'טעינה לרכב', 'ev ']],
+];
+const CAT_OTHER = ['other', 'שונות', '📦'];
+const CAT_BY_ID = Object.fromEntries([...CATEGORIES, CAT_OTHER].map(c => [c[0], c]));
+function groupOf(name){
+  const t = ' ' + normText(name) + ' ';
+  for (const c of CATEGORIES) if (c[3].some(k => t.includes(' ' + k))) return c[0];
+  return 'other';
+}
 function productKey(supplier, p){ return supplier + '|' + (p.sku || p.name); }
 
 function buildCatalog(raw){
@@ -183,7 +221,7 @@ function buildCatalog(raw){
       products.push({
         key: productKey(s.supplierName, p), supplier: s.supplierName, website: s.supplierWebsite || '',
         name: p.name, sku: p.sku || '', unit: p.unit || "יח'", price, img: p.imageUrl || '', url: p.productUrl || '',
-        cat: p.category || '', nsku: normSku(p.sku), text: normText(p.name + ' ' + (p.sku || '')), toks: tokens(p.name + ' ' + (p.sku || ''))
+        cat: p.category || '', group: groupOf(p.name), nsku: normSku(p.sku), text: normText(p.name + ' ' + (p.sku || '')), toks: tokens(p.name + ' ' + (p.sku || ''))
       });
     });
   });
@@ -283,24 +321,40 @@ function search(query, opts){
   let list = catalog.products;
   if (opts.supplier) list = list.filter(p => p.supplier === opts.supplier);
   if (opts.favorites) list = list.filter(p => data.favorites.includes(p.key));
-  if (!qt.length && !qsku) return opts.favorites ? list.slice(0, 200) : [];
-  const res = [];
-  for (const p of list){
-    let score = 0;
-    if (qsku.length >= 3 && p.nsku && p.nsku.includes(qsku)) score += 5;
-    let all = true;
-    for (const t of qt){
-      if (p.text.includes(t)) score += 1;
-      else if (t.length > 4 && /(ים|ות)$/.test(t) && p.text.includes(t.slice(0, -2))) score += 0.8; // plural → singular
-      else if (t.length > 3 && /י$/.test(t) && p.text.includes(t.slice(0, -1))) score += 0.8;    // מפסקי → מפסק
-      else if ((SYNONYMS[t] || []).some(x => p.text.includes(x))) score += 0.7;
-      else { all = false; }
+  if (opts.group) list = list.filter(p => p.group === opts.group);
+  let res;
+  if (!qt.length && !qsku){
+    // no words: browsing a category or "my price list" shows everything in it, cheapest first
+    if (!opts.favorites && !opts.group && !opts.browse) return [];
+    res = list.map(p => ({ p, score: 0 }));
+  } else {
+    res = [];
+    for (const p of list){
+      let score = 0;
+      if (qsku.length >= 3 && p.nsku && p.nsku.includes(qsku)) score += 5;
+      let all = true;
+      for (const t of qt){
+        if (p.text.includes(t)) score += 1;
+        else if (t.length > 4 && /(ים|ות)$/.test(t) && p.text.includes(t.slice(0, -2))) score += 0.8; // plural → singular
+        else if (t.length > 3 && /י$/.test(t) && p.text.includes(t.slice(0, -1))) score += 0.8;    // מפסקי → מפסק
+        else if ((SYNONYMS[t] || []).some(x => p.text.includes(x))) score += 0.7;
+        else { all = false; }
+      }
+      if (qt.length && !all && score < 5) continue;
+      if (score > 0) res.push({ p, score });
     }
-    if (qt.length && !all && score < 5) continue;
-    if (score > 0) res.push({ p, score });
   }
-  res.sort((a, b) => b.score - a.score || ((a.p.price || 1e9) - (b.p.price || 1e9)));
-  return res.slice(0, 80).map(x => x.p);
+  // filters
+  const min = Number(opts.min) || 0, max = Number(opts.max) || 0;
+  if (opts.priced || min || max) res = res.filter(x => x.p.price);
+  if (min) res = res.filter(x => x.p.price >= min);
+  if (max) res = res.filter(x => x.p.price <= max);
+  if (opts.cheapest) res = res.filter(x => { const o = offersFor(x.p); return !o.length || o[0].key === x.p.key || o[0].price >= x.p.price; });
+  const pr = x => x.p.price || 1e9;
+  if (opts.sort === 'price_asc') res.sort((a, b) => pr(a) - pr(b));
+  else if (opts.sort === 'price_desc') res.sort((a, b) => (b.p.price || -1) - (a.p.price || -1));
+  else res.sort((a, b) => b.score - a.score || pr(a) - pr(b));
+  return res.map(x => x.p);
 }
 
 /* ---------------- state ---------------- */
@@ -309,6 +363,7 @@ const params = new URLSearchParams(location.search);
 const state = {
   tab: params.get('site') ? 'missing' : 'prices',
   query: params.get('q') || '', supplier: '', favOnly: false,
+  cat: '', showN: 40, filtersOpen: false, filters: { sort: 'rel', min: '', max: '', priced: false, cheapest: false },
   siteFilter: params.get('site') || '',
   sheet: null, loading: true, catalogError: false, offlineCatalog: false,
   isTrial: !!window.PL_TRIAL,
@@ -452,7 +507,8 @@ function productCard(p, ctx){
         h('button', { class: 'btn ghost small', style: 'margin-top:4px;padding:0 6px', title: 'מחירון שלי', onclick: () => { toggleFav(p.key); } }, fav ? '★' : '☆'))
     ),
     cheaper ? h('div', { class: 'alts' },
-      h('div', { class: 'alt' }, h('span', { class: 'badge best' }, 'זול יותר'), h('span', { class: 'n' }, cheaper.supplier + ' · ' + cheaper.name), h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(cheaper.price)))) : null,
+      h('div', { class: 'alt' }, h('span', { class: 'badge best' }, 'זול יותר'), h('span', { class: 'n' }, cheaper.supplier + ' · ' + cheaper.name), h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(cheaper.price)),
+        cheaper.url ? h('a', { class: 'btn small', href: cheaper.url, target: '_blank', rel: 'noopener', title: 'לעמוד המוצר באתר ' + cheaper.supplier }, 'באתר ↗') : null)) : null,
     h('div', { class: 'row', style: 'margin-top:10px' },
       h('button', { class: 'btn primary small grow', onclick: () => ctx.onPick ? ctx.onPick(p) : addToCart(p, 1) }, ctx.pickLabel || 'הוסף להזמנה'),
       h('button', { class: 'btn small', onclick: () => { state.sheet = { type: 'compare', key: p.key, ctx }; render(); } }, 'השוואה'),
@@ -465,35 +521,79 @@ function toggleFav(key){
   save(); render();
 }
 
+function activeFilterCount(){
+  const f = state.filters;
+  return (f.sort !== 'rel' ? 1 : 0) + (f.min ? 1 : 0) + (f.max ? 1 : 0) + (f.priced ? 1 : 0) + (f.cheapest ? 1 : 0) + (state.supplier ? 1 : 0);
+}
+function searchOpts(extra){
+  return Object.assign({ supplier: state.supplier, favorites: state.favOnly }, state.filters, extra || {});
+}
 function viewPrices(){
   const page = h('div', { class: 'page' });
-  const input = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש מוצר, דגם או מק"ט — בכל הספקים', value: state.query, oninput: e => { state.query = e.target.value; renderResults(); } });
+  const input = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש מוצר, דגם או מק"ט — בכל הספקים', value: state.query, oninput: e => { state.query = e.target.value; state.showN = 40; renderResults(); } });
   page.appendChild(input);
+  const nf = activeFilterCount();
   page.appendChild(h('div', { class: 'chips' },
-    h('button', { class: 'chip' + (state.favOnly ? ' on' : ''), onclick: () => { state.favOnly = !state.favOnly; render(); } }, '★ המחירון שלי'),
-    h('button', { class: 'chip' + (!state.supplier ? ' on' : ''), onclick: () => { state.supplier = ''; render(); } }, 'כל הספקים'),
-    catalog.suppliers.filter(s => s.count > 0).map(s => h('button', { class: 'chip' + (state.supplier === s.name ? ' on' : ''), onclick: () => { state.supplier = s.name; render(); } }, s.name + ' (' + s.count + ')'))
+    h('button', { class: 'chip' + (state.filtersOpen || nf ? ' on' : ''), onclick: () => { state.filtersOpen = !state.filtersOpen; render(); } }, '⚙ סינון' + (nf ? ' (' + nf + ')' : '')),
+    h('button', { class: 'chip' + (state.favOnly ? ' on' : ''), onclick: () => { state.favOnly = !state.favOnly; state.showN = 40; render(); } }, '★ המחירון שלי'),
+    h('button', { class: 'chip' + (!state.supplier ? ' on' : ''), onclick: () => { state.supplier = ''; state.showN = 40; render(); } }, 'כל הספקים'),
+    catalog.suppliers.filter(s => s.count > 0).map(s => h('button', { class: 'chip' + (state.supplier === s.name ? ' on' : ''), onclick: () => { state.supplier = s.name; state.showN = 40; render(); } }, s.name + ' (' + s.count.toLocaleString('he-IL') + ')'))
   ));
+  if (state.filtersOpen) page.appendChild(filterPanel());
   const results = h('div', { id: 'results', style: 'display:flex;flex-direction:column;gap:10px' });
   page.appendChild(results);
   function renderResults(){
     results.innerHTML = '';
     if (state.loading) return results.appendChild(h('div', { class: 'empty' }, 'טוען את המחירון…'));
     if (state.catalogError) return results.appendChild(h('div', { class: 'empty' }, 'לא הצלחתי לטעון את המחירון (catalog-data.json). בדוק חיבור לאינטרנט ונסה שוב.'));
-    const list = search(state.query, { supplier: state.supplier, favorites: state.favOnly });
-    if (!list.length){
-      results.appendChild(h('div', { class: 'empty' },
-        state.favOnly && !state.query ? 'עוד לא סימנת מוצרים במחירון שלך. סמן ☆ ליד מוצר שאתה קונה הרבה.' :
-        state.query ? 'לא נמצא. נסה מילה אחרת או דגם.' :
-        h('div', {}, catalog.products.length.toLocaleString('he-IL') + ' מוצרים מ-' + catalog.suppliers.filter(s => s.count).length + ' ספקים.', h('br'), 'חפש מוצר כדי לראות מחירים ואת הספק הזול.',
-          h('br'), h('span', { class: 'note' }, 'המחירים כפי שמופיעים באתרי הספקים, עודכנו ' + (catalog.updatedAt || '') + (state.offlineCatalog ? ' (עותק שמור, אין חיבור)' : '') + '.'))));
+    const hasQuery = !!(tokens(state.query).length || normSku(state.query));
+    // every matching product (no category yet), so each category tab can show its count
+    const all = search(state.query, searchOpts({ browse: true }));
+    const counts = {};
+    all.forEach(p => { counts[p.group] = (counts[p.group] || 0) + 1; });
+    const cats = [...CATEGORIES, CAT_OTHER].filter(c => counts[c[0]]);
+    if (!hasQuery && !state.cat && !state.favOnly){
+      results.appendChild(h('p', { class: 'note', style: 'margin:2px 2px 0' },
+        all.length.toLocaleString('he-IL') + ' מוצרים' + (state.supplier ? ' אצל ' + state.supplier : ' מ-' + catalog.suppliers.filter(s => s.count).length + ' ספקים') + '. בחר קטגוריה או חפש מוצר. ',
+        'המחירים כפי שמופיעים באתרי הספקים, עודכנו ' + (catalog.updatedAt || '') + (state.offlineCatalog ? ' (עותק שמור, אין חיבור)' : '') + '.'));
+      results.appendChild(h('div', { class: 'catgrid' }, cats.map(c => h('button', { class: 'cattile', onclick: () => { state.cat = c[0]; state.showN = 40; render(); window.scrollTo(0, 0); } },
+        h('span', { class: 'ic' }, c[2]), h('span', { class: 'lb' }, c[1]), h('span', { class: 'ct' }, counts[c[0]].toLocaleString('he-IL'))))));
       return;
     }
-    list.forEach(p => results.appendChild(productCard(p)));
+    results.appendChild(h('div', { class: 'chips cattabs' },
+      h('button', { class: 'chip' + (!state.cat ? ' on' : ''), onclick: () => { state.cat = ''; state.showN = 40; render(); } }, 'הכל (' + all.length.toLocaleString('he-IL') + ')'),
+      cats.map(c => h('button', { class: 'chip' + (state.cat === c[0] ? ' on' : ''), onclick: () => { state.cat = c[0]; state.showN = 40; render(); } }, c[2] + ' ' + c[1] + ' (' + counts[c[0]].toLocaleString('he-IL') + ')'))
+    ));
+    const list = state.cat ? all.filter(p => p.group === state.cat) : all;
+    if (!list.length){
+      results.appendChild(h('div', { class: 'empty' },
+        state.favOnly && !hasQuery ? 'עוד לא סימנת מוצרים במחירון שלך. סמן ☆ ליד מוצר שאתה קונה הרבה.' :
+        activeFilterCount() ? 'לא נמצא עם הסינון הזה. נסה להוריד חלק מהסינון.' : 'לא נמצא. נסה מילה אחרת או דגם.'));
+      return;
+    }
+    results.appendChild(h('p', { class: 'note', style: 'margin:0 2px' }, list.length.toLocaleString('he-IL') + ' מוצרים' + (state.cat ? ' ב' + CAT_BY_ID[state.cat][1] : '')));
+    list.slice(0, state.showN).forEach(p => results.appendChild(productCard(p)));
+    if (list.length > state.showN) results.appendChild(h('button', { class: 'btn full', onclick: () => { state.showN += 40; renderResults(); } }, 'הצג עוד (' + (list.length - state.showN).toLocaleString('he-IL') + ' נוספים)'));
   }
   renderResults();
   setTimeout(() => { if (state.tab === 'prices' && !state.sheet && document.activeElement === document.body && state.query) input.focus(); }, 0);
   return page;
+}
+function filterPanel(){
+  const f = state.filters;
+  const set = (k, v) => { f[k] = v; state.showN = 40; render(); };
+  const sortBtn = (v, label) => h('button', { class: 'chip' + (f.sort === v ? ' on' : ''), onclick: () => set('sort', v) }, label);
+  return h('div', { class: 'card filters' },
+    h('p', { class: 'flabel' }, 'מיון'),
+    h('div', { class: 'chips', style: 'flex-wrap:wrap' }, sortBtn('rel', 'הכי מתאים'), sortBtn('price_asc', 'מחיר: מהזול'), sortBtn('price_desc', 'מחיר: מהיקר')),
+    h('p', { class: 'flabel' }, 'טווח מחיר (₪)'),
+    h('div', { class: 'row' },
+      h('input', { class: 'input', type: 'number', inputmode: 'decimal', placeholder: 'מ-', value: f.min, onchange: e => set('min', e.target.value) }),
+      h('input', { class: 'input', type: 'number', inputmode: 'decimal', placeholder: 'עד', value: f.max, onchange: e => set('max', e.target.value) })),
+    h('div', { class: 'chips', style: 'flex-wrap:wrap;margin-top:10px' },
+      h('button', { class: 'chip' + (f.priced ? ' on' : ''), onclick: () => set('priced', !f.priced) }, 'רק עם מחיר'),
+      h('button', { class: 'chip' + (f.cheapest ? ' on' : ''), onclick: () => set('cheapest', !f.cheapest) }, 'רק הספק הכי זול לכל מוצר')),
+    activeFilterCount() ? h('button', { class: 'btn small', style: 'margin-top:10px', onclick: () => { state.filters = { sort: 'rel', min: '', max: '', priced: false, cheapest: false }; state.supplier = ''; render(); } }, 'נקה סינון') : null);
 }
 
 function viewCart(){
@@ -643,10 +743,14 @@ function viewSheet(){
       if (s.ctx && s.ctx.onPick) { state.sheet = null; return s.ctx.onPick(q); }
       state.sheet = null; addToCart(q, 1);
     };
-    const row = (q, best) => h('div', { class: 'card row', style: 'margin-bottom:8px' },
-      h('div', { class: 'grow' }, h('p', { class: 'pname', style: 'font-size:13px' }, q.name), h('p', { class: 'pmeta' }, h('span', { class: 'badge sup' }, q.supplier), ' ', best ? h('span', { class: 'badge best' }, 'הכי זול') : null, q.key === p.key ? ' (הנוכחי)' : '')),
+    // each option shows its picture and a link to its page at the supplier, to check it really fits before swapping
+    const row = (q, best) => h('div', { class: 'card row', style: 'margin-bottom:8px;align-items:flex-start' },
+      q.img ? h('img', { class: 'thumb', src: q.img, loading: 'lazy', alt: '', onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
+      h('div', { class: 'grow' }, h('p', { class: 'pname', style: 'font-size:13px' }, q.name),
+        h('p', { class: 'pmeta' }, h('span', { class: 'badge sup' }, q.supplier), ' ', q.sku ? h('span', { class: 'mono' }, q.sku) : null, ' ', best ? h('span', { class: 'badge best' }, 'הכי זול') : null, q.key === p.key ? ' (הנוכחי)' : ''),
+        q.url ? h('a', { href: q.url, target: '_blank', rel: 'noopener', class: 'plink' }, 'לעמוד המוצר באתר ' + q.supplier + ' ↗') : null),
       h('div', { style: 'text-align:left' }, h('div', { class: 'price' }, q.price ? fmtPrice(q.price) : '—'),
-        h('button', { class: 'btn small', style: 'margin-top:4px', onclick: () => pickFn(q) }, s.lineId ? 'החלף' : 'בחר')));
+        q.key === p.key ? null : h('button', { class: 'btn small', style: 'margin-top:4px', onclick: () => pickFn(q) }, s.lineId ? 'החלף' : 'בחר')));
     if (exact.length > 1){
       sheet.appendChild(h('p', { class: 'section-title' }, 'אותו מוצר אצל ספקים שונים'));
       exact.forEach((q, i) => sheet.appendChild(row(q, i === 0)));
