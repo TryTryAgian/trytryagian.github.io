@@ -829,6 +829,7 @@ async function storeSet(key, val){
     if(SYNCED_KEYS.includes(key)){
       localStorage.setItem('einv:local-last-change', JSON.stringify(new Date().toISOString()));
       if(typeof scheduleDrivePush === 'function') scheduleDrivePush();
+      if(typeof scheduleCloudPush === 'function') scheduleCloudPush(key); // shared cloud account (see section at the end)
     }
     return true;
   }catch(e){ console.error('storage set failed',key,e); showToast('שגיאה בשמירה - אחסון מלא או חסום'); return false; }
@@ -939,6 +940,7 @@ async function init(){
   }
 
   renderAll();
+  window.__invInitDone = true; if(typeof startCloudOnce === 'function') startCloudOnce(); // shared cloud account
 }
 
 function renderAll(){
@@ -2066,6 +2068,7 @@ function signOutOfGoogle(){
 }
 
 function renderAccountStatusRow(){
+  if(typeof renderCloudAccountRow === 'function' && renderCloudAccountRow()) return; // shared cloud account
   const el = document.getElementById('account-status-row');
   if(!el) return;
   if(googleUserProfile){
@@ -2940,6 +2943,292 @@ function esc(s){
 }
 
 init();
+</script>
+<script>
+/* ================= shared cloud account (same Firebase login as the field app) =================
+   The inventory moves off the Google Drive file onto the same Firebase store as the field app.
+   Each saved list (items, suppliers, orders, locations, catalog) is one record under users/{uid}/inventory,
+   split into parts when large. Newer side wins per list. Before anything local is replaced, a full copy is kept
+   in einv:backup-before-cloud, and the account window can bring it back. */
+const CLOUD_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBEcIM1QKbkdxHCz5904wru78nTG-3huXM",
+  authDomain: "elma-8cc89.firebaseapp.com",
+  projectId: "elma-8cc89",
+  storageBucket: "elma-8cc89.firebasestorage.app",
+  messagingSenderId: "523760302554",
+  appId: "1:523760302554:web:93a29db944f07f933be8e3",
+};
+const CLOUD_PART_CHARS = 300000;
+let cloudAuth = null, cloudDb = null, cloudUser = null, cloudReady = false;
+let cloudPushTimer = null, cloudPending = new Set(), cloudPulling = false, cloudBusy = false;
+let cloudStatusText = '';
+
+function cloudLoadScript(src){
+  return new Promise((ok, bad)=>{
+    if(document.querySelector(`script[src="${src}"]`)){ ok(); return; }
+    const s = document.createElement('script'); s.src = src; s.onload = ()=>ok(); s.onerror = ()=>bad(new Error('load '+src));
+    document.head.appendChild(s);
+  });
+}
+async function cloudInitFirebase(){
+  if(cloudAuth) return true;
+  try{
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/';
+    await cloudLoadScript(base+'firebase-app-compat.min.js');
+    await cloudLoadScript(base+'firebase-auth-compat.min.js');
+    await cloudLoadScript(base+'firebase-firestore-compat.min.js');
+    if(typeof firebase === 'undefined') return false;
+    if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(CLOUD_FIREBASE_CONFIG);
+    cloudAuth = firebase.auth(); cloudDb = firebase.firestore();
+    return true;
+  }catch(e){ console.error('cloud init failed', e); return false; }
+}
+function cloudLocalChangedAt(key){ try{ return JSON.parse(localStorage.getItem('einv:cloud-changed:'+key)) || ''; }catch(e){ return ''; } }
+function cloudMarkLocal(key, iso){ localStorage.setItem('einv:cloud-changed:'+key, JSON.stringify(iso || new Date().toISOString())); }
+function cloudCol(){ return cloudDb.collection('users').doc(cloudUser.uid).collection('inventory'); }
+
+function cloudBackupLocal(reason){
+  const snap = { at: new Date().toISOString(), reason };
+  SYNCED_KEYS.forEach(k=>{ snap[k] = localStorage.getItem('einv:'+k); });
+  try{ localStorage.setItem('einv:backup-before-cloud', JSON.stringify(snap)); }
+  catch(e){ console.error('backup failed', e); return false; }
+  return true;
+}
+async function cloudRestoreBackup(){
+  let snap = null; try{ snap = JSON.parse(localStorage.getItem('einv:backup-before-cloud')); }catch(e){}
+  if(!snap){ showToast('אין גיבוי לשחזור'); return; }
+  if(!window.confirm || !confirm(`לשחזר את המלאי כפי שהיה ב-${new Date(snap.at).toLocaleString('he-IL')}?`)) return;
+  for(const k of SYNCED_KEYS){ if(snap[k] != null){ localStorage.setItem('einv:'+k, snap[k]); cloudMarkLocal(k); cloudPending.add(k); } }
+  cloudApplyLocalToMemory();
+  if(cloudUser) cloudSchedulePushAll();
+  renderAll();
+  showToast('המלאי שוחזר מהגיבוי');
+}
+function cloudApplyLocalToMemory(){
+  const get = (k, fb)=>{ try{ const v = JSON.parse(localStorage.getItem('einv:'+k)); return v == null ? fb : v; }catch(e){ return fb; } };
+  items = get('items', []); suppliers = get('suppliers', []); orders = get('orders', []); locations = get('locations', []); catalog = get('catalog', []);
+}
+
+async function cloudReadKey(key){
+  const meta = await cloudCol().doc(key).get();
+  if(!meta.exists) return null;
+  const m = meta.data();
+  let json = m.json || '';
+  if(m.parts){
+    const parts = await Promise.all(Array.from({length:m.parts}, (_, i)=> cloudCol().doc(`${key}__${i}`).get()));
+    json = parts.map(p=> p.exists ? (p.data().json || '') : '').join('');
+  }
+  return { updatedAt: m.updatedAt || '', json };
+}
+async function cloudWriteKey(key, json, updatedAt){
+  if(json.length <= CLOUD_PART_CHARS){
+    await cloudCol().doc(key).set({ json, parts: 0, updatedAt });
+    return;
+  }
+  const n = Math.ceil(json.length / CLOUD_PART_CHARS);
+  for(let i = 0; i < n; i++) await cloudCol().doc(`${key}__${i}`).set({ json: json.slice(i*CLOUD_PART_CHARS, (i+1)*CLOUD_PART_CHARS) });
+  await cloudCol().doc(key).set({ json: '', parts: n, updatedAt });
+}
+
+/* union by id for his own records, so a first sign-in never drops an item or an order that only this phone has */
+function cloudUnionById(cloudArr, localArr){
+  const out = Array.isArray(cloudArr) ? cloudArr.slice() : [];
+  const ids = new Set(out.map(x=>x && x.id));
+  (Array.isArray(localArr) ? localArr : []).forEach(x=>{ if(x && x.id && !ids.has(x.id)){ out.push(x); ids.add(x.id); } });
+  return out;
+}
+
+async function cloudPullAll({ firstLink } = {}){
+  cloudPulling = true;
+  let changed = false, backedUp = false;
+  try{
+    for(const key of SYNCED_KEYS){
+      const cloud = await cloudReadKey(key);
+      const localRaw = localStorage.getItem('einv:'+key);
+      const localAt = cloudLocalChangedAt(key);
+      if(!cloud){ if(localRaw != null){ cloudPending.add(key); } continue; }
+      if(localRaw === cloud.json){ cloudMarkLocal(key, cloud.updatedAt); continue; }
+      let take = null;
+      if(firstLink){
+        let c = null, l = null; try{ c = JSON.parse(cloud.json); l = JSON.parse(localRaw); }catch(e){}
+        take = (key === 'items' || key === 'orders') ? cloudUnionById(c, l) : c;
+        if(take && Array.isArray(l) && JSON.stringify(take) !== JSON.stringify(c)) cloudPending.add(key); // local-only records go up
+      }else if(!localAt || cloud.updatedAt > localAt){
+        try{ take = JSON.parse(cloud.json); }catch(e){ take = null; }
+      }else{
+        cloudPending.add(key); // this phone is newer
+      }
+      if(take != null){
+        if(!backedUp && localRaw != null){ backedUp = cloudBackupLocal(firstLink ? 'first-link' : 'cloud-newer'); }
+        localStorage.setItem('einv:'+key, JSON.stringify(take));
+        cloudMarkLocal(key, cloudPending.has(key) ? new Date().toISOString() : cloud.updatedAt);
+        changed = true;
+      }
+    }
+  }finally{ cloudPulling = false; }
+  if(changed){ cloudApplyLocalToMemory(); renderAll(); showToast('המלאי עודכן מהענן'); }
+  if(cloudPending.size) cloudSchedulePushAll();
+  localStorage.setItem('einv:cloud-last-sync', JSON.stringify(new Date().toISOString()));
+}
+
+function scheduleCloudPush(key){
+  if(cloudPulling) return;
+  cloudMarkLocal(key);
+  if(!cloudUser) return;
+  cloudPending.add(key);
+  cloudSchedulePushAll();
+}
+function cloudSchedulePushAll(){
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(cloudPushPending, 2500);
+}
+async function cloudPushPending(){
+  if(!cloudUser || cloudBusy) return;
+  cloudBusy = true;
+  const keys = [...cloudPending]; cloudPending.clear();
+  try{
+    for(const key of keys){
+      const json = localStorage.getItem('einv:'+key);
+      if(json == null) continue;
+      const at = cloudLocalChangedAt(key) || new Date().toISOString();
+      await cloudWriteKey(key, json, at);
+    }
+    localStorage.setItem('einv:cloud-last-sync', JSON.stringify(new Date().toISOString()));
+  }catch(e){
+    console.error('cloud push failed', e);
+    keys.forEach(k=>cloudPending.add(k));
+  }finally{ cloudBusy = false; }
+  if(cloudPending.size && navigator.onLine) cloudSchedulePushAll();
+}
+window.addEventListener('online', ()=>{ if(cloudUser && cloudPending.size) cloudSchedulePushAll(); });
+
+async function initCloudSync(){
+  if(!(await cloudInitFirebase())){ cloudReady = true; renderAccountStatusRow(); return; }
+  cloudAuth.onAuthStateChanged(async (user)=>{
+    const was = cloudUser && cloudUser.uid;
+    cloudUser = user || null;
+    cloudReady = true;
+    if(user && was !== user.uid){
+      // the Drive file stops being the sync once the shared account is on
+      if(typeof driveSyncEnabled !== 'undefined' && driveSyncEnabled){ driveSyncEnabled = false; storeSet('drive-sync-enabled', false); }
+      const linkedKey = 'einv:cloud-linked:'+user.uid;
+      const firstLink = !localStorage.getItem(linkedKey);
+      try{ await cloudPullAll({ firstLink }); localStorage.setItem(linkedKey, '1'); }
+      catch(e){ console.error('cloud pull failed', e); showToast('לא הצלחתי לקרוא מהענן כרגע'); }
+    }
+    renderAccountStatusRow(); cloudRenderModal();
+  });
+}
+
+/* ----- account row + window ----- */
+function renderCloudAccountRow(){
+  const el = document.getElementById('account-status-row');
+  if(!el) return false;
+  if(cloudUser){
+    el.innerHTML = `<div class="who signed-in"><span>🟢 מחובר כ־${esc(cloudUser.email||'')}</span></div>
+      <button style="background:none;border:none;color:var(--text-muted);font-size:12px;text-decoration:underline;cursor:pointer;" onclick="openCloudModal()">חשבון</button>`;
+  }else{
+    el.innerHTML = `<div class="who signed-out"><span>🔓 הנתונים נשמרים במכשיר זה בלבד</span></div>
+      <button style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;" onclick="openCloudModal()">התחבר לחשבון</button>`;
+  }
+  return true;
+}
+function cloudEnsureModal(){
+  let ov = document.getElementById('cloud-overlay');
+  if(ov) return ov;
+  ov = document.createElement('div');
+  ov.className = 'overlay'; ov.id = 'cloud-overlay';
+  ov.innerHTML = `<div class="modal"><h2>חשבון</h2><div id="cloud-body"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" style="flex:1" onclick="closeModal('cloud-overlay')">סגור</button></div></div>`;
+  document.body.appendChild(ov);
+  return ov;
+}
+function openCloudModal(){ cloudEnsureModal(); cloudRenderModal(); openModalEl('cloud-overlay'); }
+function cloudRenderModal(){
+  const body = document.getElementById('cloud-body');
+  if(!body) return;
+  const hasBackup = !!localStorage.getItem('einv:backup-before-cloud');
+  const hadDrive = !!localStorage.getItem('einv:google-user-profile') && localStorage.getItem('einv:google-user-profile') !== 'null';
+  const p = (t)=>`<p style="font-size:12.5px;color:var(--text-dim);margin:0 0 12px;line-height:1.6;">${t}</p>`;
+  if(!cloudReady){ body.innerHTML = p('בודק חיבור…'); return; }
+  if(!cloudAuth){ body.innerHTML = p('אין חיבור לענן כרגע. הנתונים נשמרים בטלפון וימשיכו לעבוד.'); return; }
+  let last = ''; try{ last = JSON.parse(localStorage.getItem('einv:cloud-last-sync')) || ''; }catch(e){}
+  if(cloudUser){
+    body.innerHTML = p(`מחובר כ־<b>${esc(cloudUser.email||'')}</b>. זה אותו חשבון של אפליקציית השטח, והמלאי, ההזמנות והספקים נשמרים בענן אוטומטית.`)
+      + (last ? p(`סונכרן לאחרונה: ${esc(new Date(last).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}`) : '')
+      + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-sm" style="flex:1;justify-content:center;" onclick="cloudSyncNow()">🔄 סנכרן עכשיו</button>
+          <button class="btn btn-sm btn-danger" style="flex:1;justify-content:center;" onclick="cloudSignOut()">🚪 התנתק</button></div>`
+      + `<details style="margin-top:10px;border-top:1px solid var(--border);padding-top:12px;"><summary style="cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">העברה מהסנכרון הישן ב-Drive</summary>`
+      + p('אם המלאי שלך נשמר בעבר בקובץ ב-Google Drive, אפשר להביא ממנו את הגרסה הכי חדשה. לפני כן נשמר גיבוי של מה שיש בטלפון.')
+      + `<button class="btn btn-sm" style="width:100%;justify-content:center;" onclick="cloudImportFromDrive()">ייבוא מ-Drive</button></details>`
+      + (hasBackup ? `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="cloudRestoreBackup()">שחזור המלאי מהגיבוי האחרון</button>` : '')
+      + `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="closeModal('cloud-overlay');openGoogleSettingsModal()">הגדרות ייבוא קטלוג מ-Drive</button>`;
+  }else{
+    body.innerHTML = p('כניסה אחת לשתי האפליקציות: אותו אימייל וסיסמה כמו באפליקציית השטח. אחרי הכניסה המלאי נשמר בענן ומופיע בכל טלפון.')
+      + `<div class="field"><label>אימייל</label><input id="cloud-email" type="email" dir="ltr" autocomplete="username"></div>
+         <div class="field"><label>סיסמה</label><input id="cloud-pass" type="password" dir="ltr" autocomplete="current-password"></div>
+         <p id="cloud-err" style="color:var(--danger,#ef4444);font-size:12.5px;margin:0 0 10px;display:none;"></p>
+         <button class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;" onclick="cloudSignIn()">התחבר</button>`
+      + (hadDrive ? p('<br>המלאי שהיה מסונכרן ב-Drive נשאר בטלפון. אחרי הכניסה הוא עולה לענן, ואפשר גם לייבא מ-Drive את הגרסה הכי חדשה.') : '')
+      + (hasBackup ? `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="cloudRestoreBackup()">שחזור המלאי מהגיבוי האחרון</button>` : '');
+  }
+}
+const CLOUD_AUTH_ERRORS = {
+  'auth/wrong-password':'סיסמה שגויה.', 'auth/user-not-found':'לא נמצא חשבון עם האימייל הזה.',
+  'auth/invalid-email':'כתובת האימייל לא תקינה.', 'auth/invalid-credential':'אימייל או סיסמה שגויים.',
+  'auth/too-many-requests':'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.', 'auth/network-request-failed':'אין חיבור לאינטרנט.',
+};
+async function cloudSignIn(){
+  const err = document.getElementById('cloud-err');
+  err.style.display = 'none';
+  try{ await cloudAuth.signInWithEmailAndPassword(document.getElementById('cloud-email').value.trim(), document.getElementById('cloud-pass').value); showToast('מחובר'); }
+  catch(e){ err.textContent = CLOUD_AUTH_ERRORS[e.code] || ('שגיאה: '+(e.code||e.message)); err.style.display = 'block'; }
+}
+async function cloudSignOut(){ await cloudAuth.signOut(); showToast('התנתקת. הנתונים נשארים בטלפון'); }
+async function cloudSyncNow(){
+  if(!cloudUser) return;
+  showToast('מסנכרן...');
+  try{ await cloudPullAll({}); await cloudPushPending(); showToast('הסנכרון הושלם'); }
+  catch(e){ console.error(e); showToast('שגיאה בסנכרון'); }
+  cloudRenderModal();
+}
+async function cloudImportFromDrive(){
+  try{
+    showToast('פותח את Drive...');
+    let token;
+    try{ token = await ensureDriveToken({interactive:false}); }catch(e){ token = await ensureDriveToken({interactive:true}); }
+    const q = encodeURIComponent(`name='${DRIVE_SYNC_FILENAME}' and trashed=false`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`, { headers:{ Authorization:`Bearer ${token}` } });
+    if(!res.ok) throw new Error('drive list '+res.status);
+    const files = ((await res.json()).files || []).sort((a,b)=> String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
+    if(!files.length){ showToast('לא נמצא קובץ סנכרון ב-Drive'); return; }
+    const data = await driveDownloadJson(token, files[0].id);
+    const when = new Date(files[0].modifiedTime).toLocaleDateString('he-IL');
+    if(!window.confirm || !confirm(`נמצא קובץ מ-${when} עם ${(data.items||[]).length} פריטים ו-${(data.orders||[]).length} הזמנות. להביא אותו? מה שיש עכשיו בטלפון יישמר כגיבוי.`)) return;
+    cloudBackupLocal('drive-import');
+    for(const k of SYNCED_KEYS){ if(Array.isArray(data[k])){ localStorage.setItem('einv:'+k, JSON.stringify(data[k])); cloudMarkLocal(k); cloudPending.add(k); } }
+    cloudApplyLocalToMemory(); renderAll();
+    if(cloudUser) cloudSchedulePushAll();
+    showToast('המלאי יובא מ-Drive');
+  }catch(e){ console.error(e); showToast('הייבוא מ-Drive נכשל'); }
+}
+
+/* ----- home screen button and install ----- */
+(function(){
+  const link = (rel, href)=>{ if(!document.querySelector(`link[rel="${rel}"]`)){ const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); } };
+  link('manifest', 'manifest.webmanifest'); link('apple-touch-icon', 'icons/icon-180.png');
+  const home = document.createElement('a');
+  home.href = 'home.html'; home.title = 'מסך הבית'; home.setAttribute('aria-label', 'מסך הבית');
+  home.style.cssText = 'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:40;width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);';
+  home.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
+  document.body.appendChild(home);
+  if('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+
+let cloudStarted = false;
+function startCloudOnce(){ if(cloudStarted) return; cloudStarted = true; initCloudSync(); }
+if(window.__invInitDone) startCloudOnce();
 </script>
 </body>
 </html>
