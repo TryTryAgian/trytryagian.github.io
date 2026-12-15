@@ -422,6 +422,36 @@ def shopify_more_pages(url, first_count, session, max_pages=20):
     return extra
 
 
+def magento_more_pages(url, first_page, session, max_pages=10):
+    """Magento category pages show one page of products (ERCO: 40), so every
+    bigger category was cut at 40 before. Walk ?p=2, 3... until a page adds no
+    new products (Magento repeats the last page when p goes past the end)."""
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    if len(first_page) < 12:
+        return []
+    seen = {p["sku"] or p["name"] for p in first_page}
+    extra = []
+    for page in range(2, max_pages + 1):
+        parts = urlsplit(url)
+        q = [(k, v) for k, v in parse_qsl(parts.query) if k != "p"] + [("p", str(page))]
+        page_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
+        time.sleep(2)
+        try:
+            more = scrape_magento(fetch(page_url, session), page_url)
+        except Exception as e:
+            print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            break
+        new = [p for p in more if (p["sku"] or p["name"]) not in seen]
+        if not new:
+            break
+        seen.update(p["sku"] or p["name"] for p in new)
+        print(f"  ... page {page}: {len(new)} more")
+        extra += new
+        if len(more) < len(first_page):
+            break
+    return extra
+
+
 # ---------------- handler: generic (JSON-LD fallback, for future suppliers) ----------------
 
 def _ldjson_to_product(p):
@@ -713,6 +743,8 @@ def main():
                 prods = []
             if sup["handler"] == "shopify":
                 prods += shopify_more_pages(url, len(prods), session)
+            elif sup["handler"] == "magento":
+                prods += magento_more_pages(url, prods, session)
             print(f"  -> {len(prods)} products found")
             for p in prods:
                 key = p["sku"] or p["name"]

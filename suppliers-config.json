@@ -12,7 +12,7 @@
     "make your change, commit. No local tools needed."
   ],
   "_available_handlers": {
-    "magento": "Magento 2 standard stores (e.g. erco.co.il)",
+    "magento": "Magento 2 standard stores (e.g. erco.co.il) - further pages (?p=2...) are fetched automatically",
     "logate": "Logate Technologies ASP-based \"virtual store\" platform (no supplier uses it now: brandtools.co.il moved to Shopify in late 2026)",
     "konimbo": "Konimbo platform, /items/{id}-slug URLs (e.g. dror-tools.co.il)",
     "shopify": "Shopify stores (e.g. yashir-group.biz, brandtools.co.il) - point category URLs at \"<collection-url>/products.json?limit=250\"; further pages are fetched automatically",
@@ -82,6 +82,14 @@
         "https://www.etzhaoren.co.il/176688-%D7%9B%D7%9C%D7%99-%D7%A2%D7%91%D7%95%D7%93%D7%94-%D7%A0%D7%98%D7%A2%D7%A0%D7%99%D7%9D-%D7%95%D7%97%D7%A9%D7%9E%D7%9C%D7%99%D7%99%D7%9D-",
         "https://www.etzhaoren.co.il/355215-%D7%9E%D7%A7%D7%93%D7%97%D7%99%D7%9D",
         "https://www.etzhaoren.co.il/355276-%D7%A4%D7%9C%D7%99%D7%99%D7%A8%D7%99%D7%9D"
+      ]
+    },
+    {
+      "name": "הום סנטר",
+      "website": "https://www.homecenter.co.il",
+      "handler": "shopify",
+      "categories": [
+        "https://www.homecenter.co.il/collections/electric-accessories/products.json?limit=250"
       ]
     }
   ]
