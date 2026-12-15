@@ -192,6 +192,64 @@
   .cal-offer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
   .biz-details{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
   .biz-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:10px;}
+  /* quotes */
+  .quote-body{padding:8px 16px 0; display:block;}
+  .q-section{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:800; color:var(--amber-soft); margin:20px 0 10px;}
+  .lines-wrap{display:flex; flex-direction:column; gap:10px;}
+  .q-line{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;}
+  .q-line-head{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .q-line-name{flex:1; font-size:15px; font-weight:700;}
+  .q-line-ctrls{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;}
+  .q-line-note{font-size:12px; color:var(--faint); margin:8px 0 0; line-height:1.5;}
+  .mini-field{display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--muted); font-weight:600;}
+  .small-num{width:86px; padding:8px 10px; font-size:14px;}
+  .stepper{display:flex; align-items:center; gap:4px;}
+  .stepper-btn{width:38px; height:40px; border-radius:9px; border:1px solid var(--border2); background:var(--surface2); color:var(--text); font-size:18px; font-weight:700; cursor:pointer;}
+  .stepper-input{width:58px; text-align:center; padding:8px 4px; font-size:14px;}
+  .mat-row{display:flex; align-items:center; gap:8px;}
+  .mat-name{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cat-results{display:flex; flex-direction:column; gap:6px;}
+  .cat-item{display:grid; grid-template-columns:1fr auto; gap:2px 10px; text-align:right; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:9px 11px; color:var(--text); cursor:pointer;}
+  .cat-name{font-size:13px; line-height:1.4;}
+  .cat-price{font-size:13px; font-weight:700; color:var(--amber-soft);}
+  .cat-sup{font-size:11px; color:var(--faint); grid-column:1 / -1;}
+  .rec-card{background:var(--surface); border:1px solid rgba(245,165,36,.45); border-radius:14px; padding:14px;}
+  .rec-range{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center;}
+  .rec-end{display:flex; flex-direction:column; gap:2px;}
+  .rec-k{font-size:11px; color:var(--muted); font-weight:600;}
+  .rec-v{font-size:15px; font-weight:800;}
+  .rec-mid .rec-v{font-size:20px; color:var(--amber);}
+  .rec-bar{position:relative; height:8px; border-radius:999px; margin:12px 8px 0; background:linear-gradient(to left, rgba(61,169,252,.5), rgba(245,165,36,.9), rgba(61,220,132,.6));}
+  .rec-dot{position:absolute; top:-5px; width:18px; height:18px; border-radius:999px; background:var(--text); border:3px solid var(--bg);}
+  .rec-input{font-size:20px; font-weight:800; text-align:center;}
+  .rec-warn{font-size:12px; color:var(--red-soft); margin:10px 0 0; line-height:1.5;}
+  .rec-why{border-top:1px solid var(--border); margin-top:14px; padding-top:12px;}
+  .rec-why p{font-size:13px; line-height:1.6; margin:0 0 8px;}
+  .rec-why-title{font-weight:800; color:var(--amber-soft);}
+  .level-row{margin-bottom:10px;}
+  .choice-chip.small{min-height:34px; padding:0 12px; font-size:12.5px;}
+  .q-opts{display:flex; align-items:flex-end; gap:12px; margin-top:12px; flex-wrap:wrap;}
+  .q-summary .sum-row{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); font-size:14px;}
+  .q-summary .sum-total{font-weight:800; font-size:16px; border-bottom:0;}
+  .bar-total{align-self:center; font-weight:800; white-space:nowrap; font-size:15px;}
+  .bottom-bar{position:fixed; bottom:0; left:0; right:0; z-index:20; max-width:480px; margin:0 auto; display:flex; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(20,23,28,.96); border-top:1px solid var(--border);}
+  .pick-item{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:right; min-height:48px; padding:10px 12px; margin-bottom:6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; cursor:pointer;}
+  .share-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  #print-area{display:none;}
+  @media print {
+    body.printing #root{display:none !important;}
+    body.printing{background:#fff !important; color:#000 !important;}
+    body.printing #print-area{display:block; direction:rtl; font-family:'Heebo',Arial,sans-serif; color:#000; padding:24px; font-size:14px;}
+    .pq-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #F5A524; padding-bottom:12px; margin-bottom:18px;}
+    .pq-biz{font-size:22px; font-weight:800;} .pq-sub{font-size:12px; color:#444; margin-top:4px;}
+    .pq-title{font-size:18px; font-weight:800; text-align:left;} .pq-title span{font-size:13px; font-weight:400;}
+    .pq-to{margin-bottom:16px; line-height:1.7;}
+    .pq-table{width:100%; border-collapse:collapse; margin-bottom:14px;} .pq-table th,.pq-table td{border-bottom:1px solid #ddd; padding:8px 6px; text-align:right;} .pq-table th{background:#f4f4f4;}
+    .pq-n{white-space:nowrap; width:110px;}
+    .pq-total{font-size:20px; font-weight:800; margin:10px 0 14px;}
+    .pq-notes{font-size:13px; line-height:1.7; color:#222;}
+    .pq-sign{margin-top:48px; font-size:13px;}
+  }
 </style>
 </head>
 <body>
@@ -377,6 +435,7 @@ async function onLogin(user) {
     }
     await syncJobsOnLogin(user);
     await syncClientsOnLogin(user);
+    await syncQuotesOnLogin(user);
   } catch (e) {
     state.errorMsg = "ההתחברות הצליחה אבל סנכרון הנתונים נכשל (" + ((e && e.message) || e) + ").";
   }
@@ -887,6 +946,10 @@ const state = {
   jobSheet: null,
   summary: { open: false },
   clients: [], clientView: null, clientSheet: null, privSummary: null, clientsFilter: "all", clientSearch: "",
+  quotes: [],
+  quoteEdit: null,
+  pricingSheet: null,
+  pricing: null,
 };
 
 /* ---------------- small ui builders ---------------- */
@@ -1087,6 +1150,7 @@ function render() {
   else if (state.view === "auth") root.appendChild(renderAuthScreen());
   else if (state.view === "detail" && state.activeSite) root.appendChild(renderDetail());
   else if (state.view === "client" && state.clientView) root.appendChild(renderClientFile());
+  else if (state.view === "quote" && state.quoteEdit) root.appendChild(renderQuoteEditor());
   if (state.errorMsg) root.appendChild(renderErrorBanner());
   if (state.lightboxImage) root.appendChild(imageLightbox());
 }
@@ -1108,7 +1172,7 @@ function renderHome() {
     h("div", { class: "brand-icon" }, icon("zap", { size: 20 })),
     h("div", {},
       h("h1", { class: "title" }, "לוח האתרים שלי"),
-      h("p", { class: "subtitle mono" }, state.homeTab === "jobs" ? `${state.jobs.filter((j) => monthKeyOf(j.date) === monthKeyOf(todayISO())).length} עבודות החודש · ${state.sites.length} פרויקטים` : `${state.sites.length} אתרים פעילים`))));
+      h("p", { class: "subtitle mono" }, state.homeTab === "quotes" ? `${state.quotes.filter((x) => x.status === "sent").length} הצעות ממתינות · ${state.quotes.length} הצעות` : state.homeTab === "jobs" ? `${state.jobs.filter((j) => monthKeyOf(j.date) === monthKeyOf(todayISO())).length} עבודות החודש · ${state.sites.length} פרויקטים` : `${state.sites.length} אתרים פעילים`))));
   brandRow.appendChild(h("div", { style: "display:flex;gap:6px;" },
     h("a", { class: "icon-btn", title: "מסך הבית", href: "home.html" }, icon("home", { size: 20 })),
     h("button", { class: "icon-btn", title: "גיבוי ושחזור נתונים", onclick: () => { state.backup.open = true; render(); } }, icon("save", { size: 20 }))));
@@ -1133,14 +1197,22 @@ function renderHome() {
 
   const searchWrap = h("div", { class: "search-wrap" }, icon("search", { size: 16, class: "search-icon" }));
   const isJobs = state.homeTab === "jobs";
-  const searchInput = textInput({ class: "search-input", value: state.search, placeholder: isJobs ? "חיפוש לפי מקום, קבלן או עבודה..." : "חיפוש אתר, לקוח או כתובת..." });
-  searchInput.addEventListener("input", (e) => { state.search = e.target.value; if (isJobs) renderJobsPane(listWrap); else refreshSiteList(listWrap); });
+  const isQuotes = state.homeTab === "quotes";
+  const searchInput = textInput({ class: "search-input", value: state.search, placeholder: isQuotes ? "חיפוש לפי לקוח, כתובת או עבודה..." : isJobs ? "חיפוש לפי מקום, קבלן או עבודה..." : "חיפוש אתר, לקוח או כתובת..." });
+  searchInput.addEventListener("input", (e) => { state.search = e.target.value; if (isQuotes) renderQuotesPane(listWrap); else if (isJobs) renderJobsPane(listWrap); else refreshSiteList(listWrap); });
   searchWrap.appendChild(searchInput);
   header.appendChild(searchWrap);
   screen.appendChild(header);
 
   const listWrap = h("div", { class: "site-list" });
   screen.appendChild(listWrap);
+  if (isQuotes) {
+    renderQuotesPane(listWrap);
+    screen.appendChild(h("button", { class: "fab", onclick: () => openQuote(null) }, icon("plus", { size: 18 }), " הצעת מחיר חדשה"));
+    if (state.pricingSheet) screen.appendChild(pricingSheet());
+    if (state.backup.open) screen.appendChild(backupModal());
+    return screen;
+  }
   if (state.homeTab === "clients") {
     searchWrap.remove();
     const sub = header.querySelector(".subtitle");
@@ -2354,7 +2426,7 @@ async function buildExportPayload() {
     const { data } = await loadSiteStorage(s.id);
     if (data) records[s.id] = data;
   }
-  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs, clients: state.clients }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs, clients: state.clients, quotes: state.quotes, pricing: state.pricing }, null, 2);
 }
 
 function backupModal() {
@@ -2418,6 +2490,12 @@ function backupModal() {
       saveClientsLocal();
       state.clients.forEach((c) => syncClientToCloud(c));
     }
+    if (Array.isArray(parsed.quotes)) {
+      state.quotes = parsed.quotes;
+      saveQuotesLocal();
+      state.quotes.forEach((x) => syncQuoteToCloud(x));
+    }
+    if (parsed.pricing && typeof parsed.pricing === "object") savePricing(parsed.pricing);
     state.backup.open = false;
     saveIndexStorage(state.sites);
     Object.values(state.siteCache).forEach((s) => saveSiteStorage(s));
@@ -2565,7 +2643,7 @@ async function cycleJobStatus(job) {
 /* home: jobs tab */
 function homeTabs() {
   const wrap = h("div", { class: "seg" });
-  [["jobs", "עבודות"], ["clients", "לקוחות"], ["sites", "פרויקטים"]].forEach(([key, label]) => {
+  [["jobs", "עבודות"], ["quotes", "הצעות"], ["clients", "לקוחות"], ["sites", "פרויקטים"]].forEach(([key, label]) => {
     wrap.appendChild(h("button", {
       class: "seg-btn" + (state.homeTab === key ? " active" : ""),
       onclick: () => { state.homeTab = key; storeSet("home-tab", key); render(); },
@@ -3888,6 +3966,772 @@ function gsyncSheet() {
   return frag;
 }
 
+/* ---------------- price quotes (הצעות מחיר + המלצת מחיר) ----------------
+   Small jobs are priced by the type of job and how complicated it is, not by hours.
+   Big jobs can be priced by work days (your day rate).
+   Market ranges combine several Israeli electrician price lists (read Dec 15, 2026).
+   Your own saved price for a job type replaces the market middle. Every number is editable per quote. */
+const MARKET_SOURCES = {
+  dco: "דפי זהב (d.co.il)",
+  amit: "מחירון עמית מתן 2027 (עודכן 3.12.2026)",
+  reno: "המשפצים בישראל, מחירון 2026",
+  nadav: "נדב דיזיין, מחירון 2026",
+  b144: "b144 (מעודכן ל-2022)",
+};
+// Ranges combine the price lists above (read Dec 15, 2026). perUnit: each unit costs the same
+// (no "second unit is cheaper" rule). parts: the market price already includes the part.
+const WORK_LIBRARY = [
+  { key: "visit", group: "ביקור ותקלות", name: "ביקור ואיתור תקלה", unit: "קריאה", market: [250, 500], src: ["dco", "amit", "reno"], parts: true, perUnit: true, kw: ["תקלה", "קצר", "איתור", "ביקור"] },
+  { key: "outlet-replace", group: "ביקור ותקלות", name: "החלפת שקע", unit: "יח'", market: [200, 350], src: ["dco", "amit", "reno"], parts: true, kw: ["החלפת שקע", "שקעים", "שקע"] },
+  { key: "switch-replace", group: "ביקור ותקלות", name: "החלפת מפסק תאורה", unit: "יח'", market: [200, 360], src: ["dco", "amit", "reno"], parts: true, kw: ["מפסק תאורה", "מתג"] },
+  { key: "boiler-switch", group: "ביקור ותקלות", name: "החלפת מפסק לדוד", unit: "יח'", market: [250, 450], src: ["dco"], parts: true, kw: ["מפסק דוד", "מפסק לדוד", "דוד"] },
+  { key: "boiler-timer", group: "ביקור ותקלות", name: "התקנת שעון לדוד / שעון שבת", unit: "יח'", market: [400, 700], src: ["dco", "amit"], parts: true, kw: ["שעון", "שבת"] },
+  { key: "mcb", group: "לוח חשמל", name: "החלפת מפסק זרם (מא\"ז) בלוח", unit: "יח'", market: [200, 450], src: ["dco"], parts: true, kw: ["מאז", "מא\"ז", "מפסק זרם"] },
+  { key: "main-switch", group: "לוח חשמל", name: "החלפת מפסק ראשי", unit: "יח'", market: [350, 550], src: ["dco", "amit", "reno"], parts: true, kw: ["מפסק ראשי", "ראשי"] },
+  { key: "rcd", group: "לוח חשמל", name: "החלפת ממסר פחת", unit: "יח'", market: [350, 650], src: ["dco", "amit", "reno"], parts: true, kw: ["פחת"] },
+  { key: "panel-1", group: "לוח חשמל", name: "התקנה / החלפת לוח חד פאזי", unit: "לוח", market: [1000, 2500], src: ["dco", "amit", "reno"], parts: true, perUnit: true, kw: ["לוח"] },
+  { key: "panel-3", group: "לוח חשמל", name: "התקנה / החלפת לוח תלת פאזי", unit: "לוח", market: [1900, 4500], src: ["dco", "amit", "reno"], parts: true, perUnit: true, kw: ["לוח", "תלת"] },
+  { key: "capacity", group: "לוח חשמל", name: "הגדלת חיבור (בלי תשתית חדשה)", unit: "עבודה", market: [1080, 2620], src: ["reno"], parts: true, perUnit: true, kw: ["הגדלת חיבור", "הגדלה"] },
+  { key: "upgrade-3ph", group: "לוח חשמל", name: "מעבר מחד פאזי לתלת פאזי", unit: "עבודה", market: [2000, 5000], src: ["dco", "reno"], parts: true, perUnit: true, kw: ["תלת פאזי", "הגדלת חיבור"] },
+  { key: "temp-panel", group: "לוח חשמל", name: "לוח זמני לשיפוץ", unit: "לוח", market: [900, 2000], src: ["reno"], parts: true, perUnit: true, kw: ["לוח זמני"] },
+  { key: "inspection-prep", group: "לוח חשמל", name: "הכנה לבדיקת בודק / חברת חשמל", unit: "עבודה", market: [800, 2500], src: ["dco", "reno"], parts: true, perUnit: true, kw: ["בודק", "בדיקה"] },
+  { key: "earth-test", group: "לוח חשמל", name: "בדיקת הארקה", unit: "בדיקה", market: [300, 600], src: ["dco", "amit", "reno"], parts: true, perUnit: true, kw: ["הארקה"] },
+  { key: "point-new", group: "נקודות ותאורה", name: "נקודה חדשה (שקע / מפסק)", unit: "נקודה", market: [300, 600], src: ["dco", "amit", "reno", "nadav"], parts: true, kw: ["נקודה", "נקודת"] },
+  { key: "point-move", group: "נקודות ותאורה", name: "הזזת נקודה", unit: "נקודה", market: [300, 600], src: ["amit", "reno"], parts: true, kw: ["הזזת"] },
+  { key: "light-point", group: "נקודות ותאורה", name: "נקודת מאור חדשה", unit: "נקודה", market: [250, 450], src: ["dco", "amit", "nadav"], parts: true, kw: ["מאור", "נקודת תאורה"] },
+  { key: "power-point", group: "נקודות ותאורה", name: "נקודת כוח (מזגן, תנור, כביסה)", unit: "נקודה", market: [450, 750], src: ["dco", "amit", "reno", "nadav"], parts: true, kw: ["כוח", "מזגן", "כיריים", "תנור", "כביסה"] },
+  { key: "point-3ph", group: "נקודות ותאורה", name: "נקודה תלת פאזית", unit: "נקודה", market: [1250, 2000], src: ["amit", "nadav"], parts: true, kw: ["תלת פאזי"] },
+  { key: "data-point", group: "נקודות ותאורה", name: "נקודת תקשורת / רשת", unit: "נקודה", market: [400, 500], src: ["amit", "nadav"], parts: true, kw: ["תקשורת", "רשת"] },
+  { key: "fixture", group: "נקודות ותאורה", name: "התקנת גוף תאורה (בלי הגוף)", unit: "יח'", market: [150, 450], src: ["dco", "amit", "reno"], parts: false, kw: ["גוף תאורה", "מנורה", "תאורה"] },
+  { key: "spot", group: "נקודות ותאורה", name: "התקנת ספוט (בלי הספוט)", unit: "יח'", market: [80, 150], src: ["dco", "amit"], parts: false, perUnit: true, kw: ["ספוט"] },
+  { key: "fan", group: "נקודות ותאורה", name: "התקנת מאוורר תקרה (בלי המאוורר)", unit: "יח'", market: [250, 450], src: ["dco", "amit", "reno"], parts: false, kw: ["מאוורר"] },
+  { key: "ev", group: "נקודות ותאורה", name: "התקנת עמדת טעינה לרכב (בלי העמדה)", unit: "עמדה", market: [1500, 3500], src: ["amit"], parts: false, perUnit: true, kw: ["טעינה", "עמדת"] },
+  { key: "reno-points", group: "דירות ושיפוצים", name: "נקודות בדירה בשיפוץ / חדשה (לפי כמות)", unit: "נקודה", market: [250, 450], src: ["b144", "nadav"], parts: true, perUnit: true, kw: ["נקודות", "שיפוץ"] },
+  { key: "apartment-full", group: "דירות ושיפוצים", name: "החלפת תשתית חשמל מלאה, דירת 3-4 חדרים", unit: "דירה", market: [12000, 25000], src: ["dco", "amit"], parts: true, perUnit: true, kw: ["תשתית", "דירה"] },
+  { key: "day", group: "לפי ימי עבודה (אופציה)", name: "יום עבודה", unit: "יום", market: null, rateKey: "dayRate", perUnit: true, parts: false, kw: ["יום עבודה"] },
+  { key: "halfday", group: "לפי ימי עבודה (אופציה)", name: "חצי יום עבודה", unit: "חצי יום", market: null, rateKey: "halfDayRate", perUnit: true, parts: false, kw: ["חצי יום"] },
+  { key: "custom", group: "אחר", name: "שורה חופשית (מחיר שלך)", unit: "יח'", market: null, perUnit: true, parts: false, kw: [] },
+];
+const LEVELS = [["simple", "פשוטה"], ["normal", "רגילה"], ["hard", "מסובכת"]];
+const LEVEL_POS = { simple: [0, 0.2, 0.4], normal: [0.25, 0.5, 0.75], hard: [0.6, 0.85, 1] };
+const MY_PRICE_LEVEL = { simple: 0.8, normal: 1, hard: 1.3 };
+const EXTRA_UNIT_SHARE = 0.6;
+const QUOTE_STATUSES = ["draft", "sent", "approved", "rejected"];
+const QUOTE_STATUS_META = {
+  draft: { label: "טיוטה", color: "var(--muted)", bg: "rgba(138,147,163,.12)", border: "rgba(138,147,163,.4)" },
+  sent: { label: "נשלחה", color: "var(--blue)", bg: "rgba(61,169,252,.12)", border: "rgba(61,169,252,.4)" },
+  approved: { label: "אושרה", color: "var(--green)", bg: "rgba(61,220,132,.12)", border: "rgba(61,220,132,.4)" },
+  rejected: { label: "לא אושרה", color: "var(--red-soft)", bg: "rgba(239,68,68,.1)", border: "rgba(239,68,68,.35)" },
+};
+const PRICING_DEFAULTS = {
+  dayRate: 800, halfDayRate: 600, minJob: 300, markupPct: 15, contractorPct: 80, commercialPct: 120, myPrices: {},
+  bizName: "", bizPhone: "", bizLine: "", vatNote: "העסק פטור ממע\"מ, המחיר סופי.", validDays: 14,
+};
+function loadPricing() { const p = { ...PRICING_DEFAULTS, ...(storeGet("pricing", {}) || {}) }; p.myPrices = { ...(p.myPrices || {}) }; return p; }
+const QUOTE_CLIENT_TYPES = [["private", "לקוח פרטי"], ["commercial", "מסחרי / משרד"], ["contractor", "קבלן"]];
+function clientTypeLabel(t) { const f = QUOTE_CLIENT_TYPES.find((c) => c[0] === t); return f ? f[1] : "לקוח פרטי"; }
+function clientFactor(q, pricing) {
+  if (q.clientType === "contractor") return num(pricing.contractorPct) / 100;
+  if (q.clientType === "commercial") return num(pricing.commercialPct === undefined ? 120 : pricing.commercialPct) / 100;
+  return 1;
+}
+function libItem(key) { return WORK_LIBRARY.find((w) => w.key === key) || WORK_LIBRARY[WORK_LIBRARY.length - 1]; }
+function roundPrice(n) {
+  if (!isFinite(n) || n <= 0) return 0;
+  if (n < 1000) return Math.round(n / 10) * 10;
+  return Math.round(n / 50) * 50;
+}
+function num(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+function levelLabel(k) { const f = LEVELS.find((x) => x[0] === k); return f ? f[1] : "רגילה"; }
+
+function emptyQuote() {
+  return {
+    id: "", date: todayISO(), client: "", phone: "", place: "", clientType: "private",
+    lines: [], materials: [], urgent: false,
+    finalPrice: "", showLinePrices: false, notes: "", validDays: state.pricing.validDays,
+    status: "draft", jobId: "", createdAt: "", updatedAt: "",
+  };
+}
+function newLine(key) {
+  const w = libItem(key);
+  return { id: uid(), key: w.key, name: w.key === "custom" ? "" : w.name, qty: 1, level: "normal", price: "", mat: 0 };
+}
+
+/* ---- recommendation ---- */
+// one line: price per unit from (your override) > (your day rate) > (your saved price for this job type) > (market range by complexity)
+function priceLine(l, q, pricing) {
+  pricing = pricing || state.pricing;
+  const w = libItem(l.key);
+  const qty = num(l.qty);
+  const markup = 1 + num(pricing.markupPct) / 100;
+  const clientF = clientFactor(q, pricing);
+  const urgentF = q.urgent ? 1.5 : 1;
+  let point = 0, band = [0, 0], basis = "none";
+  const my = num((pricing.myPrices || {})[w.key]);
+  if (l.price !== "" && l.price !== undefined && num(l.price) > 0) {
+    point = num(l.price); band = [point, point]; basis = "override";
+  } else if (w.rateKey) {
+    point = num(pricing[w.rateKey]) * urgentF; band = [point, point * 1.1]; basis = "rate";
+  } else if (my > 0) {
+    const f = MY_PRICE_LEVEL[l.level || "normal"] * urgentF * clientF;
+    point = my * f; band = [point * 0.9, point * 1.15]; basis = "mine";
+  } else if (w.market) {
+    const [a, b] = w.market; const pos = LEVEL_POS[l.level || "normal"];
+    const f = urgentF * clientF;
+    point = (a + pos[1] * (b - a)) * f; band = [(a + pos[0] * (b - a)) * f, (a + pos[2] * (b - a)) * f]; basis = "market";
+  }
+  const units = qty <= 0 ? 0 : (w.perUnit || basis === "override" ? qty : 1 + (qty - 1) * EXTRA_UNIT_SHARE);
+  const matRaw = (!w.parts || l.key === "custom") ? qty * num(l.mat) : 0;
+  const matAdd = matRaw * markup;
+  return { w, point, units, matRaw, matAdd, basis, my, total: point * units + matAdd, low: band[0] * units + matAdd, high: band[1] * units + matAdd };
+}
+
+function pastPricesFor(line, quoteId) {
+  const w = libItem(line.key);
+  const words = [...(w.kw || [])];
+  if (line.key === "custom" && (line.name || "").trim()) words.push(...line.name.trim().split(/\s+/).filter((x) => x.length > 2).slice(0, 3));
+  const out = [];
+  if (words.length) {
+    state.jobs.forEach((j) => {
+      if (j.amount === "" || j.amount === undefined || !num(j.amount)) return;
+      const text = `${j.work || ""} ${j.place || ""}`;
+      if (words.some((k) => text.includes(k))) out.push({ date: j.date, amount: num(j.amount), text: (j.work || j.place || "").trim() });
+    });
+  }
+  state.quotes.forEach((q) => {
+    if (q.id === quoteId || !num(q.finalPrice) || q.status === "rejected") return;
+    if ((q.lines || []).length === 1 && q.lines[0].key === line.key && line.key !== "custom") {
+      out.push({ date: q.date, amount: num(q.finalPrice), text: `הצעה: ${q.lines[0].name} ×${q.lines[0].qty}` });
+    }
+  });
+  return out.sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 3);
+}
+
+function computeRecommendation(q, pricing) {
+  pricing = pricing || state.pricing;
+  const markup = 1 + num(pricing.markupPct) / 100;
+  const lines = (q.lines || []).filter((l) => num(l.qty) > 0);
+  const priced = lines.map((l) => ({ line: l, ...priceLine(l, q, pricing) }));
+  const catRaw = (q.materials || []).reduce((s, m) => s + num(m.qty) * num(m.price), 0);
+  const catMat = catRaw * markup;
+  let mid = priced.reduce((s, p) => s + p.total, 0) + catMat;
+  let low = priced.reduce((s, p) => s + p.low, 0) + catMat;
+  let high = priced.reduce((s, p) => s + p.high, 0) + catMat;
+  const materialsRaw = priced.reduce((s, p) => s + p.matRaw, 0) + catRaw;
+  const minApplied = mid > 0 && mid < num(pricing.minJob);
+  if (mid > 0) { low = Math.max(low, num(pricing.minJob)); mid = Math.max(mid, low); high = Math.max(high, mid); }
+  const past = [];
+  lines.forEach((l) => pastPricesFor(l, q.id).forEach((p) => { if (!past.some((x) => x.date === p.date && x.amount === p.amount && x.text === p.text)) past.push(p); }));
+  const missing = priced.filter((p) => p.basis === "none").length;
+  return {
+    priced, catMat, catRaw, materialsRaw, minApplied, missing,
+    low: roundPrice(low), mid: roundPrice(mid), high: roundPrice(high), raw: mid,
+    sources: [...new Set(priced.filter((p) => p.basis === "market").flatMap((p) => p.w.src || []))].map((k) => MARKET_SOURCES[k]),
+    past: past.slice(0, 4), contractor: q.clientType === "contractor", commercial: q.clientType === "commercial", urgent: !!q.urgent,
+  };
+}
+
+/* ---- storage + cloud ---- */
+function loadQuotesLocal() { return storeGet("quotes", []); }
+function saveQuotesLocal() {
+  const ok = storeSet("quotes", state.quotes);
+  if (!ok) state.errorMsg = "ההצעה נשמרה לזמן העבודה הנוכחי, אבל האחסון בטלפון מלא או חסום. כדאי להתחבר לחשבון או לגבות לקובץ.";
+  return ok;
+}
+async function syncQuoteToCloud(q) {
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("quotes").doc(q.id).set(q); }
+  catch (e) { console.error("quote cloud sync failed", e); state.errorMsg = "ההצעה נשמרה במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ")."; }
+}
+async function deleteQuoteFromCloud(id) {
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("quotes").doc(id).delete(); }
+  catch (e) { console.error("quote cloud delete failed", e); }
+}
+async function savePricing(p) {
+  state.pricing = { ...PRICING_DEFAULTS, ...p };
+  storeSet("pricing", state.pricing);
+  if (state.cloudMode && currentUser) {
+    try { await fbDb.collection("users").doc(currentUser.uid).collection("settings").doc("pricing").set(state.pricing); }
+    catch (e) { console.error("pricing sync failed", e); }
+  }
+}
+async function syncQuotesOnLogin(user) {
+  try {
+    const coll = fbDb.collection("users").doc(user.uid).collection("quotes");
+    const snap = await coll.get();
+    const cloud = {};
+    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
+    for (const local of state.quotes) {
+      const remote = cloud[local.id];
+      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) { await coll.doc(local.id).set(local); cloud[local.id] = local; }
+    }
+    state.quotes = Object.values(cloud);
+    saveQuotesLocal();
+    const settings = await fbDb.collection("users").doc(user.uid).collection("settings").get();
+    let remotePricing = null;
+    settings.forEach((doc) => { if (doc.id === "pricing") remotePricing = doc.data(); });
+    if (remotePricing) { state.pricing = { ...PRICING_DEFAULTS, ...remotePricing }; storeSet("pricing", state.pricing); }
+    else if (storeGet("pricing", null)) await savePricing(state.pricing);
+  } catch (e) {
+    console.error("quotes login sync failed", e);
+    state.errorMsg = "ההתחברות הצליחה, אבל סנכרון הצעות המחיר נכשל (" + ((e && e.message) || e) + ").";
+  }
+}
+async function upsertQuote(q) {
+  const now = new Date().toISOString();
+  const saved = JSON.parse(JSON.stringify(q));
+  saved.finalPrice = q.finalPrice === "" ? "" : num(q.finalPrice);
+  saved.client = (q.client || "").trim(); saved.place = (q.place || "").trim(); saved.phone = (q.phone || "").trim();
+  saved.lines = (q.lines || []).map((l) => ({ ...l, qty: num(l.qty), hours: num(l.hours), mat: num(l.mat), name: (l.name || "").trim() || libItem(l.key).name }));
+  saved.materials = (q.materials || []).map((m) => ({ ...m, qty: num(m.qty), price: num(m.price) }));
+  saved.updatedAt = now;
+  if (!saved.id) { saved.id = uid(); saved.createdAt = now; }
+  const idx = state.quotes.findIndex((x) => x.id === saved.id);
+  if (idx >= 0) state.quotes[idx] = saved; else state.quotes.push(saved);
+  saveQuotesLocal();
+  await syncQuoteToCloud(saved);
+  return saved;
+}
+async function removeQuote(id) {
+  state.quotes = state.quotes.filter((x) => x.id !== id);
+  saveQuotesLocal();
+  await deleteQuoteFromCloud(id);
+}
+
+/* ---- supplier catalog (catalog-data.json, same site) ---- */
+let catalogCache = null;
+async function loadCatalog() {
+  if (catalogCache) return catalogCache;
+  let data = typeof window !== "undefined" && window.__CATALOG__ ? window.__CATALOG__ : null;
+  if (!data) {
+    try { const r = await fetch("./catalog-data.json", { cache: "no-cache" }); if (r.ok) data = await r.json(); }
+    catch (e) { console.error("catalog load failed", e); }
+  }
+  const list = [];
+  ((data && data.suppliers) || []).forEach((s) => (s.products || []).forEach((p) => {
+    if (num(p.price) > 0 && p.name) list.push({ name: p.name, sku: p.sku || "", price: num(p.price), unit: p.unit || "יח'", supplier: s.supplierName || "", category: p.category || "" });
+  }));
+  catalogCache = { items: list, updatedAt: (data && data.updatedAt) || "" };
+  return catalogCache;
+}
+function searchCatalog(cat, query) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length || !cat) return [];
+  return cat.items.filter((p) => { const n = p.name.toLowerCase(); return words.every((w) => n.includes(w)); }).sort((a, b) => a.price - b.price).slice(0, 8);
+}
+
+/* ---- quote text + print ---- */
+function quoteLineAmounts(q) {
+  // split the final price over the lines in proportion to each line's recommended price
+  const rec = computeRecommendation(q);
+  const markup = 1 + num(state.pricing.markupPct) / 100;
+  const parts = rec.priced.map((p) => ({ label: `${p.line.name || p.w.name}${num(p.line.qty) !== 1 ? ` ×${num(p.line.qty)}` : ""}`, w: p.total || 1 }));
+  (q.materials || []).filter((m) => num(m.qty) > 0).forEach((m) => parts.push({ label: `${m.name}${num(m.qty) !== 1 ? ` ×${num(m.qty)}` : ""}`, w: num(m.qty) * num(m.price) * markup }));
+  const total = num(q.finalPrice);
+  const sumW = parts.reduce((s, p) => s + p.w, 0) || 1;
+  let used = 0;
+  return parts.map((p, i) => {
+    const amt = i === parts.length - 1 ? total - used : Math.round((p.w / sumW) * total);
+    used += amt;
+    return { label: p.label, amount: amt };
+  });
+}
+
+function renderQuoteEditor() {
+  const qe = state.quoteEdit;
+  const d = qe.draft;
+  const rec = computeRecommendation(d);
+  if (!qe.priceTouched || (qe.lastMid !== undefined && num(d.finalPrice) === qe.lastMid)) d.finalPrice = rec.mid ? String(rec.mid) : "";
+  qe.lastMid = rec.mid;
+  const rerender = () => render();
+  // live refresh of the price card and summary while typing, without losing focus
+  const live = {};
+  const refreshLive = () => {
+    const r = computeRecommendation(d);
+    if (!qe.priceTouched || (qe.lastMid !== undefined && num(d.finalPrice) === qe.lastMid)) d.finalPrice = r.mid ? String(r.mid) : "";
+    qe.lastMid = r.mid;
+    const active = document.activeElement;
+    const typingFinal = active && active.classList && active.classList.contains("rec-input");
+    const nc = recommendationCard(d, r, qe, refreshLive); live.card.replaceWith(nc); live.card = nc;
+    const ns = quoteSummaryCard(d, r, qe, rerender); live.summary.replaceWith(ns); live.summary = ns;
+    live.sub.textContent = r.mid ? `המלצה ${money(r.low)} - ${money(r.high)}` : "בחר עבודות כדי לקבל המלצת מחיר";
+    live.total.textContent = num(d.finalPrice) ? `סה"כ ${money(num(d.finalPrice))}` : "";
+    if (typingFinal) { const ni = nc.querySelector(".rec-input"); if (ni) ni.focus(); }
+  };
+
+  const screen = h("div", { class: "screen", style: "padding-bottom:120px;" });
+  const header = h("div", { class: "header" });
+  header.appendChild(h("div", { class: "wizard-head-row", style: "margin-bottom:0;" },
+    h("button", { class: "icon-btn", title: "חזרה", onclick: closeQuote }, icon("chevronRight", { size: 22, class: "flip" })),
+    h("div", { style: "min-width:0;flex:1;" },
+      h("h1", { class: "screen-title" }, qe.isNew ? "הצעת מחיר חדשה" : (d.client || "הצעת מחיר")),
+      live.sub = h("p", { class: "step-count mono" }, rec.mid ? `המלצה ${money(rec.low)} - ${money(rec.high)}` : "בחר עבודות כדי לקבל המלצת מחיר")),
+    quoteStatusPill(d)));
+  screen.appendChild(header);
+  const body = h("div", { class: "detail-body quote-body" });
+  screen.appendChild(body);
+
+  // client
+  const clientCard = h("div", { class: "info-card" });
+  const nameI = textInput({ value: d.client, placeholder: "שם הלקוח" }); nameI.addEventListener("input", (e) => { d.client = e.target.value; });
+  const phoneI = textInput({ value: d.phone, placeholder: "טלפון", type: "tel", dir: "ltr" }); phoneI.addEventListener("input", (e) => { d.phone = e.target.value; });
+  const placeI = textInput({ value: d.place, placeholder: "כתובת / אתר" }); placeI.addEventListener("input", (e) => { d.place = e.target.value; });
+  const dateI = h("input", { type: "date", class: "input", value: d.date }); dateI.addEventListener("input", (e) => { d.date = e.target.value; });
+  clientCard.appendChild(h("div", { class: "row2" }, fieldWrap("לקוח", nameI), fieldWrap("תאריך", dateI)));
+  clientCard.appendChild(h("div", { class: "row2" }, fieldWrap("כתובת", placeI), fieldWrap("טלפון", phoneI)));
+  const types = h("div", { class: "chip-row" });
+  QUOTE_CLIENT_TYPES.forEach(([k, label]) => types.appendChild(h("button", { class: "choice-chip" + (d.clientType === k ? " active" : ""), onclick: () => { d.clientType = k; rerender(); } }, label)));
+  clientCard.appendChild(h("div", { class: "field", style: "margin-bottom:0;" }, h("span", { class: "field-label" }, "סוג לקוח"), types));
+  body.appendChild(sectionTitle("פרטי הלקוח", "user"));
+  body.appendChild(clientCard);
+
+  // work lines
+  body.appendChild(sectionTitle("מה העבודה", "list"));
+  const linesWrap = h("div", { class: "lines-wrap" });
+  d.lines.forEach((l, i) => {
+    const p = priceLine(l, d);
+    const w = p.w;
+    const row = h("div", { class: "q-line" });
+    const head = h("div", { class: "q-line-head" });
+    if (l.key === "custom") {
+      const n = textInput({ value: l.name, placeholder: "מה העבודה?" });
+      n.addEventListener("input", (e) => { l.name = e.target.value; });
+      n.addEventListener("change", rerender);
+      head.appendChild(n);
+    } else head.appendChild(h("span", { class: "q-line-name" }, l.name));
+    head.appendChild(h("button", { class: "icon-btn", title: "הסר שורה", onclick: () => { d.lines.splice(i, 1); rerender(); } }, icon("trash", { size: 15 })));
+    row.appendChild(head);
+
+    if (w.market) {
+      const lv = h("div", { class: "chip-row level-row" });
+      LEVELS.forEach(([k, label]) => lv.appendChild(h("button", { class: "choice-chip small" + ((l.level || "normal") === k ? " active" : ""), onclick: () => { l.level = k; l.price = ""; rerender(); } }, label)));
+      row.appendChild(lv);
+    }
+    const ctrls = h("div", { class: "q-line-ctrls" });
+    ctrls.appendChild(h("div", { class: "mini-field" }, h("span", {}, "כמות (" + w.unit + ")"), qtyStepper(l.qty, (v) => { l.qty = v; rerender(); })));
+    const priceIn = h("input", { type: "number", class: "input mono small-num", inputmode: "numeric", min: "0", step: "10", value: l.price === undefined ? "" : String(l.price), placeholder: p.basis === "override" ? "" : String(roundPrice(p.point) || ""), dir: "ltr" });
+    priceIn.addEventListener("input", (e) => { l.price = e.target.value === "" ? "" : Math.max(0, num(e.target.value)); refreshLive(); });
+    priceIn.addEventListener("change", (e) => { l.price = e.target.value === "" ? "" : Math.max(0, num(e.target.value)); rerender(); });
+    ctrls.appendChild(h("label", { class: "mini-field" }, h("span", {}, "מחיר ליח' ₪"), priceIn));
+    if (!w.parts || l.key === "custom") ctrls.appendChild(smallNum("חומר ליח' ₪", l.mat || 0, (v) => { l.mat = v; rerender(); }));
+    row.appendChild(ctrls);
+
+    // explanation for this line
+    let note;
+    if (p.basis === "override") note = `המחיר שקבעת: ${money(l.price)} ליח'.`;
+    else if (p.basis === "rate") note = `לפי התעריף שלך: ${money(state.pricing[w.rateKey])} ל${w.unit}.`;
+    else if (p.basis === "mine") note = `לפי המחיר הקבוע שלך (${money(p.my)} לעבודה רגילה), ${levelLabel(l.level)}.`;
+    else if (p.basis === "market") note = `שוק: ${money(w.market[0])} - ${money(w.market[1])} ליח' ${w.parts ? "כולל חלקים" : "בלי החלק"}. עבודה ${levelLabel(l.level)}: ${money(roundPrice(p.point))}.`;
+    else note = "כתוב מחיר לשורה הזו.";
+    if (num(l.qty) > 1 && !w.perUnit && p.basis !== "override") note += ` מהיחידה השנייה ${Math.round(EXTRA_UNIT_SHARE * 100)}%, כי ההגעה וההכנה כבר בפנים.`;
+    row.appendChild(h("p", { class: "q-line-note" }, note));
+    if (p.basis === "override" && w.key !== "custom" && !w.rateKey && num(l.price) > 0 && num(p.my) !== num(l.price)) {
+      row.appendChild(h("button", { class: "link-btn", style: "margin-top:6px;", onclick: async () => {
+        const my = { ...(state.pricing.myPrices || {}), [w.key]: num(l.price) };
+        await savePricing({ ...state.pricing, myPrices: my });
+        l.price = ""; l.level = "normal"; rerender();
+      } }, `שמור ${money(l.price)} כמחיר הקבוע שלי ל"${w.name}"`));
+    }
+    linesWrap.appendChild(row);
+  });
+  body.appendChild(linesWrap);
+  body.appendChild(h("button", { class: "template-btn", style: "margin:4px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;", onclick: () => { qe.picker = true; rerender(); } }, icon("plus", { size: 14 }), " הוסף עבודה"));
+
+  // materials from catalog
+  body.appendChild(sectionTitle("חומרים מיוחדים מהקטלוג (לא חובה)", "package"));
+  const matCard = h("div", { class: "info-card" });
+  matCard.appendChild(h("p", { class: "q-line-note", style: "margin:0;" }, "מחירי השוק כבר כוללים חומר רגיל. כאן מוסיפים רק מה שהלקוח מקבל בנוסף, כמו גוף תאורה או מפסק חכם."));
+  d.materials.forEach((m, i) => {
+    matCard.appendChild(h("div", { class: "mat-row" },
+      h("div", { style: "min-width:0;flex:1;" }, h("div", { class: "mat-name" }, m.name), h("div", { class: "q-line-note", style: "margin:2px 0 0;" }, `${m.supplier ? m.supplier + " · " : ""}${money(m.price)} ליח'`)),
+      qtyStepper(m.qty, (v) => { m.qty = v; rerender(); }),
+      h("button", { class: "icon-btn", title: "הסר", onclick: () => { d.materials.splice(i, 1); rerender(); } }, icon("x", { size: 15 }))));
+  });
+  const catI = textInput({ value: qe.catQuery, placeholder: "חיפוש בקטלוג: מפסק חכם, גוף תאורה..." });
+  const resultsBox = h("div", { class: "cat-results" });
+  const showResults = async () => {
+    const cat = await loadCatalog();
+    qe.catResults = searchCatalog(cat, qe.catQuery);
+    resultsBox.innerHTML = "";
+    if (qe.catQuery.trim() && !qe.catResults.length) resultsBox.appendChild(h("p", { class: "q-line-note" }, cat.items.length ? "לא נמצא בקטלוג. אפשר להוסיף כ\"שורה חופשית\" בעבודות." : "הקטלוג לא נטען."));
+    qe.catResults.forEach((p) => resultsBox.appendChild(h("button", {
+      class: "cat-item", onclick: () => { d.materials.push({ id: uid(), name: p.name, sku: p.sku, supplier: p.supplier, price: p.price, qty: 1 }); qe.catQuery = ""; qe.catResults = []; rerender(); },
+    }, h("span", { class: "cat-name" }, p.name), h("span", { class: "cat-price mono" }, money(p.price)), h("span", { class: "cat-sup" }, p.supplier))));
+  };
+  catI.addEventListener("input", (e) => { qe.catQuery = e.target.value; showResults(); });
+  matCard.appendChild(catI);
+  matCard.appendChild(resultsBox);
+  if (qe.catStatus) matCard.appendChild(h("p", { class: "q-line-note" }, qe.catStatus));
+  if (qe.catQuery) showResults();
+  body.appendChild(matCard);
+
+  // conditions
+  body.appendChild(sectionTitle("תנאי העבודה", "alertTriangle"));
+  const cond = h("div", { class: "chip-row" });
+  cond.appendChild(h("button", { class: "choice-chip" + (d.urgent ? " active" : ""), onclick: () => { d.urgent = !d.urgent; rerender(); } }, "דחוף / ערב / שישי-שבת +50%"));
+  body.appendChild(cond);
+
+  // recommendation
+  body.appendChild(sectionTitle("כמה לגבות", "zap"));
+  live.card = recommendationCard(d, rec, qe, refreshLive);
+  body.appendChild(live.card);
+  body.appendChild(sectionTitle("סיכום ההצעה ללקוח", "fileText"));
+  live.summary = quoteSummaryCard(d, rec, qe, rerender);
+  body.appendChild(live.summary);
+
+  // notes + validity
+  body.appendChild(sectionTitle("הערות ללקוח", "fileText"));
+  const notesTa = document.createElement("textarea");
+  notesTa.className = "input textarea"; notesTa.rows = 3; notesTa.setAttribute("dir", "auto");
+  notesTa.placeholder = "למשל: לא כולל גופי תאורה. תשלום בסיום העבודה.";
+  notesTa.value = d.notes; notesTa.addEventListener("input", (e) => { d.notes = e.target.value; });
+  body.appendChild(notesTa);
+  const validRow = h("div", { class: "q-opts" });
+  validRow.appendChild(smallNum("תוקף ההצעה", d.validDays, (v) => { d.validDays = v; }, "ימים"));
+  validRow.appendChild(h("button", { class: "choice-chip" + (d.showLinePrices ? " active" : ""), onclick: () => { d.showLinePrices = !d.showLinePrices; rerender(); } }, "מחיר לכל שורה בהצעה"));
+  body.appendChild(validRow);
+
+  // status (existing quotes)
+  if (!qe.isNew) {
+    body.appendChild(sectionTitle("סטטוס", "checkSquare"));
+    const sRow = h("div", { class: "chip-row" });
+    QUOTE_STATUSES.forEach((s) => {
+      const meta = QUOTE_STATUS_META[s]; const active = d.status === s;
+      sRow.appendChild(h("button", { class: "choice-chip" + (active ? " active" : ""), style: active ? `color:${meta.color};background:${meta.bg};border-color:${meta.border};` : "", onclick: () => { d.status = s; rerender(); } }, meta.label));
+    });
+    body.appendChild(sRow);
+    if (d.status === "approved") {
+      const linked = d.jobId && state.jobs.find((j) => j.id === d.jobId);
+      body.appendChild(h("button", {
+        class: "template-btn", style: "margin:12px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--green);border-color:rgba(61,220,132,.4);",
+        onclick: async () => {
+          if (linked) { await upsertQuote(d); state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; state.jobsMonth = monthKeyOf(linked.date); openJobSheet(linked); return; }
+          const saved = await upsertQuote(d);
+          const job = await upsertJob({ ...emptyJob(), date: todayISO(), place: [saved.client, saved.place].filter(Boolean).join(", "), billTo: saved.clientType === "contractor" ? saved.client : "", clientId: saved.clientId || "", clientName: saved.client || "", work: saved.lines.map((l) => `${l.name}${l.qty !== 1 ? " ×" + l.qty : ""}`).join(", "), amount: saved.finalPrice, status: "planned" });
+          await upsertQuote({ ...saved, jobId: job.id });
+          state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; storeSet("home-tab", "jobs"); state.jobsMonth = monthKeyOf(job.date);
+          render();
+        },
+      }, icon("checkSquare", { size: 15 }), linked ? " פתח את כרטיס העבודה" : " צור כרטיס עבודה מההצעה"));
+    }
+  }
+
+  const errMsg = h("p", { style: "font-size:12px;color:var(--red-soft);margin:14px 0 0;min-height:1px;" });
+  body.appendChild(errMsg);
+
+  const validate = () => {
+    if (!d.lines.length && !d.materials.length) { errMsg.textContent = "הוסף לפחות עבודה אחת."; return false; }
+    if (!num(d.finalPrice)) { errMsg.textContent = "כתוב מחיר סופי."; return false; }
+    return true;
+  };
+  const saveBtn = h("button", { class: "btn-secondary", style: "min-height:48px;" }, "שמור");
+  saveBtn.addEventListener("click", async () => { if (!validate()) return; await upsertQuote(d); closeQuote(); });
+  const shareBtn = h("button", { class: "btn-primary" }, icon("fileText", { size: 16 }), " תצוגה ושליחה");
+  shareBtn.addEventListener("click", async () => {
+    if (!validate()) return;
+    const saved = await upsertQuote(d);
+    qe.draft = { ...saved, finalPrice: String(saved.finalPrice) }; qe.isNew = false; qe.priceTouched = true; qe.share = true; qe.copied = false;
+    render();
+  });
+  live.total = h("span", { class: "bar-total mono" }, num(d.finalPrice) ? `סה"כ ${money(num(d.finalPrice))}` : "");
+  screen.appendChild(h("div", { class: "bottom-bar" }, live.total, saveBtn, shareBtn));
+
+  if (!qe.isNew) {
+    const delBtn = h("button", { class: "delete-link", style: "margin-top:18px;" }, icon("trash", { size: 14 }), qe.confirmDelete ? " לחץ שוב כדי למחוק" : " מחק הצעה");
+    delBtn.addEventListener("click", async () => { if (!qe.confirmDelete) { qe.confirmDelete = true; rerender(); return; } await removeQuote(d.id); closeQuote(); });
+    body.appendChild(delBtn);
+  }
+
+  if (qe.picker) screen.appendChild(workPicker());
+  if (qe.share) screen.appendChild(shareSheet());
+  return screen;
+}
+
+function sectionTitle(text, iconName) {
+  return h("div", { class: "q-section" }, icon(iconName, { size: 14 }), h("span", {}, text));
+}
+
+function recommendationCard(d, rec, qe, onLive) {
+  const card = h("div", { class: "rec-card" });
+  if (!rec.mid) {
+    card.appendChild(h("p", { class: "q-line-note", style: "margin:0;" }, rec.missing ? "כתוב מחיר בשורה החופשית, והמלצת המחיר תופיע כאן." : "הוסף עבודות, והמלצת המחיר תופיע כאן."));
+    return card;
+  }
+  const final = num(d.finalPrice);
+  const span = Math.max(1, rec.high - rec.low);
+  const pos = Math.max(0, Math.min(100, ((final - rec.low) / span) * 100));
+  card.appendChild(h("div", { class: "rec-range" },
+    h("div", { class: "rec-end" }, h("span", { class: "rec-k" }, "נמוך"), h("span", { class: "rec-v mono" }, money(rec.low))),
+    h("div", { class: "rec-end rec-mid" }, h("span", { class: "rec-k" }, "מומלץ"), h("span", { class: "rec-v mono" }, money(rec.mid))),
+    h("div", { class: "rec-end" }, h("span", { class: "rec-k" }, "גבוה"), h("span", { class: "rec-v mono" }, money(rec.high)))));
+  card.appendChild(h("div", { class: "rec-bar" }, h("div", { class: "rec-dot", style: `right:calc(${pos}% - 8px);` + (final < rec.low || final > rec.high ? "background:var(--red);" : "") })));
+
+  const priceI = h("input", { type: "number", class: "input mono rec-input", inputmode: "numeric", min: "0", step: "10", value: d.finalPrice, dir: "ltr" });
+  priceI.addEventListener("input", (e) => { d.finalPrice = e.target.value; qe.priceTouched = true; qe.lastMid = undefined; if (onLive) onLive(); });
+  card.appendChild(h("label", { class: "field", style: "margin:14px 0 8px;" }, h("span", { class: "field-label" }, "המחיר שתגבה (₪)"), priceI));
+  const quick = h("div", { class: "chip-row" });
+  [["נמוך", rec.low], ["מומלץ", rec.mid], ["גבוה", rec.high]].forEach(([label, v]) => quick.appendChild(h("button", { class: "choice-chip" + (num(d.finalPrice) === v ? " active" : ""), onclick: () => { d.finalPrice = String(v); qe.priceTouched = true; qe.lastMid = v === rec.mid ? rec.mid : undefined; render(); } }, `${label} ${v.toLocaleString("he-IL")}`)));
+  card.appendChild(quick);
+  if (final && rec.materialsRaw && final < rec.materialsRaw) card.appendChild(h("p", { class: "rec-warn" }, `המחיר נמוך ממה שהחומרים עולים לך (${money(Math.round(rec.materialsRaw))}).`));
+  else if (final && final < rec.low * 0.85) card.appendChild(h("p", { class: "rec-warn" }, "המחיר נמוך בהרבה מהטווח המומלץ."));
+  if (rec.missing) card.appendChild(h("p", { class: "rec-warn" }, "יש שורה חופשית בלי מחיר, והיא לא נכנסה להמלצה."));
+
+  const why = h("div", { class: "rec-why" });
+  why.appendChild(h("p", { class: "rec-why-title" }, "איך הגעתי למספר"));
+  rec.priced.forEach((p) => {
+    if (p.basis === "none") return;
+    const qtyTxt = num(p.line.qty) !== 1 ? ` ×${num(p.line.qty)}` : "";
+    let how;
+    if (p.basis === "override") how = "המחיר שקבעת";
+    else if (p.basis === "rate") how = "לפי התעריף שלך";
+    else if (p.basis === "mine") how = `המחיר הקבוע שלך, עבודה ${levelLabel(p.line.level)}`;
+    else how = `עבודה ${levelLabel(p.line.level)} בטווח השוק ${money(p.w.market[0])}-${money(p.w.market[1])}`;
+    why.appendChild(h("p", {}, h("b", {}, `${p.line.name || p.w.name}${qtyTxt}: `), `${money(roundPrice(p.total))} (${how}${p.matAdd ? `, כולל חומר ${money(Math.round(p.matAdd))}` : ""}).`));
+  });
+  if (rec.catMat) why.appendChild(h("p", {}, h("b", {}, "חומרים מהקטלוג: "), `${money(Math.round(rec.catRaw))} + ${num(state.pricing.markupPct)}% טיפול = ${money(Math.round(rec.catMat))}.`));
+  const notes = [];
+  if (rec.commercial) notes.push(`ללקוח מסחרי: ${num(state.pricing.commercialPct === undefined ? 120 : state.pricing.commercialPct)}% ממחיר ללקוח פרטי. אפשר לשנות באחוז בהגדרות.`);
+  if (rec.contractor) notes.push(`לקבלן: ${num(state.pricing.contractorPct)}% ממחיר ללקוח פרטי. אפשר לשנות באחוז בהגדרות.`);
+  if (rec.urgent) notes.push("כולל תוספת 50% לעבודה דחופה, בערב או בסוף שבוע.");
+  if (rec.minApplied) notes.push(`הוגדל למינימום לקריאה שלך (${money(state.pricing.minJob)}).`);
+  if (notes.length) why.appendChild(h("p", {}, notes.join(" ")));
+  if (rec.past.length) {
+    why.appendChild(h("p", {}, h("b", {}, "גבית בעבר על עבודה דומה: "), rec.past.map((p) => `${money(p.amount)} (${shortDate(p.date)}, ${p.text.length > 40 ? p.text.slice(0, 40) + "…" : p.text})`).join("; ") + "."));
+  }
+  if (rec.sources.length) why.appendChild(h("p", { class: "muted" }, `מקורות מחירי השוק: ${rec.sources.join(", ")}. רוב המחירונים כוללים מע"מ או לא מציינים; אצלך אין מע"מ, אז כל הסכום נשאר אצלך.`));
+  card.appendChild(why);
+  return card;
+}
+
+function quoteSummaryCard(d, rec, qe, rerender) {
+  const card = h("div", { class: "info-card q-summary" });
+  const final = num(d.finalPrice);
+  if (!final) { card.appendChild(h("p", { class: "q-line-note", style: "margin:0;" }, "כשיהיה מחיר, כאן יופיע מה שהלקוח יראה.")); return card; }
+  const rows = quoteLineAmounts(d);
+  rows.forEach((r) => card.appendChild(h("div", { class: "sum-row" }, h("span", {}, r.label), d.showLinePrices ? h("span", { class: "mono" }, money(r.amount)) : null)));
+  card.appendChild(h("div", { class: "sum-row sum-total" }, h("span", {}, 'סה"כ'), h("span", { class: "mono" }, money(final))));
+  if (rec.mid && final !== rec.mid) {
+    card.appendChild(h("p", { class: "q-line-note", style: "margin:8px 0 0;" }, `זה המחיר שכתבת. ההמלצה כרגע ${money(rec.mid)}.`,
+      h("button", { class: "link-btn", style: "margin-right:6px;", onclick: () => { d.finalPrice = String(rec.mid); qe.priceTouched = true; qe.lastMid = rec.mid; rerender(); } }, `עדכן ל-${money(rec.mid)}`)));
+  }
+  if (!d.showLinePrices) card.appendChild(h("p", { class: "q-line-note", style: "margin:6px 0 0;" }, "הלקוח רואה את רשימת העבודות ומחיר כולל. מחיר לכל שורה אפשר להפעיל למטה."));
+  return card;
+}
+
+/* ---- pricing settings ---- */
+function pricingSheet() {
+  const ps = state.pricingSheet;
+  const p = ps.draft;
+  p.myPrices = { ...(p.myPrices || {}) };
+  const close = () => { state.pricingSheet = null; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "המחירים שלי ופרטי העסק"), h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  const numField = (label, key) => {
+    const i = h("input", { type: "number", class: "input mono", inputmode: "decimal", min: "0", value: String(p[key]), dir: "ltr" });
+    i.addEventListener("input", (e) => { p[key] = num(e.target.value); });
+    return fieldWrap(label, i);
+  };
+  const txtField = (label, key, ph) => { const i = textInput({ value: p[key], placeholder: ph }); i.addEventListener("input", (e) => { p[key] = e.target.value; }); return fieldWrap(label, i); };
+
+  const mine = Object.entries(p.myPrices).filter(([, v]) => num(v) > 0);
+  sheet.appendChild(h("p", { class: "field-label" }, "המחירים הקבועים שלי לעבודה רגילה"));
+  if (!mine.length) sheet.appendChild(h("p", { class: "q-line-note", style: "margin:0 0 14px;" }, "עוד אין. בהצעה, כתוב מחיר משלך בשורה ולחץ \"שמור כמחיר הקבוע שלי\". מאז ההמלצה לסוג העבודה הזה תתחיל מהמחיר שלך ולא מהשוק."));
+  else {
+    const list = h("div", { style: "display:flex;flex-direction:column;gap:6px;margin-bottom:14px;" });
+    mine.forEach(([k, v]) => {
+      const i = h("input", { type: "number", class: "input mono small-num", min: "0", value: String(v), dir: "ltr" });
+      i.addEventListener("input", (e) => { p.myPrices[k] = num(e.target.value); });
+      list.appendChild(h("div", { class: "mat-row" }, h("span", { style: "flex:1;font-size:14px;" }, libItem(k).name), i,
+        h("button", { class: "icon-btn", title: "הסר", onclick: () => { delete p.myPrices[k]; render(); } }, icon("x", { size: 15 }))));
+    });
+    sheet.appendChild(list);
+  }
+  sheet.appendChild(h("div", { class: "row2" }, numField("מינימום לקריאה (₪)", "minJob"), numField("קבלן: אחוז ממחיר פרטי", "contractorPct")));
+  sheet.appendChild(numField("לקוח מסחרי: אחוז ממחיר פרטי", "commercialPct"));
+  sheet.appendChild(h("div", { class: "row2" }, numField("יום עבודה (₪)", "dayRate"), numField("חצי יום (₪)", "halfDayRate")));
+  sheet.appendChild(numField("תוספת על חומרים מהקטלוג (%)", "markupPct"));
+  sheet.appendChild(h("p", { class: "q-line-note", style: "margin:-6px 0 14px;" }, "יום וחצי יום לקוחים מהגיליון שלך (800 ו-600 ₪). האחוזים לקבלן וללקוח מסחרי ומינימום הקריאה הם הערכה שלי, כדאי לעדכן."));
+  sheet.appendChild(txtField("שם העסק (מופיע בהצעה)", "bizName", "למשל: השם שמופיע בקבלות שלך"));
+  sheet.appendChild(h("div", { class: "row2" }, txtField("טלפון", "bizPhone", "050-..."), txtField("שורה נוספת", "bizLine", "למשל: מספר רישיון")));
+  sheet.appendChild(txtField("הערת מע\"מ", "vatNote", ""));
+  sheet.appendChild(numField("תוקף הצעה (ימים)", "validDays"));
+  const saveBtn = h("button", { class: "btn-primary", style: "width:100%;" }, icon("save", { size: 16 }), " שמור");
+  saveBtn.addEventListener("click", async () => { await savePricing(p); state.pricingSheet = null; render(); });
+  sheet.appendChild(saveBtn);
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
+}
+
+function quoteText(q) {
+  const p = state.pricing;
+  const out = [];
+  out.push(`הצעת מחיר${p.bizName ? " - " + p.bizName : ""}`);
+  const meta = [shortDate(q.date) + "/" + (q.date || "").slice(0, 4)];
+  if (q.client) meta.push("עבור: " + q.client);
+  if (q.place) meta.push(q.place);
+  out.push(meta.join(" · "));
+  out.push("");
+  const rows = quoteLineAmounts(q);
+  if (rows.length) {
+    out.push("העבודה כוללת:");
+    rows.forEach((r) => out.push(q.showLinePrices ? `• ${r.label} - ${r.amount.toLocaleString("he-IL")}₪` : `• ${r.label}`));
+    out.push("");
+  }
+  out.push(`סה"כ: ${num(q.finalPrice).toLocaleString("he-IL")}₪ (כולל עבודה וחומרים)`);
+  if (p.vatNote) out.push(p.vatNote);
+  if (num(q.validDays)) out.push(`ההצעה בתוקף ${num(q.validDays)} יום.`);
+  if ((q.notes || "").trim()) { out.push(""); out.push(q.notes.trim()); }
+  const sign = [p.bizName, p.bizPhone, p.bizLine].filter(Boolean);
+  if (sign.length) { out.push(""); out.push(sign.join(" | ")); }
+  return out.join("\n");
+}
+function escHtml(s) { return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function printQuote(q) {
+  const p = state.pricing;
+  const rows = quoteLineAmounts(q);
+  const area = document.createElement("div");
+  area.id = "print-area";
+  area.innerHTML = `
+    <div class="pq-head"><div><div class="pq-biz">${escHtml(p.bizName || "הצעת מחיר")}</div><div class="pq-sub">${escHtml([p.bizPhone, p.bizLine].filter(Boolean).join(" · "))}</div></div>
+    <div class="pq-title">הצעת מחיר<br><span>${escHtml(shortDate(q.date) + "/" + (q.date || "").slice(0, 4))}</span></div></div>
+    <div class="pq-to">${q.client ? "עבור: <b>" + escHtml(q.client) + "</b>" : ""}${q.place ? "<br>" + escHtml(q.place) : ""}${q.phone ? "<br>" + escHtml(q.phone) : ""}</div>
+    <table class="pq-table"><thead><tr><th>פירוט</th>${q.showLinePrices ? "<th>מחיר</th>" : ""}</tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${escHtml(r.label)}</td>${q.showLinePrices ? `<td class="pq-n">${r.amount.toLocaleString("he-IL")} ₪</td>` : ""}</tr>`).join("")}
+    </tbody></table>
+    <div class="pq-total">סה"כ: ${num(q.finalPrice).toLocaleString("he-IL")} ₪</div>
+    <div class="pq-notes">${escHtml(p.vatNote)}${num(q.validDays) ? "<br>ההצעה בתוקף " + num(q.validDays) + " יום." : ""}${(q.notes || "").trim() ? "<br><br>" + escHtml(q.notes.trim()).replace(/\n/g, "<br>") : ""}</div>
+    <div class="pq-sign">חתימת הלקוח: ____________________ &nbsp;&nbsp; תאריך: ____________</div>`;
+  document.body.appendChild(area);
+  document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); area.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  try { window.print(); } catch (e) { console.error("print failed", e); }
+  setTimeout(() => { if (document.body.contains(area)) done(); }, 60000);
+}
+
+/* ---- home: quotes pane ---- */
+function renderQuotesPane(listWrap) {
+  listWrap.innerHTML = "";
+  const qs = state.search.trim().toLowerCase();
+  let list = state.quotes.filter((x) => !qs || `${x.client} ${x.place} ${(x.lines || []).map((l) => l.name).join(" ")}`.toLowerCase().includes(qs));
+  list = [...list].sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  if (!qs) {
+    const open = state.quotes.filter((x) => x.status === "sent");
+    const approved = state.quotes.filter((x) => x.status === "approved" && monthKeyOf(x.date) === monthKeyOf(todayISO()));
+    listWrap.appendChild(h("div", { class: "totals" },
+      h("div", { class: "total-box" }, h("span", { class: "total-label" }, "ממתינות לתשובה"), h("span", { class: "total-num" }, money(open.reduce((s, x) => s + num(x.finalPrice), 0)))),
+      h("div", { class: "total-box" }, h("span", { class: "total-label" }, "אושרו החודש"), h("span", { class: "total-num", style: "color:var(--green);" }, money(approved.reduce((s, x) => s + num(x.finalPrice), 0))))));
+    listWrap.appendChild(h("button", {
+      class: "template-btn", style: "margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;",
+      onclick: () => { state.pricingSheet = { draft: { ...state.pricing } }; render(); },
+    }, icon("pencil", { size: 14 }), " המחירים שלי ופרטי העסק"));
+  }
+  if (!list.length) {
+    listWrap.appendChild(h("div", { class: "empty", style: "padding:40px 24px;" },
+      h("div", { class: "empty-icon" }, icon("fileText", { size: 24 })),
+      h("p", { class: "empty-title" }, qs ? "לא נמצאו הצעות" : "אין עדיין הצעות מחיר"),
+      h("p", { class: "empty-text" }, qs ? "נסה מילה אחרת." : "בוחרים עבודות ואת רמת הסיבוך, והאפליקציה ממליצה כמה לגבות לפי מחירי השוק והמחירים שלך. המחיר הסופי שלך.")));
+    return;
+  }
+  list.forEach((x) => listWrap.appendChild(quoteCard(x)));
+}
+function quoteStatusPill(qt) {
+  const meta = QUOTE_STATUS_META[qt.status] || QUOTE_STATUS_META.draft;
+  return h("span", { class: "status-pill", style: `color:${meta.color};background:${meta.bg};border-color:${meta.border};cursor:default;` }, meta.label);
+}
+function quoteCard(x) {
+  const work = (x.lines || []).map((l) => `${l.name}${num(l.qty) > 1 ? " ×" + num(l.qty) : ""}`).join(", ");
+  const card = h("button", { class: "job-card", onclick: () => openQuote(x) },
+    h("div", { class: "job-top" },
+      h("span", { class: "job-date mono" }, shortDate(x.date)),
+      h("span", { class: "job-place" }, x.client || x.place || "ללא שם"),
+      h("span", { class: "job-amount mono" }, x.finalPrice === "" ? "—" : money(x.finalPrice))));
+  if (work) card.appendChild(h("p", { class: "job-work" }, work));
+  card.appendChild(h("div", { class: "job-bottom" },
+    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, clientTypeLabel(x.clientType)), x.place && x.client ? h("span", { style: "margin-right:6px;" }, "· " + x.place) : null),
+    quoteStatusPill(x)));
+  return card;
+}
+
+/* ---- quote editor screen ---- */
+function openQuote(x) {
+  state.errorMsg = "";
+  const draft = x ? JSON.parse(JSON.stringify(x)) : emptyQuote();
+  draft.finalPrice = draft.finalPrice === "" || draft.finalPrice === undefined ? "" : String(draft.finalPrice);
+  state.quoteEdit = { draft, isNew: !x, picker: false, catQuery: "", catResults: [], catStatus: "", confirmDelete: false, share: false, copied: false, priceTouched: !!x && draft.finalPrice !== "" };
+  state.view = "quote";
+  render();
+  loadCatalog().then((c) => { if (state.quoteEdit) { state.quoteEdit.catStatus = c.items.length ? "" : "הקטלוג לא נטען. אפשר להוסיף חומרים כשורה חופשית."; } });
+}
+function closeQuote() { state.quoteEdit = null; state.view = "home"; state.homeTab = "quotes"; render(); }
+
+function qtyStepper(value, onChange, step) {
+  step = step || 1;
+  const wrap = h("div", { class: "stepper" });
+  const inp = h("input", { type: "number", class: "input mono stepper-input", inputmode: "decimal", min: "0", step: String(step), value: String(value), dir: "ltr" });
+  inp.addEventListener("change", (e) => onChange(Math.max(0, num(e.target.value))));
+  wrap.appendChild(h("button", { class: "stepper-btn", onclick: () => onChange(Math.max(0, num(value) - step)) }, "−"));
+  wrap.appendChild(inp);
+  wrap.appendChild(h("button", { class: "stepper-btn", onclick: () => onChange(num(value) + step) }, "+"));
+  return wrap;
+}
+function smallNum(label, value, onChange, suffix) {
+  const inp = h("input", { type: "number", class: "input mono small-num", inputmode: "decimal", min: "0", step: "any", value: String(value), dir: "ltr" });
+  inp.addEventListener("change", (e) => onChange(Math.max(0, num(e.target.value))));
+  return h("label", { class: "mini-field" }, h("span", {}, label), inp, suffix ? h("span", { class: "muted" }, suffix) : null);
+}
+
+function workPicker() {
+  const qe = state.quoteEdit;
+  const close = () => { qe.picker = false; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "הוסף עבודה"), h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  const groups = [...new Set(WORK_LIBRARY.map((w) => w.group))];
+  groups.forEach((g) => {
+    sheet.appendChild(h("p", { class: "field-label", style: "margin:12px 0 8px;" }, g));
+    WORK_LIBRARY.filter((w) => w.group === g).forEach((w) => {
+      const sub = w.market ? `${money(w.market[0])} - ${money(w.market[1])}` : (w.rateKey ? money(state.pricing[w.rateKey]) : "");
+      sheet.appendChild(h("button", { class: "pick-item", onclick: () => { qe.draft.lines.push(newLine(w.key)); qe.picker = false; render(); } },
+        h("span", {}, w.name), h("span", { class: "mono muted", style: "font-size:12px;flex-shrink:0;" }, sub)));
+    });
+  });
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
+}
+
+function shareSheet() {
+  const qe = state.quoteEdit;
+  const d = qe.draft;
+  const close = () => { qe.share = false; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "שליחת ההצעה"), h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  if (!state.pricing.bizName) sheet.appendChild(h("p", { class: "rec-warn", style: "margin:0 0 10px;" }, "שם העסק עוד לא מוגדר. אפשר להוסיף אותו בלשונית הצעות, בכפתור \"המחירים שלי ופרטי העסק\"."));
+  const text = quoteText(d);
+  sheet.appendChild(h("pre", { class: "summary-preview", dir: "rtl" }, text));
+  const markSent = async () => { if (d.status === "draft") { const s = await upsertQuote({ ...d, status: "sent" }); qe.draft = { ...s, finalPrice: String(s.finalPrice) }; } };
+  const copyBtn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, icon("copy", { size: 16 }), qe.copied ? " הועתק" : " העתק הצעה");
+  copyBtn.addEventListener("click", async () => { if (await copyText(text)) { qe.copied = true; render(); } });
+  sheet.appendChild(copyBtn);
+  const phone = (d.phone || "").replace(/\D/g, "").replace(/^0/, "972");
+  const wa = h("a", { class: "btn-secondary share-btn", href: (phone.length >= 11 ? `https://wa.me/${phone}?text=` : "https://wa.me/?text=") + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "וואטסאפ");
+  const mail = h("a", { class: "btn-secondary share-btn", href: `mailto:?subject=${encodeURIComponent("הצעת מחיר" + (state.pricing.bizName ? " - " + state.pricing.bizName : ""))}&body=${encodeURIComponent(text)}` }, "מייל");
+  const pdf = h("button", { class: "btn-secondary share-btn", onclick: () => printQuote(d) }, "PDF / הדפסה");
+  sheet.appendChild(h("div", { class: "share-row" }, wa, mail, pdf));
+  if (d.status === "draft") {
+    sheet.appendChild(h("button", { class: "template-btn", style: "margin:10px 0 0;", onclick: async () => { await markSent(); render(); } }, "סמן כ\"נשלחה\""));
+  }
+  sheet.appendChild(h("p", { class: "q-line-note", style: "margin-top:10px;" }, "וואטסאפ ומייל רק פותחים הודעה מוכנה. אתה שולח אותה בעצמך."));
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
+}
+
 /* ---------------- boot ---------------- */
 (async function init() {
   if (!storageSelfTest()) {
@@ -3895,6 +4739,8 @@ function gsyncSheet() {
   }
   state.jobs = loadJobsLocal();
   state.clients = loadClientsLocal();
+  state.quotes = loadQuotesLocal();
+  state.pricing = loadPricing();
   migrateClientsFromJobs();
   const list = await loadIndex();
   state.sites = list;
