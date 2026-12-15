@@ -1,0 +1,23 @@
+{
+  "name": "חשמלאי — מסך הבית",
+  "short_name": "חשמלאי",
+  "description": "עבודות, לקוחות, הצעות מחיר ומלאי במקום אחד",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171C",
+  "theme_color": "#14171C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "עבודה חדשה", "url": "electric-checklist-app.html#job-new", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "לקוחות", "url": "electric-checklist-app.html#clients", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "הצעת מחיר", "url": "electric-checklist-app.html#quote-new", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "מחירון והזמנות", "url": "index.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>מסך הבית — חשמלאי</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#14171C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="חשמלאי" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap');
+  :root{
+    --bg:#14171C; --surface:#1B2028; --surface2:#242A33; --border:#2A313D; --border2:#333B47;
+    --text:#EDEFF2; --muted:#8A93A3; --faint:#5C6472;
+    --amber:#F5A524; --green:#3DDC84; --blue:#3DA9FC; --red:#EF4444;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Heebo',sans-serif;min-height:100vh;}
+  .wrap{max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .logo{width:42px;height:42px;border-radius:11px;background:var(--amber);display:flex;align-items:center;justify-content:center;color:var(--bg);flex-shrink:0;}
+  h1{font-size:20px;font-weight:800;margin:0;}
+  .sub{font-size:13px;color:var(--muted);margin:2px 0 0;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;}
+  .stat .n{font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .tile{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text);text-decoration:none;min-height:104px;}
+  .tile:active{background:var(--surface2);}
+  .tile .ic{width:34px;height:34px;border-radius:9px;background:rgba(245,165,36,.12);color:var(--amber);display:flex;align-items:center;justify-content:center;}
+  .tile b{font-size:15px;}
+  .tile span{font-size:12px;color:var(--muted);}
+  .tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:0;}
+  .tile.main{background:var(--amber);color:var(--bg);border-color:var(--amber);}
+  .tile.main .ic{background:rgba(20,23,28,.15);color:var(--bg);}
+  .tile.main span{color:rgba(20,23,28,.75);}
+  .section{font-size:12px;color:var(--faint);font-weight:600;margin:18px 2px 8px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:14px;}
+  .row{display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex-shrink:0;}
+  .dot.on{background:var(--green);}
+  .btn{background:var(--amber);color:var(--bg);border:none;border-radius:9px;padding:11px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2);}
+  .input{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;font-size:15px;color:var(--text);font-family:inherit;margin-bottom:8px;}
+  .muted{color:var(--muted);font-size:13px;}
+  .err{color:#FCA5A5;font-size:13px;margin:4px 0 8px;}
+  .offline{display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#FCA5A5;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px;}
+  body.is-offline .offline{display:block;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="offline">אין חיבור לאינטרנט. הכל ממשיך לעבוד, והשינויים יעלו לענן כשהחיבור יחזור.</div>
+
+  <div class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+    <div>
+      <h1 id="biz-name">מסך הבית</h1>
+      <p class="sub" id="today"></p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="st-total">0 ₪</div><div class="l" id="st-month">החודש</div></div>
+    <div class="stat"><div class="n" id="st-open">0 ₪</div><div class="l">עוד לא שולם</div></div>
+    <div class="stat"><div class="n" id="st-planned">0</div><div class="l">עבודות מתוכננות</div></div>
+  </div>
+
+  <div class="grid">
+    <a class="tile wide main" href="electric-checklist-app.html#job-new">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div><b>עבודה חדשה</b><br /><span>רושמים עבודה בכמה שניות</span></div>
+    </a>
+    <a class="tile" href="electric-checklist-app.html#jobs">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+      <b>עבודות</b><span id="t-jobs">יומן וסיכום חודשי</span>
+    </a>
+    <a class="tile" href="electric-checklist-app.html#clients">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg></div>
+      <b>לקוחות</b><span id="t-clients">תיק לכל לקוח</span>
+    </a>
+    <a class="tile" href="electric-checklist-app.html#quotes">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+      <b>הצעות מחיר</b><span>עם המלצת מחיר</span>
+    </a>
+    <a class="tile" href="index.html">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></div>
+      <b>מחירון והזמנות</b><span id="t-inv">מלאי, ספקים והזמנות</span>
+    </a>
+    <a class="tile wide" href="electric-checklist-app.html#sites">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg></div>
+      <div><b>פרויקטים ובדיקות</b><br /><span>רשימות בדיקה לאתרים גדולים</span></div>
+    </a>
+  </div>
+
+  <div class="section">חשבון</div>
+  <div class="card" id="account">
+    <div class="row"><span class="dot" id="acc-dot"></span><span id="acc-text">בודק חיבור…</span></div>
+    <div id="login-form" hidden style="margin-top:10px;">
+      <p class="muted" style="margin:0 0 8px;">כניסה אחת לשתי האפליקציות, עם אותו אימייל וסיסמה.</p>
+      <input class="input" id="email" type="email" placeholder="אימייל" autocomplete="username" dir="ltr" />
+      <input class="input" id="pass" type="password" placeholder="סיסמה" autocomplete="current-password" dir="ltr" />
+      <div class="err" id="login-err" hidden></div>
+      <button class="btn" id="login-btn" style="width:100%;">התחבר</button>
+    </div>
+    <div id="logged-in" hidden style="margin-top:10px;">
+      <button class="btn ghost" id="logout-btn">התנתק</button>
+    </div>
+  </div>
+
+  <div id="install-box" hidden>
+    <div class="section">התקנה בטלפון</div>
+    <div class="card">
+      <p style="margin:0 0 10px;" id="install-text">אפשר להתקין את מסך הבית כאפליקציה, עם אייקון משלה, וזה עובד גם בלי אינטרנט.</p>
+      <button class="btn" id="install-btn" hidden>התקן אפליקציה</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBEcIM1QKbkdxHCz5904wru78nTG-3huXM",
+  authDomain: "elma-8cc89.firebaseapp.com",
+  projectId: "elma-8cc89",
+  storageBucket: "elma-8cc89.firebasestorage.app",
+  messagingSenderId: "523760302554",
+  appId: "1:523760302554:web:93a29db944f07f933be8e3",
+};
+const $ = (id) => document.getElementById(id);
+const read = (key, fallback) => { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } };
+const money = (n) => (Number(n) || 0).toLocaleString("he-IL") + " ₪";
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+
+function renderStats() {
+  const now = new Date();
+  const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  $("today").textContent = now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
+  const biz = read("echk:biz-profile", null);
+  if (biz && biz.name) $("biz-name").textContent = biz.name;
+  const jobs = read("echk:jobs", []);
+  const month = jobs.filter((j) => (j.date || "").slice(0, 7) === ym && j.status !== "planned");
+  $("st-total").textContent = money(month.reduce((s, j) => s + (Number(j.amount) || 0), 0));
+  $("st-month").textContent = "סה\"כ " + MONTHS[now.getMonth()];
+  const open = jobs.filter((j) => j.status === "done" || j.status === "billed");
+  $("st-open").textContent = money(open.reduce((s, j) => s + (Number(j.amount) || 0), 0));
+  const today = now.toISOString().slice(0, 10);
+  $("st-planned").textContent = jobs.filter((j) => j.status === "planned" && (j.date || "") >= today).length;
+  if (jobs.length) $("t-jobs").textContent = jobs.length + " עבודות ביומן";
+  const clients = read("echk:clients", []);
+  if (clients.length) $("t-clients").textContent = clients.length + " לקוחות";
+  const items = read("einv:items", []);
+  if (Array.isArray(items) && items.length) $("t-inv").textContent = items.length + " פריטים במלאי";
+}
+
+/* ----- account: same Firebase sign-in as both apps ----- */
+function loadScript(src) {
+  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+}
+const AUTH_ERRORS = {
+  "auth/wrong-password": "סיסמה שגויה.", "auth/user-not-found": "לא נמצא חשבון עם האימייל הזה.",
+  "auth/invalid-email": "כתובת האימייל לא תקינה.", "auth/invalid-credential": "אימייל או סיסמה שגויים.",
+  "auth/too-many-requests": "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.",
+};
+async function initAccount() {
+  if (!navigator.onLine) { $("acc-text").textContent = "אין חיבור. החשבון ייבדק כשהאינטרנט יחזור."; return; }
+  try {
+    const base = "https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/";
+    await loadScript(base + "firebase-app-compat.min.js");
+    await loadScript(base + "firebase-auth-compat.min.js");
+    firebase.initializeApp(FIREBASE_CONFIG);
+  } catch (e) { $("acc-text").textContent = "לא הצלחתי לבדוק את החשבון כרגע."; return; }
+  const auth = firebase.auth();
+  auth.onAuthStateChanged((user) => {
+    $("acc-dot").classList.toggle("on", !!user);
+    $("acc-text").textContent = user ? "מחובר: " + user.email + ". העבודות, הלקוחות והמלאי נשמרים בענן." : "לא מחובר. הנתונים נשמרים רק בטלפון הזה.";
+    $("login-form").hidden = !!user;
+    $("logged-in").hidden = !user;
+  });
+  $("login-btn").onclick = async () => {
+    $("login-err").hidden = true;
+    try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value); }
+    catch (e) { $("login-err").textContent = AUTH_ERRORS[e.code] || ("שגיאה: " + e.code); $("login-err").hidden = false; }
+  };
+  $("logout-btn").onclick = () => auth.signOut();
+}
+
+/* ----- install ----- */
+let installEvent = null;
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); installEvent = e;
+  if (!standalone) { $("install-box").hidden = false; $("install-btn").hidden = false; }
+});
+$("install-btn").onclick = async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null; $("install-box").hidden = true;
+};
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  $("install-box").hidden = false;
+  $("install-text").textContent = "באייפון: לוחצים על כפתור השיתוף בספארי ואז על \"הוספה למסך הבית\".";
+}
+
+/* ----- offline ----- */
+const setOnline = () => document.body.classList.toggle("is-offline", !navigator.onLine);
+window.addEventListener("online", () => { setOnline(); });
+window.addEventListener("offline", setOnline);
+setOnline();
+
+window.addEventListener("storage", renderStats);
+window.addEventListener("pageshow", renderStats);
+renderStats();
+initAccount();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
