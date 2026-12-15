@@ -391,6 +391,37 @@ def scrape_shopify(raw_text, url):
     return products
 
 
+def shopify_page_url(url, page):
+    """Same /products.json URL with page=N set (Shopify returns at most `limit`
+    products per call, max 250)."""
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    parts = urlsplit(url)
+    q = [(k, v) for k, v in parse_qsl(parts.query) if k != "page"]
+    q.append(("page", str(page)))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
+
+
+def shopify_more_pages(url, first_count, session, max_pages=20):
+    """A Shopify collection with more products than `limit` used to be silently
+    cut at the first page. Keep asking for page 2, 3... while pages come back full."""
+    m = re.search(r"[?&]limit=(\d+)", url)
+    limit = int(m.group(1)) if m else 30  # Shopify's default page size
+    extra = []
+    count, page = first_count, 2
+    while count >= limit and page <= max_pages:
+        time.sleep(2)
+        page_url = shopify_page_url(url, page)
+        try:
+            more = scrape_shopify(fetch(page_url, session), page_url)
+        except Exception as e:
+            print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            break
+        print(f"  ... page {page}: {len(more)} more")
+        extra += more
+        count, page = len(more), page + 1
+    return extra
+
+
 # ---------------- handler: generic (JSON-LD fallback, for future suppliers) ----------------
 
 def _ldjson_to_product(p):
@@ -680,6 +711,8 @@ def main():
             except Exception as e:
                 print(f"  !! handler error on {url}: {e}", file=sys.stderr)
                 prods = []
+            if sup["handler"] == "shopify":
+                prods += shopify_more_pages(url, len(prods), session)
             print(f"  -> {len(prods)} products found")
             for p in prods:
                 key = p["sku"] or p["name"]

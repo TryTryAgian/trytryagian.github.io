@@ -13,9 +13,9 @@
   ],
   "_available_handlers": {
     "magento": "Magento 2 standard stores (e.g. erco.co.il)",
-    "logate": "Logate Technologies ASP-based \"virtual store\" platform (e.g. brandtools.co.il)",
+    "logate": "Logate Technologies ASP-based \"virtual store\" platform (no supplier uses it now: brandtools.co.il moved to Shopify in late 2026)",
     "konimbo": "Konimbo platform, /items/{id}-slug URLs (e.g. dror-tools.co.il)",
-    "shopify": "Shopify stores - point category URLs at \"<collection-url>/products.json\"",
+    "shopify": "Shopify stores (e.g. yashir-group.biz, brandtools.co.il) - point category URLs at \"<collection-url>/products.json?limit=250\"; further pages are fetched automatically",
     "generic": "Fallback: reads embedded JSON-LD product data if the site has any - try this first for any brand-new, untested site"
   },
   "suppliers": [
@@ -41,14 +41,15 @@
     {
       "name": "ברנד אספקה טכנית",
       "website": "https://www.brandtools.co.il",
-      "handler": "logate",
-      "warmup": true,
+      "handler": "shopify",
       "categories": [
-        "https://www.brandtools.co.il/productslist.asp?catid=1298",
-        "https://www.brandtools.co.il/productslist.asp?catid=643",
-        "https://www.brandtools.co.il/productslist.asp?catid=1633",
-        "https://www.brandtools.co.il/productslist.asp?catid=2",
-        "https://www.brandtools.co.il/productslist.asp?catid=139"
+        "https://www.brandtools.co.il/collections/%D7%9B%D7%9C%D7%99%D7%9D-%D7%9C%D7%97%D7%A9%D7%9E%D7%9C%D7%90%D7%99%D7%9D/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%90%D7%91%D7%99%D7%96%D7%A8%D7%99-%D7%97%D7%A9%D7%9E%D7%9C-%D7%95%D7%98%D7%9C%D7%A4%D7%95%D7%9F/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%9E%D7%A7%D7%9C%D7%A4%D7%99-%D7%91%D7%99%D7%93%D7%95%D7%93/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%9C%D7%95%D7%97%D7%A6%D7%99-%D7%A1%D7%95%D7%A4%D7%99%D7%95%D7%AA/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%97%D7%95%D7%AA%D7%9B%D7%99-%D7%9B%D7%91%D7%9C%D7%99%D7%9D/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%A4%D7%9C%D7%A1%D7%99-%D7%9C%D7%99%D7%99%D7%96%D7%A8/products.json?limit=250",
+        "https://www.brandtools.co.il/collections/%D7%92%D7%9C%D7%90%D7%99-%D7%9E%D7%AA%D7%9B%D7%95%D7%AA/products.json?limit=250"
       ]
     },
     {
@@ -68,8 +69,8 @@
       "website": "https://yashir-group.biz",
       "handler": "shopify",
       "categories": [
-        "https://yashir-group.biz/collections/%D7%9B%D7%9C%D7%99-%D7%A2%D7%91%D7%95%D7%93%D7%94/products.json?limit=200",
-        "https://yashir-group.biz/collections/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%A0%D7%95%D7%A1%D7%A4%D7%99%D7%9D/products.json?limit=200"
+        "https://yashir-group.biz/collections/%D7%9B%D7%9C%D7%99-%D7%A2%D7%91%D7%95%D7%93%D7%94/products.json?limit=250",
+        "https://yashir-group.biz/collections/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%A0%D7%95%D7%A1%D7%A4%D7%99%D7%9D/products.json?limit=250"
       ]
     },
     {
