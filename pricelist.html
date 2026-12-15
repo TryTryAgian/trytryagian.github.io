@@ -102,6 +102,7 @@ const PL_VERSION = '2026-12-15.1';
 const PL_KEY = 'echk:pl:data';
 const PL_DATA_VERSION = 1;
 const CATALOG_URLS = ['./catalog-data.json', 'catalog-data.json'];
+const CATALOG_CACHE = 'echk-pl-catalog', CATALOG_CACHE_KEY = 'catalog-data.json';
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -216,12 +217,26 @@ async function loadCatalog(){
     try {
       const r = await fetch(u, { cache: 'no-cache' });
       if (!r.ok) continue;
+      const copy = r.clone ? r.clone() : null;
       const raw = await r.json();
       buildCatalog(raw);
-      try { if (JSON.stringify(raw).length < 1500000) localStorage.setItem('echk:pl:catalog-cache', JSON.stringify(raw)); } catch (e) {}
+      // offline copy: the catalog is several MB now, too big for localStorage, so keep it in the browser cache
+      try {
+        if (window.caches && copy) {
+          const c = await caches.open(CATALOG_CACHE);
+          await c.put(CATALOG_CACHE_KEY, copy);
+          localStorage.removeItem('echk:pl:catalog-cache');
+        } else if (JSON.stringify(raw).length < 1500000) localStorage.setItem('echk:pl:catalog-cache', JSON.stringify(raw));
+      } catch (e) {}
       return true;
     } catch (e) { console.warn('catalog fetch failed', u, e); }
   }
+  try {
+    if (window.caches) {
+      const hit = await (await caches.open(CATALOG_CACHE)).match(CATALOG_CACHE_KEY);
+      if (hit) { buildCatalog(await hit.json()); state.offlineCatalog = true; return true; }
+    }
+  } catch (e) {}
   const cached = readJSON('echk:pl:catalog-cache', null);
   if (cached) { buildCatalog(cached); state.offlineCatalog = true; return true; }
   return false;
