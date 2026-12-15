@@ -700,6 +700,11 @@ def main():
         return
 
     discover_url = os.environ.get("DISCOVER_URL", "").strip()
+    if discover_url == "AUDIT":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from audit_suppliers import audit
+        audit(load_suppliers, fetch, requests.Session())
+        return
     if discover_url:
         run_discover_mode(discover_url)
         return
