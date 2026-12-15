@@ -183,6 +183,7 @@
   /* clients + private summary (תיק לקוח) */
   a.icon-btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
   .client-avatar{width:28px;height:28px;border-radius:999px;background:rgba(61,169,252,.15);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+  .client-avatar.commercial{background:rgba(61,220,132,.15);color:var(--green);}
   .client-avatar.contractor{background:rgba(245,165,36,.15);color:var(--amber);}
   .section-label{font-size:13px;font-weight:800;color:var(--muted);margin:18px 0 10px;}
   .client-notes{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;white-space:pre-wrap;margin:0 0 12px;}
@@ -2785,7 +2786,7 @@ function jobSheet() {
   // bill to
   const billWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "למי מחייבים"));
   const modes = h("div", { class: "chip-row" });
-  [["private", "לקוח פרטי"], ["contractor", "קבלן"]].forEach(([key, label]) => {
+  [["private", "פרטי / מסחרי"], ["contractor", "קבלן"]].forEach(([key, label]) => {
     modes.appendChild(h("button", {
       class: "choice-chip" + (js.mode === key ? " active" : ""),
       onclick: () => { js.mode = key; if (key === "private") d.billTo = ""; else d.clientName = ""; d.clientId = ""; render(); },
@@ -2988,7 +2989,8 @@ function summarySheet() {
    Jobs link to a client by clientId. Jobs saved before clients existed are matched by name
    (billTo for contractors, clientName for private customers), so nothing old gets lost.
    Storage: localStorage echk:clients, Firestore users/{uid}/clients (same rules as jobs). */
-const CLIENT_TYPES = { private: "לקוח פרטי", contractor: "קבלן" };
+const CLIENT_TYPES = { private: "לקוח פרטי", commercial: "מסחרי / משרד", contractor: "קבלן" };
+// "direct" = anyone who is not a contractor (private or commercial): billed by name, not by billTo.
 ICON_PATHS.home = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>';
 ICON_PATHS.users = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.8 6.5-5.8s6.5 2.2 6.5 5.8"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c2.2.7 3.5 2.6 3.5 5.4"/>';
 ICON_PATHS.share = '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>';
@@ -3000,7 +3002,7 @@ function clientById(id) { return id ? state.clients.find((c) => c.id === id) || 
 function findClientByName(name, type) {
   const n = normName(name);
   if (!n) return null;
-  return state.clients.find((c) => normName(c.name) === n && (!type || c.type === type)) || null;
+  return state.clients.find((c) => normName(c.name) === n && (!type || c.type === type || (type === "direct" && c.type !== "contractor"))) || null;
 }
 
 /* storage + cloud */
@@ -3074,6 +3076,7 @@ async function removeClient(id) {
 function ensureJobClient(job) {
   const linked = clientById(job.clientId);
   if (linked) {
+    delete job.clientType;
     if (linked.type === "contractor") job.billTo = linked.name;
     else { job.billTo = ""; job.clientName = linked.name; }
     return job;
@@ -3081,8 +3084,9 @@ function ensureJobClient(job) {
   const isContractor = !!(job.billTo || "").trim();
   const name = isContractor ? job.billTo : (job.clientName || "");
   if (!normName(name)) { job.clientId = ""; return job; }
-  const type = isContractor ? "contractor" : "private";
-  let c = findClientByName(name, type);
+  const hint = job.clientType; delete job.clientType; // from a quote: private / commercial / contractor
+  const type = isContractor ? "contractor" : (hint === "commercial" ? "commercial" : "private");
+  let c = findClientByName(name, isContractor ? "contractor" : "direct");
   if (!c) {
     c = makeClientRecord({ name, type });
     state.clients.push(c);
@@ -3163,7 +3167,7 @@ function renderClientsPane(listWrap) {
   listWrap.appendChild(h("div", { class: "search-wrap", style: "margin-bottom:12px;" }, icon("search", { size: 16, class: "search-icon" }), searchI));
 
   const chips = h("div", { class: "chip-row", style: "margin-bottom:12px;" });
-  [["all", "הכל"], ["private", "פרטיים"], ["contractor", "קבלנים"]].forEach(([key, label]) => {
+  [["all", "הכל"], ["private", "פרטיים"], ["commercial", "מסחריים"], ["contractor", "קבלנים"]].forEach(([key, label]) => {
     chips.appendChild(h("button", { class: "choice-chip" + (filter === key ? " active" : ""), onclick: () => { state.clientsFilter = key; render(); } }, label));
   });
   listWrap.appendChild(chips);
@@ -3177,7 +3181,7 @@ function renderClientsPane(listWrap) {
 function clientRow(c, s) {
   const card = h("button", { class: "job-card client-row", onclick: () => openClientFile(c.id) },
     h("div", { class: "job-top" },
-      h("span", { class: "client-avatar" + (c.type === "contractor" ? " contractor" : "") }, (c.name || "?").trim().charAt(0)),
+      h("span", { class: "client-avatar" + (c.type === "contractor" ? " contractor" : c.type === "commercial" ? " commercial" : "") }, (c.name || "?").trim().charAt(0)),
       h("span", { class: "job-place" }, c.name || "ללא שם"),
       s.open ? h("span", { class: "job-amount mono", style: "color:var(--amber);" }, money(s.open)) : h("span", { class: "job-amount mono muted" }, s.count ? "שולם" : "")),
     h("div", { class: "job-bottom" },
@@ -3263,7 +3267,7 @@ function renderClientFile() {
 
 /* client sheet (new / edit) */
 function openClientSheet(c, type) {
-  const draft = c ? JSON.parse(JSON.stringify(c)) : emptyClient(type || (state.clientsFilter === "contractor" ? "contractor" : "private"));
+  const draft = c ? JSON.parse(JSON.stringify(c)) : emptyClient(type || (["contractor", "commercial"].includes(state.clientsFilter) ? state.clientsFilter : "private"));
   state.clientSheet = { draft, isNew: !c, confirmDelete: false };
   render();
 }
@@ -3331,11 +3335,11 @@ function privateClientField(js) {
   const nameI = textInput({ value: d.clientName || "", placeholder: "שם הלקוח (לא חובה)" });
   nameI.setAttribute("list", "job-clients");
   const dl = h("datalist", { id: "job-clients" });
-  state.clients.filter((c) => c.type === "private").forEach((c) => dl.appendChild(h("option", { value: c.name })));
+  state.clients.filter((c) => c.type !== "contractor").forEach((c) => dl.appendChild(h("option", { value: c.name })));
   const phoneI = textInput({ value: js.clientPhone || "", placeholder: "טלפון (לשליחת סיכום בוואטסאפ)", dir: "ltr", type: "tel" });
   phoneI.style.textAlign = "right"; phoneI.style.marginTop = "8px";
   const fillPhone = () => {
-    const c = findClientByName(d.clientName, "private");
+    const c = findClientByName(d.clientName, "direct");
     if (c && c.phone && !js.clientPhone) { js.clientPhone = c.phone; phoneI.value = c.phone; }
   };
   nameI.addEventListener("input", (e) => { d.clientName = e.target.value; d.clientId = ""; fillPhone(); });
@@ -4408,7 +4412,7 @@ function renderQuoteEditor() {
         onclick: async () => {
           if (linked) { await upsertQuote(d); state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; state.jobsMonth = monthKeyOf(linked.date); openJobSheet(linked); return; }
           const saved = await upsertQuote(d);
-          const job = await upsertJob({ ...emptyJob(), date: todayISO(), place: [saved.client, saved.place].filter(Boolean).join(", "), billTo: saved.clientType === "contractor" ? saved.client : "", clientId: saved.clientId || "", clientName: saved.client || "", work: saved.lines.map((l) => `${l.name}${l.qty !== 1 ? " ×" + l.qty : ""}`).join(", "), amount: saved.finalPrice, status: "planned" });
+          const job = await upsertJob({ ...emptyJob(), date: todayISO(), place: [saved.client, saved.place].filter(Boolean).join(", "), billTo: saved.clientType === "contractor" ? saved.client : "", clientId: saved.clientId || "", clientName: saved.client || "", clientType: saved.clientType || "private", work: saved.lines.map((l) => `${l.name}${l.qty !== 1 ? " ×" + l.qty : ""}`).join(", "), amount: saved.finalPrice, status: "planned" });
           await upsertQuote({ ...saved, jobId: job.id });
           state.quoteEdit = null; state.view = "home"; state.homeTab = "jobs"; storeSet("home-tab", "jobs"); state.jobsMonth = monthKeyOf(job.date);
           render();
