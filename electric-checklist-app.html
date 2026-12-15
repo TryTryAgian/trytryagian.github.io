@@ -4257,11 +4257,15 @@ function renderQuoteEditor() {
     qe.lastMid = r.mid;
     const active = document.activeElement;
     const typingFinal = active && active.classList && active.classList.contains("rec-input");
-    const nc = recommendationCard(d, r, qe, refreshLive); live.card.replaceWith(nc); live.card = nc;
+    const nc = recommendationCard(d, r, qe, refreshLive);
+    if (typingFinal && live.card.contains(active) && nc.querySelector(".rec-top") && live.card.querySelector(".rec-top")) {
+      // keep the price field he is typing in untouched (rebuilding it put the cursor back at the start, so 250 came out as 052)
+      live.card.querySelector(".rec-top").replaceWith(nc.querySelector(".rec-top"));
+      live.card.querySelector(".rec-bottom").replaceWith(nc.querySelector(".rec-bottom"));
+    } else { live.card.replaceWith(nc); live.card = nc; }
     const ns = quoteSummaryCard(d, r, qe, rerender); live.summary.replaceWith(ns); live.summary = ns;
     live.sub.textContent = r.mid ? `המלצה ${money(r.low)} - ${money(r.high)}` : "בחר עבודות כדי לקבל המלצת מחיר";
     live.total.textContent = num(d.finalPrice) ? `סה"כ ${money(num(d.finalPrice))}` : "";
-    if (typingFinal) { const ni = nc.querySelector(".rec-input"); if (ni) ni.focus(); }
   };
 
   const screen = h("div", { class: "screen", style: "padding-bottom:120px;" });
@@ -4465,21 +4469,24 @@ function recommendationCard(d, rec, qe, onLive) {
   const final = num(d.finalPrice);
   const span = Math.max(1, rec.high - rec.low);
   const pos = Math.max(0, Math.min(100, ((final - rec.low) / span) * 100));
-  card.appendChild(h("div", { class: "rec-range" },
+  const top = h("div", { class: "rec-top" });
+  const bottom = h("div", { class: "rec-bottom" });
+  top.appendChild(h("div", { class: "rec-range" },
     h("div", { class: "rec-end" }, h("span", { class: "rec-k" }, "נמוך"), h("span", { class: "rec-v mono" }, money(rec.low))),
     h("div", { class: "rec-end rec-mid" }, h("span", { class: "rec-k" }, "מומלץ"), h("span", { class: "rec-v mono" }, money(rec.mid))),
     h("div", { class: "rec-end" }, h("span", { class: "rec-k" }, "גבוה"), h("span", { class: "rec-v mono" }, money(rec.high)))));
-  card.appendChild(h("div", { class: "rec-bar" }, h("div", { class: "rec-dot", style: `right:calc(${pos}% - 8px);` + (final < rec.low || final > rec.high ? "background:var(--red);" : "") })));
+  top.appendChild(h("div", { class: "rec-bar" }, h("div", { class: "rec-dot", style: `right:calc(${pos}% - 8px);` + (final < rec.low || final > rec.high ? "background:var(--red);" : "") })));
 
   const priceI = h("input", { type: "number", class: "input mono rec-input", inputmode: "numeric", min: "0", step: "10", value: d.finalPrice, dir: "ltr" });
   priceI.addEventListener("input", (e) => { d.finalPrice = e.target.value; qe.priceTouched = true; qe.lastMid = undefined; if (onLive) onLive(); });
+  card.appendChild(top);
   card.appendChild(h("label", { class: "field", style: "margin:14px 0 8px;" }, h("span", { class: "field-label" }, "המחיר שתגבה (₪)"), priceI));
   const quick = h("div", { class: "chip-row" });
   [["נמוך", rec.low], ["מומלץ", rec.mid], ["גבוה", rec.high]].forEach(([label, v]) => quick.appendChild(h("button", { class: "choice-chip" + (num(d.finalPrice) === v ? " active" : ""), onclick: () => { d.finalPrice = String(v); qe.priceTouched = true; qe.lastMid = v === rec.mid ? rec.mid : undefined; render(); } }, `${label} ${v.toLocaleString("he-IL")}`)));
-  card.appendChild(quick);
-  if (final && rec.materialsRaw && final < rec.materialsRaw) card.appendChild(h("p", { class: "rec-warn" }, `המחיר נמוך ממה שהחומרים עולים לך (${money(Math.round(rec.materialsRaw))}).`));
-  else if (final && final < rec.low * 0.85) card.appendChild(h("p", { class: "rec-warn" }, "המחיר נמוך בהרבה מהטווח המומלץ."));
-  if (rec.missing) card.appendChild(h("p", { class: "rec-warn" }, "יש שורה חופשית בלי מחיר, והיא לא נכנסה להמלצה."));
+  bottom.appendChild(quick);
+  if (final && rec.materialsRaw && final < rec.materialsRaw) bottom.appendChild(h("p", { class: "rec-warn" }, `המחיר נמוך ממה שהחומרים עולים לך (${money(Math.round(rec.materialsRaw))}).`));
+  else if (final && final < rec.low * 0.85) bottom.appendChild(h("p", { class: "rec-warn" }, "המחיר נמוך בהרבה מהטווח המומלץ."));
+  if (rec.missing) bottom.appendChild(h("p", { class: "rec-warn" }, "יש שורה חופשית בלי מחיר, והיא לא נכנסה להמלצה."));
 
   const why = h("div", { class: "rec-why" });
   why.appendChild(h("p", { class: "rec-why-title" }, "איך הגעתי למספר"));
@@ -4504,7 +4511,8 @@ function recommendationCard(d, rec, qe, onLive) {
     why.appendChild(h("p", {}, h("b", {}, "גבית בעבר על עבודה דומה: "), rec.past.map((p) => `${money(p.amount)} (${shortDate(p.date)}, ${p.text.length > 40 ? p.text.slice(0, 40) + "…" : p.text})`).join("; ") + "."));
   }
   if (rec.sources.length) why.appendChild(h("p", { class: "muted" }, `מקורות מחירי השוק: ${rec.sources.join(", ")}. רוב המחירונים כוללים מע"מ או לא מציינים; אצלך אין מע"מ, אז כל הסכום נשאר אצלך.`));
-  card.appendChild(why);
+  bottom.appendChild(why);
+  card.appendChild(bottom);
   return card;
 }
 
