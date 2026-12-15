@@ -347,7 +347,7 @@
     </div>
     <button class="navbtn active" data-tab="dashboard"><span class="ic">▦</span> דשבורד</button>
     <button class="navbtn" data-tab="inventory"><span class="ic">🧰</span> מלאי</button>
-    <button class="navbtn" data-tab="orders"><span class="ic">📋</span> הזמנות</button>
+    <button class="navbtn" data-tab="pricelist"><span class="ic">₪</span> מחירון והזמנות</button>
     <div class="sidebar-foot">הנתונים נשמרים אוטומטית<br>במכשיר שלך.<br><span class="app-version-tag" style="opacity:.7"></span></div>
   </aside>
 
@@ -367,7 +367,7 @@
 
       <div class="stats">
         <div class="stat-card bad"><div class="lbl">מלאי נמוך</div><div class="val mono" id="stat-low">0</div></div>
-        <div class="stat-card warn"><div class="lbl">הזמנות פתוחות</div><div class="val mono" id="stat-orders">0</div></div>
+        <a class="stat-card warn" href="pricelist.html" style="text-decoration:none;color:inherit;display:block"><div class="lbl">מחירון והזמנות</div><div class="val" style="font-size:16px">לפתיחה ←</div><span id="stat-orders" hidden></span></a>
         <div class="stat-card good"><div class="lbl">שווי מלאי</div><div class="val mono" id="stat-value">₪0</div></div>
       </div>
 
@@ -380,6 +380,7 @@
       <div class="page-head">
         <div><h1>מלאי</h1><p>כלים וחומרים</p></div>
         <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="openSuppliersModal()">🏷 ספקים</button>
           <button class="btn" onclick="openLocationsModal()">📍 מיקומים</button>
           <button class="btn btn-accent" onclick="openItemModal()">+ פריט חדש</button>
         </div>
@@ -422,7 +423,7 @@
 <div class="bottomnav">
   <button class="active" data-tab="dashboard"><span class="ic">▦</span>דשבורד</button>
   <button data-tab="inventory"><span class="ic">🧰</span>מלאי</button>
-  <button data-tab="orders"><span class="ic">📋</span>הזמנות</button>
+  <button data-tab="pricelist"><span class="ic">₪</span>מחירון והזמנות</button>
 </div>
 
 <!-- ============ ITEM MODAL ============ -->
@@ -956,6 +957,9 @@ document.querySelectorAll('.navbtn, .bottomnav button').forEach(btn=>{
   btn.addEventListener('click', ()=> switchTab(btn.dataset.tab));
 });
 function switchTab(tab){
+  // orders moved to the price list page (Dec 2026); the old orders screen and its data stay, unreachable
+  if(tab==='pricelist' || tab==='orders'){ location.href = 'pricelist.html'; return; }
+  if(!document.getElementById('view-'+tab)) tab = 'dashboard';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+tab).classList.add('active');
   document.querySelectorAll('.navbtn, .bottomnav button').forEach(b=>{
@@ -1005,7 +1009,7 @@ function renderDashboard(){
         <div class="name">${esc(it.name)}</div>
         <div class="meta"><span class="mono">${itemTotalQty(it)} ${esc(it.unit||'')}</span> מתוך מינימום <span class="mono">${it.minQty}</span></div>
       </div>
-      <button class="btn btn-sm btn-accent" onclick="quickAddToOrder('${it.id}')">+ להזמנה</button>
+      <button class="btn btn-sm btn-accent" onclick="quickAddToOrder('${it.id}')">להזמנה במחירון</button>
     </div>
   `).join('');
 }
@@ -1013,6 +1017,9 @@ function renderDashboard(){
 function quickAddToOrder(itemId){
   const it = items.find(i=>i.id===itemId);
   if(!it) return;
+  // orders live in the price list page now: open it searching for this item
+  location.href = 'pricelist.html?q=' + encodeURIComponent(it.name);
+  return;
   openOrderModal();
   if(it.supplierId) document.getElementById('order-supplier').value = it.supplierId;
   const total = itemTotalQty(it);

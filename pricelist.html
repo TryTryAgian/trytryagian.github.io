@@ -293,7 +293,7 @@ let data = plLoad();
 const params = new URLSearchParams(location.search);
 const state = {
   tab: params.get('site') ? 'missing' : 'prices',
-  query: '', supplier: '', favOnly: false,
+  query: params.get('q') || '', supplier: '', favOnly: false,
   siteFilter: params.get('site') || '',
   sheet: null, loading: true, catalogError: false, offlineCatalog: false,
   isTrial: !!window.PL_TRIAL,
