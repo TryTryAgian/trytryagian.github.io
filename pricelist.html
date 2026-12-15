@@ -259,7 +259,7 @@ function buildCatalog(raw){
         const sku = v.s || base.sku;
         const it = finishItem(Object.assign({}, base, {
           key: s.supplierName + '|' + (uniq ? v.s : (base.sku || p.name) + '~' + (v.id || i)),
-          name: v.n || (p.name + ' — ' + v.t), sku, price: vp, img: v.i || base.img,
+          name: v.n || (String(v.t).length > 24 ? v.t : p.name + ' — ' + v.t), sku, price: vp, img: v.i || base.img,
           url: v.u || (v.id && base.url ? base.url + '?variant=' + v.id : base.url),
           fam: base.key, opt: v.t, out: v.a === 0
         }));
@@ -413,9 +413,13 @@ function search(query, opts){
   seen.forEach((i, f) => {
     const k = data.varPick && data.varPick[f];
     if (k && score.has(k)) { out[i] = catalog.byKey[k]; return; }
+    if (opts.sort === 'price_asc' || opts.sort === 'price_desc') return;   // price sort shows the option that fits the order
     const d = defaultOption(f);
     if (d && d.key !== out[i].key && score.has(d.key) && score.get(d.key) >= score.get(out[i].key)) out[i] = d;
   });
+  const pp = p => p.price || 1e9;
+  if (opts.sort === 'price_asc') out.sort((a, b) => pp(a) - pp(b));
+  else if (opts.sort === 'price_desc') out.sort((a, b) => (b.price || -1) - (a.price || -1));
   return out;
 }
 
