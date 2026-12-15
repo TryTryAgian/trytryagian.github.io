@@ -146,6 +146,37 @@
   .loading-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center;}
   .spinner{width:26px; height:26px; border-radius:50%; border:3px solid rgba(245,165,36,.25); border-top-color:var(--amber); animation:spin .7s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
+  .seg{display:flex; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:3px; gap:3px; margin-bottom:10px;}
+  .seg-btn{flex:1; min-height:40px; border:none; border-radius:8px; background:none; color:var(--muted); font-size:14px; font-weight:700; cursor:pointer;}
+  .seg-btn.active{background:var(--amber); color:var(--bg);}
+  .month-nav{display:flex; align-items:center; justify-content:space-between;}
+  .month-arrow{min-width:44px; min-height:44px; justify-content:center;}
+  .month-label{font-size:16px; font-weight:800;}
+  .totals{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .total-box{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px;}
+  .total-label{font-size:11px; color:var(--muted); font-weight:600;}
+  .total-num{font-size:18px; font-weight:800; font-family:'JetBrains Mono',monospace;}
+  .job-card{text-align:right; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; width:100%; cursor:pointer; color:inherit; display:flex; flex-direction:column; gap:6px;}
+  .job-card:active{transform:scale(.98);}
+  .job-top{display:flex; align-items:baseline; gap:8px;}
+  .job-date{font-size:12px; color:var(--amber-soft); flex-shrink:0;}
+  .job-place{flex:1; min-width:0; font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .job-amount{font-size:14px; font-weight:700; flex-shrink:0;}
+  .job-work{margin:0; font-size:13px; color:var(--muted); line-height:1.45; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+  .job-bottom{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .job-billto{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--faint); min-width:0;}
+  .job-photos{display:inline-flex; align-items:center; gap:3px; margin-right:8px;}
+  .status-pill{font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid; flex-shrink:0; cursor:pointer; min-height:30px; display:inline-flex; align-items:center;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .choice-chip{min-height:40px; padding:0 14px; border-radius:999px; background:var(--surface); border:1px solid var(--border2); color:var(--muted); font-size:13px; font-weight:600; cursor:pointer;}
+  .choice-chip.active{background:var(--amber); color:var(--bg); border-color:var(--amber);}
+  .photo-strip{display:flex; gap:8px; flex-wrap:wrap;}
+  .photo-thumb{position:relative; width:64px; height:64px; border-radius:9px; overflow:hidden; border:1px solid var(--border2);}
+  .photo-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-del{position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:999px; border:none; background:rgba(0,0,0,.65); color:#fff; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;}
+  .photo-add{width:64px; height:64px; border-radius:9px; border:1px dashed var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer;}
+  .summary-preview{white-space:pre-wrap; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; font-family:'Heebo',sans-serif; font-size:14px; line-height:1.7; margin:0 0 12px; text-align:right; unicode-bidi:plaintext;}
+  .share-btn{display:flex; align-items:center; justify-content:center; min-height:46px; text-decoration:none;}
 </style>
 </head>
 <body>
@@ -329,6 +360,7 @@ async function onLogin(user) {
     if (uploadedCount > 0) {
       state.errorMsg = `${uploadedCount} אתרים שהיו על המכשיר הזה הועלו לחשבון שלך.`;
     }
+    await syncJobsOnLogin(user);
   } catch (e) {
     state.errorMsg = "ההתחברות הצליחה אבל סנכרון הנתונים נכשל (" + ((e && e.message) || e) + ").";
   }
@@ -833,6 +865,11 @@ const state = {
   backup: { open: false },
   cloudMode: false,
   lightboxImage: null,
+  jobs: [],
+  homeTab: storeGet("home-tab", "jobs"),
+  jobsMonth: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })(),
+  jobSheet: null,
+  summary: { open: false },
 };
 
 /* ---------------- small ui builders ---------------- */
@@ -1053,7 +1090,7 @@ function renderHome() {
     h("div", { class: "brand-icon" }, icon("zap", { size: 20 })),
     h("div", {},
       h("h1", { class: "title" }, "לוח האתרים שלי"),
-      h("p", { class: "subtitle mono" }, `${state.sites.length} אתרים פעילים`))));
+      h("p", { class: "subtitle mono" }, state.homeTab === "jobs" ? `${state.jobs.filter((j) => monthKeyOf(j.date) === monthKeyOf(todayISO())).length} עבודות החודש · ${state.sites.length} פרויקטים` : `${state.sites.length} אתרים פעילים`))));
   brandRow.appendChild(h("button", { class: "icon-btn", title: "גיבוי ושחזור נתונים", onclick: () => { state.backup.open = true; render(); } }, icon("save", { size: 20 })));
   header.appendChild(brandRow);
 
@@ -1071,16 +1108,27 @@ function renderHome() {
     accountRow.appendChild(loginBtn);
   }
   header.appendChild(accountRow);
+  header.lastChild.style.marginBottom = "12px";
+  header.appendChild(homeTabs());
 
   const searchWrap = h("div", { class: "search-wrap" }, icon("search", { size: 16, class: "search-icon" }));
-  const searchInput = textInput({ class: "search-input", value: state.search, placeholder: "חיפוש אתר, לקוח או כתובת..." });
-  searchInput.addEventListener("input", (e) => { state.search = e.target.value; refreshSiteList(listWrap); });
+  const isJobs = state.homeTab === "jobs";
+  const searchInput = textInput({ class: "search-input", value: state.search, placeholder: isJobs ? "חיפוש לפי מקום, קבלן או עבודה..." : "חיפוש אתר, לקוח או כתובת..." });
+  searchInput.addEventListener("input", (e) => { state.search = e.target.value; if (isJobs) renderJobsPane(listWrap); else refreshSiteList(listWrap); });
   searchWrap.appendChild(searchInput);
   header.appendChild(searchWrap);
   screen.appendChild(header);
 
   const listWrap = h("div", { class: "site-list" });
   screen.appendChild(listWrap);
+  if (isJobs) {
+    renderJobsPane(listWrap);
+    screen.appendChild(h("button", { class: "fab", onclick: () => { state.errorMsg = ""; openJobSheet(null); } }, icon("plus", { size: 18 }), " עבודה חדשה"));
+    if (state.jobSheet) screen.appendChild(jobSheet());
+    if (state.summary && state.summary.open) screen.appendChild(summarySheet());
+    if (state.backup.open) screen.appendChild(backupModal());
+    return screen;
+  }
   refreshSiteList(listWrap);
 
   const fab = h("button", {
@@ -2268,7 +2316,7 @@ async function buildExportPayload() {
     const { data } = await loadSiteStorage(s.id);
     if (data) records[s.id] = data;
   }
-  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs }, null, 2);
 }
 
 function backupModal() {
@@ -2322,6 +2370,11 @@ function backupModal() {
     }
     state.sites = parsed.index;
     state.siteCache = { ...parsed.records };
+    if (Array.isArray(parsed.jobs)) {
+      state.jobs = parsed.jobs;
+      saveJobsLocal();
+      state.jobs.forEach((j) => syncJobToCloud(j));
+    }
     state.backup.open = false;
     saveIndexStorage(state.sites);
     Object.values(state.siteCache).forEach((s) => saveSiteStorage(s));
@@ -2363,11 +2416,421 @@ function backupModal() {
   return container;
 }
 
+/* ---------------- quick jobs (כרטיס עבודה מהיר) ---------------- */
+const JOB_STATUSES = ["planned", "done", "billed", "paid"];
+const JOB_STATUS_META = {
+  planned: { label: "מתוכנן", color: "var(--blue)", bg: "rgba(61,169,252,.12)", border: "rgba(61,169,252,.4)" },
+  done: { label: "בוצע", color: "var(--amber)", bg: "rgba(245,165,36,.12)", border: "rgba(245,165,36,.4)" },
+  billed: { label: "חויב", color: "#C4A1FF", bg: "rgba(167,139,250,.12)", border: "rgba(167,139,250,.4)" },
+  paid: { label: "שולם", color: "var(--green)", bg: "rgba(61,220,132,.12)", border: "rgba(61,220,132,.4)" },
+};
+const HE_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const MAX_JOB_PHOTOS = 4;
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function monthKeyOf(iso) { return (iso || todayISO()).slice(0, 7); }
+function shiftMonth(key, delta) {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+}
+function monthLabel(key) { const [y, m] = key.split("-").map(Number); return `${HE_MONTHS[m - 1]} ${y}`; }
+function shortDate(iso) { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${d}/${m}`; }
+function money(n) { return (Number(n) || 0).toLocaleString("he-IL") + " ₪"; }
+function jobCounts(j) { return j.status !== "planned"; }
+
+function emptyJob() {
+  return { id: "", date: todayISO(), place: "", billTo: "", work: "", amount: "", status: "done", photos: [], createdAt: "", updatedAt: "" };
+}
+function knownContractors() {
+  const seen = new Map();
+  state.jobs.forEach((j) => { const n = (j.billTo || "").trim(); if (n) seen.set(n, (seen.get(n) || 0) + 1); });
+  return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+}
+function knownPlaces() {
+  const seen = new Set();
+  [...state.jobs].sort((a, b) => (b.date || "").localeCompare(a.date || "")).forEach((j) => { if (j.place) seen.add(j.place.trim()); });
+  return [...seen];
+}
+
+/* storage + cloud */
+function loadJobsLocal() { return storeGet("jobs", []); }
+function saveJobsLocal() {
+  const ok = storeSet("jobs", state.jobs);
+  if (!ok) state.errorMsg = "העבודה נשמרה לזמן העבודה הנוכחי, אבל האחסון בטלפון מלא או חסום. כדאי להתחבר לחשבון או לגבות לקובץ.";
+  return ok;
+}
+async function syncJobToCloud(job) {
+  if (!state.cloudMode || !currentUser) return;
+  try {
+    await fbDb.collection("users").doc(currentUser.uid).collection("jobs").doc(job.id).set(job);
+  } catch (e) {
+    console.error("job cloud sync failed", e);
+    state.errorMsg = "העבודה נשמרה במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ").";
+  }
+}
+async function deleteJobFromCloud(id) {
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("jobs").doc(id).delete(); }
+  catch (e) { console.error("job cloud delete failed", e); }
+}
+async function syncJobsOnLogin(user) {
+  try {
+    const snap = await fbDb.collection("users").doc(user.uid).collection("jobs").get();
+    const cloud = {};
+    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
+    for (const local of state.jobs) {
+      const remote = cloud[local.id];
+      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) {
+        await fbDb.collection("users").doc(user.uid).collection("jobs").doc(local.id).set(local);
+        cloud[local.id] = local;
+      }
+    }
+    state.jobs = Object.values(cloud);
+    saveJobsLocal();
+  } catch (e) {
+    console.error("jobs login sync failed", e);
+    state.errorMsg = "ההתחברות הצליחה, אבל סנכרון העבודות נכשל (" + ((e && e.message) || e) + ").";
+  }
+}
+
+async function upsertJob(job) {
+  const now = new Date().toISOString();
+  const saved = { ...job, amount: job.amount === "" ? "" : Number(job.amount) || 0, place: (job.place || "").trim(), billTo: (job.billTo || "").trim(), work: (job.work || "").trim(), updatedAt: now };
+  if (!saved.id) { saved.id = uid(); saved.createdAt = now; }
+  const idx = state.jobs.findIndex((j) => j.id === saved.id);
+  if (idx >= 0) state.jobs[idx] = saved; else state.jobs.push(saved);
+  saveJobsLocal();
+  await syncJobToCloud(saved);
+  return saved;
+}
+async function removeJob(id) {
+  state.jobs = state.jobs.filter((j) => j.id !== id);
+  saveJobsLocal();
+  await deleteJobFromCloud(id);
+}
+async function cycleJobStatus(job) {
+  const next = JOB_STATUSES[(JOB_STATUSES.indexOf(job.status) + 1) % JOB_STATUSES.length];
+  await upsertJob({ ...job, status: next });
+  render();
+}
+
+/* home: jobs tab */
+function homeTabs() {
+  const wrap = h("div", { class: "seg" });
+  [["jobs", "עבודות"], ["sites", "פרויקטים"]].forEach(([key, label]) => {
+    wrap.appendChild(h("button", {
+      class: "seg-btn" + (state.homeTab === key ? " active" : ""),
+      onclick: () => { state.homeTab = key; storeSet("home-tab", key); render(); },
+    }, label));
+  });
+  return wrap;
+}
+
+function renderJobsPane(listWrap) {
+  listWrap.innerHTML = "";
+  const q = state.search.trim().toLowerCase();
+  const inMonth = state.jobs.filter((j) => monthKeyOf(j.date) === state.jobsMonth);
+  let list = q
+    ? state.jobs.filter((j) => `${j.place} ${j.billTo} ${j.work}`.toLowerCase().includes(q))
+    : inMonth;
+  list = [...list].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+  if (!q) {
+    const nav = h("div", { class: "month-nav" },
+      h("button", { class: "icon-btn month-arrow", title: "חודש קודם", onclick: () => { state.jobsMonth = shiftMonth(state.jobsMonth, -1); render(); } }, icon("chevronRight", { size: 20 })),
+      h("span", { class: "month-label" }, monthLabel(state.jobsMonth)),
+      h("button", { class: "icon-btn month-arrow", title: "חודש הבא", onclick: () => { state.jobsMonth = shiftMonth(state.jobsMonth, 1); render(); } }, icon("chevronRight", { size: 20, class: "flip" })));
+    listWrap.appendChild(nav);
+
+    const counted = inMonth.filter(jobCounts);
+    const total = counted.reduce((s, j) => s + (Number(j.amount) || 0), 0);
+    const open = counted.filter((j) => j.status !== "paid").reduce((s, j) => s + (Number(j.amount) || 0), 0);
+    listWrap.appendChild(h("div", { class: "totals" },
+      h("div", { class: "total-box" }, h("span", { class: "total-label" }, "סה״כ החודש"), h("span", { class: "total-num" }, money(total))),
+      h("div", { class: "total-box" }, h("span", { class: "total-label" }, "עוד לא שולם"), h("span", { class: "total-num", style: open ? "color:var(--amber);" : "" }, money(open)))));
+
+    listWrap.appendChild(h("button", {
+      class: "template-btn", style: "margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;",
+      onclick: () => { state.summary = { open: true, month: state.jobsMonth, billTo: null, copied: false }; render(); },
+    }, icon("fileText", { size: 15 }), " סיכום חודשי לקבלן"));
+  }
+
+  if (list.length === 0) {
+    listWrap.appendChild(h("div", { class: "empty", style: "padding:40px 24px;" },
+      h("div", { class: "empty-icon" }, icon("checkSquare", { size: 24 })),
+      h("p", { class: "empty-title" }, q ? "לא נמצאו עבודות" : "אין עבודות בחודש הזה"),
+      h("p", { class: "empty-text" }, q ? "נסה מילה אחרת." : "כל עבודה, גם החלפת מפסק אחד, נרשמת כאן בחצי דקה: איפה, מה עשית וכמה.")));
+    return;
+  }
+  list.forEach((j) => listWrap.appendChild(jobCard(j, !!q)));
+}
+
+function statusPill(job, interactive) {
+  const meta = JOB_STATUS_META[job.status] || JOB_STATUS_META.done;
+  return h("span", {
+    class: "status-pill", role: interactive ? "button" : null,
+    style: `color:${meta.color};background:${meta.bg};border-color:${meta.border};`,
+    title: interactive ? "הקש לשינוי סטטוס" : null,
+    onclick: interactive ? (e) => { e.stopPropagation(); cycleJobStatus(job); } : null,
+  }, meta.label);
+}
+
+function jobCard(j, showYear) {
+  const dateTxt = showYear && j.date ? `${shortDate(j.date)}/${j.date.slice(2, 4)}` : shortDate(j.date);
+  const top = h("div", { class: "job-top" },
+    h("span", { class: "job-date mono" }, dateTxt),
+    h("span", { class: "job-place" }, j.place || "ללא מקום"),
+    h("span", { class: "job-amount mono" }, j.amount === "" ? "—" : money(j.amount)));
+  const card = h("button", { class: "job-card", onclick: () => openJobSheet(j) }, top);
+  if (j.work) card.appendChild(h("p", { class: "job-work" }, j.work));
+  card.appendChild(h("div", { class: "job-bottom" },
+    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, j.billTo ? j.billTo : "לקוח פרטי"),
+      (j.photos && j.photos.length) ? h("span", { class: "job-photos" }, icon("camera", { size: 12 }), String(j.photos.length)) : null),
+    statusPill(j, true)));
+  return card;
+}
+
+/* job sheet (new / edit) */
+function openJobSheet(job) {
+  const draft = job ? JSON.parse(JSON.stringify(job)) : emptyJob();
+  if (!job && state.jobsMonth !== monthKeyOf(todayISO())) draft.date = `${state.jobsMonth}-01`;
+  draft.amount = draft.amount === "" || draft.amount === undefined ? "" : String(draft.amount);
+  state.jobSheet = { draft, isNew: !job, mode: draft.billTo ? "contractor" : "private", confirmDelete: false, busy: false };
+  render();
+}
+function closeJobSheet() { state.jobSheet = null; render(); }
+
+function jobSheet() {
+  const js = state.jobSheet;
+  const d = js.draft;
+  const overlay = h("div", { class: "overlay", onclick: closeJobSheet });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, js.isNew ? "עבודה חדשה" : "עריכת עבודה"),
+    h("button", { class: "icon-btn", onclick: closeJobSheet }, icon("x", { size: 20 }))));
+
+  // date + amount
+  const row = h("div", { class: "row2" });
+  const dateI = h("input", { type: "date", class: "input", value: d.date });
+  dateI.addEventListener("input", (e) => { d.date = e.target.value; });
+  const amountI = h("input", { type: "number", class: "input mono", inputmode: "decimal", min: "0", step: "1", placeholder: "0", value: d.amount, dir: "ltr" });
+  amountI.addEventListener("input", (e) => { d.amount = e.target.value; });
+  row.appendChild(fieldWrap("תאריך", dateI));
+  row.appendChild(fieldWrap("סכום (₪)", amountI));
+  sheet.appendChild(row);
+
+  // place with suggestions
+  const placeI = textInput({ value: d.place, placeholder: "למשל: חנות של אורי, פו 26" });
+  placeI.setAttribute("list", "job-places");
+  placeI.addEventListener("input", (e) => { d.place = e.target.value; });
+  const dl = h("datalist", { id: "job-places" });
+  knownPlaces().slice(0, 30).forEach((p) => dl.appendChild(h("option", { value: p })));
+  sheet.appendChild(h("label", { class: "field" }, h("span", { class: "field-label" }, "אתר / לקוח"), placeI, dl));
+
+  // what was done
+  const workTa = document.createElement("textarea");
+  workTa.className = "input textarea";
+  workTa.rows = 3;
+  workTa.placeholder = "מה בוצע? למשל: החלפת מפסק לדוד, איתור קצר";
+  workTa.setAttribute("dir", "auto");
+  workTa.value = d.work;
+  workTa.addEventListener("input", (e) => { d.work = e.target.value; });
+  sheet.appendChild(fieldWrap("עבודה שבוצעה", workTa));
+
+  // bill to
+  const billWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "למי מחייבים"));
+  const modes = h("div", { class: "chip-row" });
+  [["private", "לקוח פרטי"], ["contractor", "קבלן"]].forEach(([key, label]) => {
+    modes.appendChild(h("button", {
+      class: "choice-chip" + (js.mode === key ? " active" : ""),
+      onclick: () => { js.mode = key; if (key === "private") d.billTo = ""; render(); },
+    }, label));
+  });
+  billWrap.appendChild(modes);
+  if (js.mode === "contractor") {
+    const billI = textInput({ value: d.billTo, placeholder: "שם הקבלן" });
+    billI.style.marginTop = "10px";
+    billI.addEventListener("input", (e) => { d.billTo = e.target.value; });
+    billWrap.appendChild(billI);
+    const known = knownContractors();
+    if (known.length) {
+      const chips = h("div", { class: "quick-tags", style: "margin:10px 0 0;" });
+      known.slice(0, 6).forEach((n) => chips.appendChild(h("button", { class: "tag-chip", onclick: () => { d.billTo = n; render(); } }, n)));
+      billWrap.appendChild(chips);
+    }
+  }
+  sheet.appendChild(billWrap);
+
+  // status
+  const statusWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "סטטוס"));
+  const sRow = h("div", { class: "chip-row" });
+  JOB_STATUSES.forEach((s) => {
+    const meta = JOB_STATUS_META[s];
+    const active = d.status === s;
+    sRow.appendChild(h("button", {
+      class: "choice-chip" + (active ? " active" : ""),
+      style: active ? `color:${meta.color};background:${meta.bg};border-color:${meta.border};` : "",
+      onclick: () => { d.status = s; render(); },
+    }, meta.label));
+  });
+  statusWrap.appendChild(sRow);
+  sheet.appendChild(statusWrap);
+
+  // photos
+  const photoWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, `תמונות (${(d.photos || []).length}/${MAX_JOB_PHOTOS})`));
+  const strip = h("div", { class: "photo-strip" });
+  (d.photos || []).forEach((src, i) => {
+    strip.appendChild(h("div", { class: "photo-thumb" },
+      h("img", { src, alt: "", onclick: () => openImageLightbox(src) }),
+      h("button", { class: "photo-del", title: "הסר תמונה", onclick: () => { d.photos.splice(i, 1); render(); } }, icon("x", { size: 12 }))));
+  });
+  if ((d.photos || []).length < MAX_JOB_PHOTOS) {
+    const addLabel = h("label", { class: "photo-add" }, icon("camera", { size: 20 }));
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    fileInput.multiple = true;
+    fileInput.style.display = "none";
+    fileInput.addEventListener("change", async () => {
+      const files = [...(fileInput.files || [])].slice(0, MAX_JOB_PHOTOS - d.photos.length);
+      for (const f of files) {
+        try { d.photos.push(await compressImageToDataUrl(f, 900, 0.6)); }
+        catch (e) { state.errorMsg = "הוספת התמונה נכשלה (" + ((e && e.message) || e) + ")."; }
+      }
+      render();
+    });
+    addLabel.appendChild(fileInput);
+    strip.appendChild(addLabel);
+  }
+  photoWrap.appendChild(strip);
+  sheet.appendChild(photoWrap);
+
+  const errMsg = h("p", { style: "font-size:12px;color:var(--red-soft);margin:0 0 10px;min-height:1px;" });
+  sheet.appendChild(errMsg);
+
+  const saveBtn = h("button", { class: "btn-primary", style: "width:100%;" }, icon("save", { size: 16 }), " שמור עבודה");
+  saveBtn.addEventListener("click", async () => {
+    if (!d.place.trim() && !d.work.trim()) { errMsg.textContent = "כתוב לפחות איפה או מה בוצע."; return; }
+    if (js.mode === "contractor" && !d.billTo.trim()) { errMsg.textContent = "כתוב את שם הקבלן, או בחר לקוח פרטי."; return; }
+    if (!d.date) { errMsg.textContent = "בחר תאריך."; return; }
+    saveBtn.disabled = true;
+    const saved = await upsertJob(d);
+    state.jobSheet = null;
+    state.jobsMonth = monthKeyOf(saved.date);
+    state.search = "";
+    render();
+  });
+  sheet.appendChild(saveBtn);
+
+  if (!js.isNew) {
+    const delBtn = h("button", { class: "delete-link" }, icon("trash", { size: 14 }), js.confirmDelete ? " לחץ שוב כדי למחוק" : " מחק עבודה");
+    delBtn.addEventListener("click", async () => {
+      if (!js.confirmDelete) { js.confirmDelete = true; render(); return; }
+      await removeJob(d.id);
+      state.jobSheet = null;
+      render();
+    });
+    sheet.appendChild(delBtn);
+  }
+
+  const container = document.createDocumentFragment();
+  container.appendChild(overlay);
+  container.appendChild(sheet);
+  return container;
+}
+
+/* monthly contractor summary */
+function summaryJobs(month, billTo) {
+  return state.jobs
+    .filter((j) => monthKeyOf(j.date) === month && jobCounts(j) && (j.billTo || "").trim() === billTo)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+}
+function summaryLine(j) {
+  let desc = (j.work || "").trim();
+  const place = (j.place || "").trim();
+  if (!desc) desc = place;
+  else if (place && !desc.includes(place)) desc = `${desc} (${place})`;
+  return `${shortDate(j.date)} ${(Number(j.amount) || 0).toLocaleString("he-IL")}₪ - ${desc}`;
+}
+function summaryText(jobs) {
+  const total = jobs.reduce((s, j) => s + (Number(j.amount) || 0), 0);
+  return [...jobs.map(summaryLine), "", `סהכ - ${total.toLocaleString("he-IL")}₪`].join("\n");
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+
+function summarySheet() {
+  const sm = state.summary;
+  const close = () => { state.summary = { open: false }; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "סיכום חודשי לקבלן"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+
+  sheet.appendChild(h("div", { class: "month-nav", style: "margin-bottom:14px;" },
+    h("button", { class: "icon-btn month-arrow", onclick: () => { sm.month = shiftMonth(sm.month, -1); sm.billTo = null; sm.copied = false; render(); } }, icon("chevronRight", { size: 20 })),
+    h("span", { class: "month-label" }, monthLabel(sm.month)),
+    h("button", { class: "icon-btn month-arrow", onclick: () => { sm.month = shiftMonth(sm.month, 1); sm.billTo = null; sm.copied = false; render(); } }, icon("chevronRight", { size: 20, class: "flip" }))));
+
+  const contractors = [...new Set(state.jobs.filter((j) => monthKeyOf(j.date) === sm.month && jobCounts(j) && (j.billTo || "").trim()).map((j) => j.billTo.trim()))];
+  if (contractors.length === 0) {
+    sheet.appendChild(h("p", { class: "empty-text", style: "text-align:center;padding:24px 0;" }, "אין בחודש הזה עבודות שמחויבות לקבלן. בכרטיס העבודה בחר \"קבלן\" וכתוב את שמו."));
+  } else {
+    if (!sm.billTo || !contractors.includes(sm.billTo)) sm.billTo = contractors[0];
+    const chips = h("div", { class: "chip-row", style: "margin-bottom:14px;" });
+    contractors.forEach((n) => chips.appendChild(h("button", { class: "choice-chip" + (sm.billTo === n ? " active" : ""), onclick: () => { sm.billTo = n; sm.copied = false; render(); } }, n)));
+    sheet.appendChild(chips);
+
+    const jobs = summaryJobs(sm.month, sm.billTo);
+    const text = summaryText(jobs);
+    const planned = state.jobs.filter((j) => monthKeyOf(j.date) === sm.month && j.status === "planned" && (j.billTo || "").trim() === sm.billTo).length;
+
+    const preview = h("pre", { class: "summary-preview", dir: "rtl" }, text);
+    sheet.appendChild(preview);
+    if (planned) sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;" }, `${planned} עבודות במצב "מתוכנן" לא נכנסו לסיכום.`));
+
+    const copyBtn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, icon("copy", { size: 16 }), sm.copied ? " הועתק" : " העתק סיכום");
+    copyBtn.addEventListener("click", async () => { if (await copyText(text)) { sm.copied = true; render(); } });
+    sheet.appendChild(copyBtn);
+
+    const subject = `סיכום עבודות ${monthLabel(sm.month)}`;
+    sheet.appendChild(h("div", { class: "row2", style: "margin-bottom:8px;" },
+      h("a", { class: "btn-secondary share-btn", href: "https://wa.me/?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "וואטסאפ"),
+      h("a", { class: "btn-secondary share-btn", href: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` }, "מייל")));
+
+    const unbilled = jobs.filter((j) => j.status === "done");
+    if (unbilled.length) {
+      const markBtn = h("button", { class: "template-btn", style: "margin:6px 0 0;" }, `סמן ${unbilled.length} עבודות כ"חויב"`);
+      markBtn.addEventListener("click", async () => {
+        for (const j of unbilled) await upsertJob({ ...j, status: "billed" });
+        render();
+      });
+      sheet.appendChild(markBtn);
+    }
+  }
+
+  const container = document.createDocumentFragment();
+  container.appendChild(overlay);
+  container.appendChild(sheet);
+  return container;
+}
+
 /* ---------------- boot ---------------- */
 (async function init() {
   if (!storageSelfTest()) {
     state.errorMsg = "אזהרה: האחסון בדפדפן לא זמין כרגע — הנתונים לא יישמרו בין ביקורים. אפשר עדיין לעבוד ולהשתמש בגיבוי הידני.";
   }
+  state.jobs = loadJobsLocal();
   const list = await loadIndex();
   state.sites = list;
   list.forEach((s) => { state.siteCache[s.id] = s; });
