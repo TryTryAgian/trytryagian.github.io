@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <title>לוח האתרים שלי — חשמלאי</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#14171C" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
@@ -177,6 +180,17 @@
   .photo-add{width:64px; height:64px; border-radius:9px; border:1px dashed var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer;}
   .summary-preview{white-space:pre-wrap; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; font-family:'Heebo',sans-serif; font-size:14px; line-height:1.7; margin:0 0 12px; text-align:right; unicode-bidi:plaintext;}
   .share-btn{display:flex; align-items:center; justify-content:center; min-height:46px; text-decoration:none;}
+  /* clients + private summary (תיק לקוח) */
+  a.icon-btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+  .client-avatar{width:28px;height:28px;border-radius:999px;background:rgba(61,169,252,.15);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+  .client-avatar.contractor{background:rgba(245,165,36,.15);color:var(--amber);}
+  .section-label{font-size:13px;font-weight:800;color:var(--muted);margin:18px 0 10px;}
+  .client-notes{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;white-space:pre-wrap;margin:0 0 12px;}
+  .photo-kind{position:absolute;bottom:4px;right:4px;font-family:inherit;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;border:1px solid var(--border2);background:rgba(20,23,28,.85);color:var(--muted);cursor:pointer;}
+  .photo-kind.before{color:var(--blue);border-color:rgba(61,169,252,.5);}
+  .photo-kind.after{color:var(--green);border-color:rgba(61,220,132,.5);}
+  .biz-details{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
+  .biz-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:10px;}
 </style>
 </head>
 <body>
@@ -361,6 +375,7 @@ async function onLogin(user) {
       state.errorMsg = `${uploadedCount} אתרים שהיו על המכשיר הזה הועלו לחשבון שלך.`;
     }
     await syncJobsOnLogin(user);
+    await syncClientsOnLogin(user);
   } catch (e) {
     state.errorMsg = "ההתחברות הצליחה אבל סנכרון הנתונים נכשל (" + ((e && e.message) || e) + ").";
   }
@@ -870,6 +885,7 @@ const state = {
   jobsMonth: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })(),
   jobSheet: null,
   summary: { open: false },
+  clients: [], clientView: null, clientSheet: null, privSummary: null, clientsFilter: "all", clientSearch: "",
 };
 
 /* ---------------- small ui builders ---------------- */
@@ -1069,6 +1085,7 @@ function render() {
   else if (state.view === "new") root.appendChild(renderWizard());
   else if (state.view === "auth") root.appendChild(renderAuthScreen());
   else if (state.view === "detail" && state.activeSite) root.appendChild(renderDetail());
+  else if (state.view === "client" && state.clientView) root.appendChild(renderClientFile());
   if (state.errorMsg) root.appendChild(renderErrorBanner());
   if (state.lightboxImage) root.appendChild(imageLightbox());
 }
@@ -1091,7 +1108,9 @@ function renderHome() {
     h("div", {},
       h("h1", { class: "title" }, "לוח האתרים שלי"),
       h("p", { class: "subtitle mono" }, state.homeTab === "jobs" ? `${state.jobs.filter((j) => monthKeyOf(j.date) === monthKeyOf(todayISO())).length} עבודות החודש · ${state.sites.length} פרויקטים` : `${state.sites.length} אתרים פעילים`))));
-  brandRow.appendChild(h("button", { class: "icon-btn", title: "גיבוי ושחזור נתונים", onclick: () => { state.backup.open = true; render(); } }, icon("save", { size: 20 })));
+  brandRow.appendChild(h("div", { style: "display:flex;gap:6px;" },
+    h("a", { class: "icon-btn", title: "מסך הבית", href: "home.html" }, icon("home", { size: 20 })),
+    h("button", { class: "icon-btn", title: "גיבוי ושחזור נתונים", onclick: () => { state.backup.open = true; render(); } }, icon("save", { size: 20 }))));
   header.appendChild(brandRow);
 
   const accountRow = h("div", { style: "display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #22262E;" });
@@ -1121,11 +1140,22 @@ function renderHome() {
 
   const listWrap = h("div", { class: "site-list" });
   screen.appendChild(listWrap);
+  if (state.homeTab === "clients") {
+    searchWrap.remove();
+    const sub = header.querySelector(".subtitle");
+    if (sub) sub.textContent = `${state.clients.length} לקוחות`;
+    renderClientsPane(listWrap);
+    screen.appendChild(h("button", { class: "fab", onclick: () => openClientSheet(null) }, icon("plus", { size: 18 }), " לקוח חדש"));
+    if (state.clientSheet) screen.appendChild(clientSheet());
+    if (state.backup.open) screen.appendChild(backupModal());
+    return screen;
+  }
   if (isJobs) {
     renderJobsPane(listWrap);
     screen.appendChild(h("button", { class: "fab", onclick: () => { state.errorMsg = ""; openJobSheet(null); } }, icon("plus", { size: 18 }), " עבודה חדשה"));
     if (state.jobSheet) screen.appendChild(jobSheet());
     if (state.summary && state.summary.open) screen.appendChild(summarySheet());
+    if (state.privSummary) screen.appendChild(privateSummarySheet());
     if (state.backup.open) screen.appendChild(backupModal());
     return screen;
   }
@@ -2322,7 +2352,7 @@ async function buildExportPayload() {
     const { data } = await loadSiteStorage(s.id);
     if (data) records[s.id] = data;
   }
-  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs, clients: state.clients }, null, 2);
 }
 
 function backupModal() {
@@ -2380,6 +2410,11 @@ function backupModal() {
       state.jobs = parsed.jobs;
       saveJobsLocal();
       state.jobs.forEach((j) => syncJobToCloud(j));
+    }
+    if (Array.isArray(parsed.clients)) {
+      state.clients = parsed.clients;
+      saveClientsLocal();
+      state.clients.forEach((c) => syncClientToCloud(c));
     }
     state.backup.open = false;
     saveIndexStorage(state.sites);
@@ -2447,7 +2482,7 @@ function money(n) { return (Number(n) || 0).toLocaleString("he-IL") + " ₪"; }
 function jobCounts(j) { return j.status !== "planned"; }
 
 function emptyJob() {
-  return { id: "", date: todayISO(), place: "", billTo: "", work: "", amount: "", status: "done", photos: [], createdAt: "", updatedAt: "" };
+  return { id: "", date: todayISO(), place: "", billTo: "", clientId: "", clientName: "", work: "", notes: "", amount: "", status: "done", photos: [], photoKinds: [], createdAt: "", updatedAt: "" };
 }
 function knownContractors() {
   const seen = new Map();
@@ -2505,6 +2540,7 @@ async function upsertJob(job) {
   const now = new Date().toISOString();
   const saved = { ...job, amount: job.amount === "" ? "" : Number(job.amount) || 0, place: (job.place || "").trim(), billTo: (job.billTo || "").trim(), work: (job.work || "").trim(), updatedAt: now };
   if (!saved.id) { saved.id = uid(); saved.createdAt = now; }
+  ensureJobClient(saved);
   const idx = state.jobs.findIndex((j) => j.id === saved.id);
   if (idx >= 0) state.jobs[idx] = saved; else state.jobs.push(saved);
   saveJobsLocal();
@@ -2525,7 +2561,7 @@ async function cycleJobStatus(job) {
 /* home: jobs tab */
 function homeTabs() {
   const wrap = h("div", { class: "seg" });
-  [["jobs", "עבודות"], ["sites", "פרויקטים"]].forEach(([key, label]) => {
+  [["jobs", "עבודות"], ["clients", "לקוחות"], ["sites", "פרויקטים"]].forEach(([key, label]) => {
     wrap.appendChild(h("button", {
       class: "seg-btn" + (state.homeTab === key ? " active" : ""),
       onclick: () => { state.homeTab = key; storeSet("home-tab", key); render(); },
@@ -2539,7 +2575,7 @@ function renderJobsPane(listWrap) {
   const q = state.search.trim().toLowerCase();
   const inMonth = state.jobs.filter((j) => monthKeyOf(j.date) === state.jobsMonth);
   let list = q
-    ? state.jobs.filter((j) => `${j.place} ${j.billTo} ${j.work}`.toLowerCase().includes(q))
+    ? state.jobs.filter((j) => `${j.place} ${j.billTo} ${j.clientName || ""} ${j.work}`.toLowerCase().includes(q))
     : inMonth;
   list = [...list].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
 
@@ -2592,18 +2628,24 @@ function jobCard(j, showYear) {
   const card = h("button", { class: "job-card", onclick: () => openJobSheet(j) }, top);
   if (j.work) card.appendChild(h("p", { class: "job-work" }, j.work));
   card.appendChild(h("div", { class: "job-bottom" },
-    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, j.billTo ? j.billTo : "לקוח פרטי"),
+    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, j.billTo ? j.billTo : (j.clientName || "לקוח פרטי")),
       (j.photos && j.photos.length) ? h("span", { class: "job-photos" }, icon("camera", { size: 12 }), String(j.photos.length)) : null),
     statusPill(j, true)));
   return card;
 }
 
 /* job sheet (new / edit) */
-function openJobSheet(job) {
-  const draft = job ? JSON.parse(JSON.stringify(job)) : emptyJob();
-  if (!job && state.jobsMonth !== monthKeyOf(todayISO())) draft.date = `${state.jobsMonth}-01`;
+function openJobSheet(job, preset) {
+  const draft = job ? { ...emptyJob(), ...JSON.parse(JSON.stringify(job)) } : emptyJob();
+  if (!job && state.jobsMonth !== monthKeyOf(todayISO()) && state.view === "home") draft.date = `${state.jobsMonth}-01`;
+  const presetClient = preset && clientById(preset.clientId);
+  if (!job && presetClient) {
+    draft.clientId = presetClient.id;
+    if (presetClient.type === "contractor") draft.billTo = presetClient.name; else draft.clientName = presetClient.name;
+  }
   draft.amount = draft.amount === "" || draft.amount === undefined ? "" : String(draft.amount);
-  state.jobSheet = { draft, isNew: !job, mode: draft.billTo ? "contractor" : "private", confirmDelete: false, busy: false };
+  const linked = clientById(draft.clientId);
+  state.jobSheet = { draft, isNew: !job, mode: draft.billTo ? "contractor" : "private", confirmDelete: false, busy: false, clientPhone: (linked && linked.phone) || "" };
   render();
 }
 function closeJobSheet() { state.jobSheet = null; render(); }
@@ -2644,25 +2686,35 @@ function jobSheet() {
   workTa.addEventListener("input", (e) => { d.work = e.target.value; });
   sheet.appendChild(fieldWrap("עבודה שבוצעה", workTa));
 
+  const notesTa = document.createElement("textarea");
+  notesTa.className = "input textarea";
+  notesTa.rows = 2;
+  notesTa.placeholder = "למשל: מומלץ להחליף את הלוח בשנה הקרובה, אחריות שנה על העבודה";
+  notesTa.setAttribute("dir", "auto");
+  notesTa.value = d.notes || "";
+  notesTa.addEventListener("input", (e) => { d.notes = e.target.value; });
+  sheet.appendChild(fieldWrap("הערות ללקוח (נכנס לסיכום)", notesTa));
+
   // bill to
   const billWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "למי מחייבים"));
   const modes = h("div", { class: "chip-row" });
   [["private", "לקוח פרטי"], ["contractor", "קבלן"]].forEach(([key, label]) => {
     modes.appendChild(h("button", {
       class: "choice-chip" + (js.mode === key ? " active" : ""),
-      onclick: () => { js.mode = key; if (key === "private") d.billTo = ""; render(); },
+      onclick: () => { js.mode = key; if (key === "private") d.billTo = ""; else d.clientName = ""; d.clientId = ""; render(); },
     }, label));
   });
   billWrap.appendChild(modes);
+  if (js.mode === "private") billWrap.appendChild(privateClientField(js));
   if (js.mode === "contractor") {
     const billI = textInput({ value: d.billTo, placeholder: "שם הקבלן" });
     billI.style.marginTop = "10px";
-    billI.addEventListener("input", (e) => { d.billTo = e.target.value; });
+    billI.addEventListener("input", (e) => { d.billTo = e.target.value; d.clientId = ""; });
     billWrap.appendChild(billI);
     const known = knownContractors();
     if (known.length) {
       const chips = h("div", { class: "quick-tags", style: "margin:10px 0 0;" });
-      known.slice(0, 6).forEach((n) => chips.appendChild(h("button", { class: "tag-chip", onclick: () => { d.billTo = n; render(); } }, n)));
+      known.slice(0, 6).forEach((n) => chips.appendChild(h("button", { class: "tag-chip", onclick: () => { d.billTo = n; d.clientId = ""; render(); } }, n)));
       billWrap.appendChild(chips);
     }
   }
@@ -2684,12 +2736,13 @@ function jobSheet() {
   sheet.appendChild(statusWrap);
 
   // photos
-  const photoWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, `תמונות (${(d.photos || []).length}/${MAX_JOB_PHOTOS})`));
+  const photoWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, `תמונות (${(d.photos || []).length}/${MAX_JOB_PHOTOS}) · הקש על התווית: לפני / אחרי`));
   const strip = h("div", { class: "photo-strip" });
   (d.photos || []).forEach((src, i) => {
     strip.appendChild(h("div", { class: "photo-thumb" },
       h("img", { src, alt: "", onclick: () => openImageLightbox(src) }),
-      h("button", { class: "photo-del", title: "הסר תמונה", onclick: () => { d.photos.splice(i, 1); render(); } }, icon("x", { size: 12 }))));
+      photoKindBadge(d, i),
+      h("button", { class: "photo-del", title: "הסר תמונה", onclick: () => { d.photos.splice(i, 1); (d.photoKinds || []).splice(i, 1); render(); } }, icon("x", { size: 12 }))));
   });
   if ((d.photos || []).length < MAX_JOB_PHOTOS) {
     const addLabel = h("label", { class: "photo-add" }, icon("camera", { size: 20 }));
@@ -2722,12 +2775,24 @@ function jobSheet() {
     if (!d.date) { errMsg.textContent = "בחר תאריך."; return; }
     saveBtn.disabled = true;
     const saved = await upsertJob(d);
+    await saveClientPhoneFromJob(saved, js.clientPhone);
     state.jobSheet = null;
     state.jobsMonth = monthKeyOf(saved.date);
     state.search = "";
     render();
   });
   sheet.appendChild(saveBtn);
+
+  if (!js.isNew && js.mode === "private") {
+    const sumBtn = h("button", { class: "btn-secondary", style: "width:100%;margin-top:8px;" }, icon("share", { size: 15 }), d.summarySentAt ? " סיכום ללקוח (נשלח)" : " סיכום ללקוח בוואטסאפ");
+    sumBtn.addEventListener("click", async () => {
+      const saved = await upsertJob(d);
+      await saveClientPhoneFromJob(saved, js.clientPhone);
+      state.jobSheet = null;
+      openPrivateSummary(saved);
+    });
+    sheet.appendChild(sumBtn);
+  }
 
   if (!js.isNew) {
     const delBtn = h("button", { class: "delete-link" }, icon("trash", { size: 14 }), js.confirmDelete ? " לחץ שוב כדי למחוק" : " מחק עבודה");
@@ -2831,16 +2896,612 @@ function summarySheet() {
   return container;
 }
 
+/* ---------------- clients (תיק לקוח) ----------------
+   A client is a private customer or a contractor, kept once with phone, address and notes.
+   Jobs link to a client by clientId. Jobs saved before clients existed are matched by name
+   (billTo for contractors, clientName for private customers), so nothing old gets lost.
+   Storage: localStorage echk:clients, Firestore users/{uid}/clients (same rules as jobs). */
+const CLIENT_TYPES = { private: "לקוח פרטי", contractor: "קבלן" };
+ICON_PATHS.home = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>';
+ICON_PATHS.users = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.8 6.5-5.8s6.5 2.2 6.5 5.8"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c2.2.7 3.5 2.6 3.5 5.4"/>';
+ICON_PATHS.share = '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>';
+ICON_PATHS.message = '<path d="M4 5h16v11H9l-5 4V5z"/>';
+
+function normName(s) { return (s || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+function emptyClient(type) { return { id: "", name: "", type: type || "private", phone: "", address: "", notes: "", createdAt: "", updatedAt: "" }; }
+function clientById(id) { return id ? state.clients.find((c) => c.id === id) || null : null; }
+function findClientByName(name, type) {
+  const n = normName(name);
+  if (!n) return null;
+  return state.clients.find((c) => normName(c.name) === n && (!type || c.type === type)) || null;
+}
+
+/* storage + cloud */
+function loadClientsLocal() { return storeGet("clients", []); }
+function saveClientsLocal() {
+  const ok = storeSet("clients", state.clients);
+  if (!ok) state.errorMsg = "הלקוח נשמר לזמן העבודה הנוכחי, אבל האחסון בטלפון מלא או חסום. כדאי להתחבר לחשבון או לגבות לקובץ.";
+  return ok;
+}
+async function syncClientToCloud(c) {
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("clients").doc(c.id).set(c); }
+  catch (e) { console.error("client cloud sync failed", e); state.errorMsg = "הלקוח נשמר במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ")."; }
+}
+async function deleteClientFromCloud(id) {
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("clients").doc(id).delete(); }
+  catch (e) { console.error("client cloud delete failed", e); }
+}
+async function syncClientsOnLogin(user) {
+  try {
+    const ref = fbDb.collection("users").doc(user.uid).collection("clients");
+    const snap = await ref.get();
+    const cloud = {};
+    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
+    for (const local of state.clients) {
+      const remote = cloud[local.id];
+      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) {
+        await ref.doc(local.id).set(local);
+        cloud[local.id] = local;
+      }
+    }
+    state.clients = Object.values(cloud);
+    saveClientsLocal();
+    migrateClientsFromJobs();
+  } catch (e) {
+    console.error("clients login sync failed", e);
+    state.errorMsg = "ההתחברות הצליחה, אבל סנכרון הלקוחות נכשל (" + ((e && e.message) || e) + ").";
+  }
+}
+
+function makeClientRecord(fields) {
+  const now = new Date().toISOString();
+  return { ...emptyClient(fields.type), ...fields, id: uid(), name: (fields.name || "").trim(), createdAt: now, updatedAt: now };
+}
+async function upsertClient(c) {
+  const now = new Date().toISOString();
+  const saved = { ...c, name: (c.name || "").trim(), phone: (c.phone || "").trim(), address: (c.address || "").trim(), notes: (c.notes || "").trim(), updatedAt: now };
+  if (!saved.id) { saved.id = uid(); saved.createdAt = now; }
+  const idx = state.clients.findIndex((x) => x.id === saved.id);
+  const before = idx >= 0 ? state.clients[idx] : null;
+  const beforeJobs = before ? jobsOfClient(before) : [];
+  if (idx >= 0) state.clients[idx] = saved; else state.clients.push(saved);
+  saveClientsLocal();
+  await syncClientToCloud(saved);
+  // a renamed contractor keeps its monthly summary: linked jobs carry the new name
+  if (before && saved.type === "contractor" && before.name !== saved.name) {
+    for (const j of beforeJobs) await upsertJob({ ...j, clientId: saved.id, billTo: saved.name });
+  }
+  return saved;
+}
+async function removeClient(id) {
+  state.clients = state.clients.filter((c) => c.id !== id);
+  saveClientsLocal();
+  await deleteClientFromCloud(id);
+  for (const j of state.jobs.filter((x) => x.clientId === id)) await upsertJob({ ...j, clientId: "" });
+}
+
+// Called from upsertJob: links a job to its client, creating the client the first time.
+// Works for jobs made anywhere (job card, a quote turned into a job), as long as a name is set.
+function ensureJobClient(job) {
+  const linked = clientById(job.clientId);
+  if (linked) {
+    if (linked.type === "contractor") job.billTo = linked.name;
+    else { job.billTo = ""; job.clientName = linked.name; }
+    return job;
+  }
+  const isContractor = !!(job.billTo || "").trim();
+  const name = isContractor ? job.billTo : (job.clientName || "");
+  if (!normName(name)) { job.clientId = ""; return job; }
+  const type = isContractor ? "contractor" : "private";
+  let c = findClientByName(name, type);
+  if (!c) {
+    c = makeClientRecord({ name, type });
+    state.clients.push(c);
+    saveClientsLocal();
+    syncClientToCloud(c);
+  }
+  job.clientId = c.id;
+  return job;
+}
+
+// One-time and on every login: every contractor name already used on a job gets a client record.
+function migrateClientsFromJobs() {
+  let created = 0;
+  knownContractors().forEach((name) => {
+    if (findClientByName(name, "contractor")) return;
+    const c = makeClientRecord({ name, type: "contractor" });
+    state.clients.push(c);
+    syncClientToCloud(c);
+    created++;
+  });
+  if (created) saveClientsLocal();
+  return created;
+}
+
+function jobsOfClient(c) {
+  return state.jobs.filter((j) => {
+    if (j.clientId) return j.clientId === c.id;
+    if (c.type === "contractor") return normName(j.billTo) === normName(c.name);
+    return !(j.billTo || "").trim() && normName(j.clientName) === normName(c.name);
+  });
+}
+function quotesOfClient(c) {
+  return (state.quotes || []).filter((q) => (q.clientId ? q.clientId === c.id : normName(q.client) === normName(c.name)));
+}
+function clientStats(c) {
+  const jobs = jobsOfClient(c);
+  const counted = jobs.filter(jobCounts);
+  const sum = (arr) => arr.reduce((s, j) => s + (Number(j.amount) || 0), 0);
+  const dates = jobs.map((j) => j.date || "").filter(Boolean).sort();
+  return {
+    jobs, count: jobs.length,
+    total: sum(counted), paid: sum(counted.filter((j) => j.status === "paid")), open: sum(counted.filter((j) => j.status !== "paid")),
+    lastDate: dates.length ? dates[dates.length - 1] : "",
+  };
+}
+function israelPhoneForWa(phone) {
+  let d = (phone || "").replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "972" + d.slice(1);
+  return d.length >= 11 ? d : "";
+}
+function longDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${d}.${m}.${y}`; }
+
+/* home: clients tab */
+function renderClientsPane(listWrap) {
+  listWrap.innerHTML = "";
+  const filter = state.clientsFilter || "all";
+  const searchI = textInput({ class: "search-input", value: state.clientSearch || "", placeholder: "חיפוש לקוח, טלפון או כתובת..." });
+  const results = h("div", {});
+  const draw = () => {
+    results.innerHTML = "";
+    const q = normName(state.clientSearch);
+    let list = state.clients.filter((c) => filter === "all" || c.type === filter);
+    if (q) list = list.filter((c) => normName(`${c.name} ${c.phone} ${c.address} ${c.notes}`).includes(q));
+    const withStats = list.map((c) => ({ c, s: clientStats(c) }))
+      .sort((a, b) => (b.s.lastDate || b.c.updatedAt || "").localeCompare(a.s.lastDate || a.c.updatedAt || ""));
+    if (!withStats.length) {
+      results.appendChild(h("div", { class: "empty", style: "padding:40px 24px;" },
+        h("div", { class: "empty-icon" }, icon("users", { size: 24 })),
+        h("p", { class: "empty-title" }, q ? "לא נמצאו לקוחות" : "אין עדיין לקוחות"),
+        h("p", { class: "empty-text" }, q ? "נסה מילה אחרת." : "כל קבלן שכתבת בכרטיס עבודה נכנס לכאן לבד. לקוח פרטי נוסף כשכותבים את השם שלו בעבודה, או בכפתור למטה.")));
+      return;
+    }
+    withStats.forEach(({ c, s }) => results.appendChild(clientRow(c, s)));
+  };
+  searchI.addEventListener("input", (e) => { state.clientSearch = e.target.value; draw(); });
+  listWrap.appendChild(h("div", { class: "search-wrap", style: "margin-bottom:12px;" }, icon("search", { size: 16, class: "search-icon" }), searchI));
+
+  const chips = h("div", { class: "chip-row", style: "margin-bottom:12px;" });
+  [["all", "הכל"], ["private", "פרטיים"], ["contractor", "קבלנים"]].forEach(([key, label]) => {
+    chips.appendChild(h("button", { class: "choice-chip" + (filter === key ? " active" : ""), onclick: () => { state.clientsFilter = key; render(); } }, label));
+  });
+  listWrap.appendChild(chips);
+
+  const allOpen = state.clients.reduce((s, c) => s + clientStats(c).open, 0);
+  if (allOpen) listWrap.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;" }, "סה״כ פתוח לגבייה אצל כל הלקוחות: ", h("b", { style: "color:var(--amber);" }, money(allOpen))));
+  listWrap.appendChild(results);
+  draw();
+}
+
+function clientRow(c, s) {
+  const card = h("button", { class: "job-card client-row", onclick: () => openClientFile(c.id) },
+    h("div", { class: "job-top" },
+      h("span", { class: "client-avatar" + (c.type === "contractor" ? " contractor" : "") }, (c.name || "?").trim().charAt(0)),
+      h("span", { class: "job-place" }, c.name || "ללא שם"),
+      s.open ? h("span", { class: "job-amount mono", style: "color:var(--amber);" }, money(s.open)) : h("span", { class: "job-amount mono muted" }, s.count ? "שולם" : "")),
+    h("div", { class: "job-bottom" },
+      h("span", { class: "job-billto" }, CLIENT_TYPES[c.type] || "", " · ", `${s.count} עבודות`, s.lastDate ? ` · אחרונה ${shortDate(s.lastDate)}` : ""),
+      c.phone ? h("span", { class: "mono muted", style: "font-size:12px;" }, c.phone) : null));
+  return card;
+}
+
+/* client file screen */
+function openClientFile(id) { state.clientView = { id }; state.view = "client"; window.scrollTo(0, 0); render(); }
+function closeClientFile() { state.clientView = null; state.view = "home"; render(); }
+
+function renderClientFile() {
+  const c = clientById(state.clientView && state.clientView.id);
+  if (!c) { state.view = "home"; return renderHome(); }
+  const s = clientStats(c);
+  const screen = h("div", { class: "screen", style: "padding-bottom:96px;" });
+  const header = h("div", { class: "header" });
+  header.appendChild(h("div", { class: "wizard-head-row" },
+    h("button", { class: "icon-btn", title: "חזרה", onclick: closeClientFile }, icon("chevronRight", { size: 22 })),
+    h("h1", { class: "screen-title", style: "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" }, c.name),
+    h("button", { class: "icon-btn", title: "עריכת לקוח", onclick: () => openClientSheet(c) }, icon("pencil", { size: 18 }))));
+  header.appendChild(h("p", { class: "subtitle", style: "margin:6px 0 0;" }, CLIENT_TYPES[c.type], c.address ? ` · ${c.address}` : ""));
+  screen.appendChild(header);
+
+  const body = h("div", { class: "site-list" });
+  if (c.phone) {
+    const wa = israelPhoneForWa(c.phone);
+    body.appendChild(h("div", { class: "row2", style: "margin-bottom:12px;" },
+      h("a", { class: "btn-secondary share-btn", href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, icon("phone", { size: 15 }), " התקשר"),
+      wa ? h("a", { class: "btn-secondary share-btn", href: "https://wa.me/" + wa, target: "_blank", rel: "noopener" }, icon("message", { size: 15 }), " וואטסאפ") : h("span", {})));
+  }
+  body.appendChild(h("div", { class: "totals" },
+    h("div", { class: "total-box" }, h("span", { class: "total-label" }, `סה״כ ${s.count} עבודות`), h("span", { class: "total-num" }, money(s.total))),
+    h("div", { class: "total-box" }, h("span", { class: "total-label" }, "עוד לא שולם"), h("span", { class: "total-num", style: s.open ? "color:var(--amber);" : "" }, money(s.open)))));
+  if (c.notes) body.appendChild(h("p", { class: "client-notes" }, c.notes));
+
+  const actions = h("div", { class: "row2", style: "margin:4px 0 14px;" });
+  actions.appendChild(h("button", { class: "btn-primary", onclick: () => openJobSheet(null, { clientId: c.id }) }, icon("plus", { size: 16 }), " עבודה ללקוח"));
+  if (c.type === "contractor") {
+    actions.appendChild(h("button", { class: "btn-secondary", onclick: () => { state.summary = { open: true, month: monthKeyOf(s.lastDate || todayISO()), billTo: c.name, copied: false }; render(); } }, icon("fileText", { size: 15 }), " סיכום חודשי"));
+  } else if (typeof openQuote === "function") {
+    actions.appendChild(h("button", { class: "btn-secondary", onclick: () => openQuote(null) }, icon("fileText", { size: 15 }), " הצעת מחיר"));
+  } else actions.appendChild(h("span", {}));
+  body.appendChild(actions);
+
+  body.appendChild(h("h3", { class: "section-label" }, `עבודות (${s.count})`));
+  const jobs = [...s.jobs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  if (!jobs.length) body.appendChild(h("p", { class: "empty-text", style: "text-align:center;padding:12px 0 20px;" }, "אין עדיין עבודות ללקוח הזה."));
+  jobs.forEach((j) => body.appendChild(jobCard(j, true)));
+
+  const quotes = quotesOfClient(c);
+  if (quotes.length) {
+    body.appendChild(h("h3", { class: "section-label" }, `הצעות מחיר (${quotes.length})`));
+    const metaOf = (q) => (typeof QUOTE_STATUS_META === "object" && QUOTE_STATUS_META[q.status]) || null;
+    quotes.sort((a, b) => (b.date || "").localeCompare(a.date || "")).forEach((q) => {
+      const meta = metaOf(q);
+      body.appendChild(h("button", { class: "job-card", onclick: () => { if (typeof openQuote === "function") openQuote(q); } },
+        h("div", { class: "job-top" },
+          h("span", { class: "job-date mono" }, shortDate(q.date)),
+          h("span", { class: "job-place" }, q.place || (q.lines && q.lines[0] && q.lines[0].name) || "הצעת מחיר"),
+          h("span", { class: "job-amount mono" }, q.finalPrice === "" || q.finalPrice === undefined ? "—" : money(q.finalPrice))),
+        meta ? h("div", { class: "job-bottom" }, h("span", {}), h("span", { class: "status-pill", style: `color:${meta.color};background:${meta.bg};border-color:${meta.border};` }, meta.label)) : null));
+    });
+  }
+
+  const photos = [];
+  jobs.forEach((j) => (j.photos || []).forEach((src) => photos.push(src)));
+  if (photos.length) {
+    body.appendChild(h("h3", { class: "section-label" }, `תמונות (${photos.length})`));
+    const strip = h("div", { class: "photo-strip" });
+    photos.slice(0, 24).forEach((src) => strip.appendChild(h("div", { class: "photo-thumb" }, h("img", { src, alt: "", onclick: () => openImageLightbox(src) }))));
+    body.appendChild(strip);
+  }
+  screen.appendChild(body);
+
+  if (state.jobSheet) screen.appendChild(jobSheet());
+  if (state.summary && state.summary.open) screen.appendChild(summarySheet());
+  if (state.clientSheet) screen.appendChild(clientSheet());
+  if (state.privSummary) screen.appendChild(privateSummarySheet());
+  return screen;
+}
+
+/* client sheet (new / edit) */
+function openClientSheet(c, type) {
+  const draft = c ? JSON.parse(JSON.stringify(c)) : emptyClient(type || (state.clientsFilter === "contractor" ? "contractor" : "private"));
+  state.clientSheet = { draft, isNew: !c, confirmDelete: false };
+  render();
+}
+function clientSheet() {
+  const cs = state.clientSheet;
+  const d = cs.draft;
+  const close = () => { state.clientSheet = null; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, cs.isNew ? "לקוח חדש" : "עריכת לקוח"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+
+  const types = h("div", { class: "chip-row", style: "margin-bottom:14px;" });
+  Object.entries(CLIENT_TYPES).forEach(([key, label]) => types.appendChild(h("button", { class: "choice-chip" + (d.type === key ? " active" : ""), onclick: () => { d.type = key; render(); } }, label)));
+  sheet.appendChild(types);
+  const nameI = textInput({ value: d.name, placeholder: d.type === "contractor" ? "שם הקבלן או החברה" : "שם הלקוח" });
+  nameI.addEventListener("input", (e) => { d.name = e.target.value; });
+  sheet.appendChild(fieldWrap("שם", nameI));
+  const phoneI = textInput({ value: d.phone, placeholder: "050-0000000", dir: "ltr", type: "tel" });
+  phoneI.style.textAlign = "right";
+  phoneI.addEventListener("input", (e) => { d.phone = e.target.value; });
+  sheet.appendChild(fieldWrap("טלפון", phoneI));
+  const addrI = textInput({ value: d.address, placeholder: "רחוב, עיר" });
+  addrI.addEventListener("input", (e) => { d.address = e.target.value; });
+  sheet.appendChild(fieldWrap("כתובת", addrI));
+  const notesTa = document.createElement("textarea");
+  notesTa.className = "input textarea"; notesTa.rows = 3; notesTa.setAttribute("dir", "auto");
+  notesTa.placeholder = "למשל: קוד כניסה לבניין, לוח בחדר מדרגות, משלם בביט";
+  notesTa.value = d.notes || "";
+  notesTa.addEventListener("input", (e) => { d.notes = e.target.value; });
+  sheet.appendChild(fieldWrap("הערות", notesTa));
+
+  const errMsg = h("p", { style: "font-size:12px;color:var(--red-soft);margin:0 0 10px;min-height:1px;" });
+  sheet.appendChild(errMsg);
+  const saveBtn = h("button", { class: "btn-primary", style: "width:100%;" }, icon("save", { size: 16 }), " שמור לקוח");
+  saveBtn.addEventListener("click", async () => {
+    if (!normName(d.name)) { errMsg.textContent = "כתוב שם."; return; }
+    const dup = findClientByName(d.name, d.type);
+    if (dup && dup.id !== d.id) { errMsg.textContent = "כבר יש לקוח בשם הזה."; return; }
+    saveBtn.disabled = true;
+    const saved = await upsertClient(d);
+    state.clientSheet = null;
+    if (cs.isNew) openClientFile(saved.id); else render();
+  });
+  sheet.appendChild(saveBtn);
+  if (!cs.isNew) {
+    const delBtn = h("button", { class: "delete-link" }, icon("trash", { size: 14 }), cs.confirmDelete ? " לחץ שוב כדי למחוק (העבודות נשארות)" : " מחק לקוח");
+    delBtn.addEventListener("click", async () => {
+      if (!cs.confirmDelete) { cs.confirmDelete = true; render(); return; }
+      await removeClient(d.id);
+      state.clientSheet = null;
+      closeClientFile();
+    });
+    sheet.appendChild(delBtn);
+  }
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
+}
+
+/* job sheet: client picker for private customers (contractors keep using billTo) */
+function privateClientField(js) {
+  const d = js.draft;
+  const wrap = h("div", { style: "margin-top:10px;" });
+  const nameI = textInput({ value: d.clientName || "", placeholder: "שם הלקוח (לא חובה)" });
+  nameI.setAttribute("list", "job-clients");
+  const dl = h("datalist", { id: "job-clients" });
+  state.clients.filter((c) => c.type === "private").forEach((c) => dl.appendChild(h("option", { value: c.name })));
+  const phoneI = textInput({ value: js.clientPhone || "", placeholder: "טלפון (לשליחת סיכום בוואטסאפ)", dir: "ltr", type: "tel" });
+  phoneI.style.textAlign = "right"; phoneI.style.marginTop = "8px";
+  const fillPhone = () => {
+    const c = findClientByName(d.clientName, "private");
+    if (c && c.phone && !js.clientPhone) { js.clientPhone = c.phone; phoneI.value = c.phone; }
+  };
+  nameI.addEventListener("input", (e) => { d.clientName = e.target.value; d.clientId = ""; fillPhone(); });
+  phoneI.addEventListener("input", (e) => { js.clientPhone = e.target.value; });
+  wrap.appendChild(nameI); wrap.appendChild(dl); wrap.appendChild(phoneI);
+  return wrap;
+}
+async function saveClientPhoneFromJob(job, phone) {
+  const c = clientById(job.clientId);
+  if (c && (phone || "").trim() && (phone || "").trim() !== c.phone) await upsertClient({ ...c, phone });
+}
+function photoKindBadge(d, i) {
+  const kinds = d.photoKinds || (d.photoKinds = []);
+  const k = kinds[i] || "";
+  const label = k === "before" ? "לפני" : k === "after" ? "אחרי" : "תייג";
+  return h("button", {
+    class: "photo-kind" + (k ? " " + k : ""), title: "הקש: לפני / אחרי",
+    onclick: (e) => { e.stopPropagation(); kinds[i] = k === "" ? "before" : k === "before" ? "after" : ""; render(); },
+  }, label);
+}
+
+/* private customer summary (סיכום עבודה ללקוח פרטי) */
+function bizProfile() {
+  const own = storeGet("biz-profile", null);
+  const p = state.pricing || {};
+  return { name: (own && own.name) || p.bizName || "", phone: (own && own.phone) || p.bizPhone || "" };
+}
+function openPrivateSummary(job) {
+  const c = clientById(job.clientId);
+  state.privSummary = { jobId: job.id, showPrice: true, copied: false, status: "", phone: (c && c.phone) || "" };
+  render();
+}
+function privateSummaryText(job, opts) {
+  const c = clientById(job.clientId);
+  const name = (c && c.name) || job.clientName || "";
+  const first = name.split(" ")[0];
+  const biz = bizProfile();
+  const lines = [];
+  lines.push(first ? `שלום ${first},` : "שלום,");
+  lines.push(`סיכום עבודת החשמל מתאריך ${longDate(job.date)}${job.place ? ` (${job.place})` : ""}:`);
+  lines.push("");
+  lines.push((job.work || "").trim() || "עבודת חשמל");
+  if ((job.notes || "").trim()) { lines.push(""); lines.push("הערות והמלצות:"); lines.push(job.notes.trim()); }
+  if (opts.showPrice && job.amount !== "" && Number(job.amount) > 0) { lines.push(""); lines.push(`סה״כ לתשלום: ${money(job.amount)}`); }
+  if ((job.photos || []).length) { lines.push(""); lines.push("מצורפות תמונות מהעבודה."); }
+  lines.push("");
+  lines.push("תודה רבה,");
+  lines.push([biz.name || "", biz.phone || ""].filter(Boolean).join(" · ") || "החשמלאי שלך");
+  return lines.join("\n");
+}
+
+function loadImg(src) {
+  return new Promise((resolve) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = () => resolve(null); im.src = src; });
+}
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  String(text || "").split("\n").forEach((para) => {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length) { out.push(""); return; }
+    let line = "";
+    words.forEach((w) => {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+    });
+    out.push(line);
+  });
+  return out;
+}
+// One image the customer sees in WhatsApp: header, what was done, before/after photos, notes, price.
+async function buildSummaryImage(job, opts) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return null;
+  try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load("700 40px Heebo"), new Promise((r) => setTimeout(r, 1500))]); } catch (_) {}
+  const W = 1080, P = 64, F = "Heebo, Arial, sans-serif";
+  const biz = bizProfile();
+  const c = clientById(job.clientId);
+  const photos = (job.photos || []).map((src, i) => ({ src, kind: (job.photoKinds || [])[i] || "" }));
+  const groups = [["before", "לפני"], ["after", "אחרי"], ["", "תמונות"]].map(([k, label]) => ({ label, items: photos.filter((p) => p.kind === k) })).filter((g) => g.items.length);
+  const imgs = {};
+  for (const p of photos) imgs[p.src] = await loadImg(p.src);
+
+  const measure = document.createElement("canvas").getContext("2d");
+  measure.font = `400 36px ${F}`;
+  const workLines = wrapLines(measure, (job.work || "").trim() || "עבודת חשמל", W - 2 * P);
+  const noteLines = (job.notes || "").trim() ? wrapLines(measure, job.notes.trim(), W - 2 * P - 40) : [];
+  const photoH = 420;
+  let H = 250 + 120 + workLines.length * 52 + 40;
+  if (groups.length) H += groups.length * (photoH + 80);
+  if (noteLines.length) H += 90 + noteLines.length * 50;
+  if (opts.showPrice && Number(job.amount) > 0) H += 120;
+  H += 130;
+  canvas.width = W; canvas.height = H;
+  ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#14171C"; ctx.fillRect(0, 0, W, 220);
+  ctx.fillStyle = "#F5A524"; ctx.fillRect(0, 214, W, 8);
+  ctx.fillStyle = "#F5A524"; ctx.font = `800 54px ${F}`; ctx.fillText(biz.name || "סיכום עבודת חשמל", W - P, 56);
+  ctx.fillStyle = "#C9CED6"; ctx.font = `400 34px ${F}`;
+  ctx.fillText([biz.name ? "סיכום עבודת חשמל" : "", biz.phone].filter(Boolean).join(" · ") || " ", W - P, 132);
+  let y = 270;
+  ctx.fillStyle = "#14171C"; ctx.font = `700 40px ${F}`;
+  ctx.fillText([(c && c.name) || job.clientName || "", job.place || ""].filter(Boolean).join(" · ") || "לקוח", W - P, y);
+  ctx.fillStyle = "#5C6472"; ctx.font = `400 32px ${F}`; ctx.fillText(longDate(job.date), W - P, y + 56);
+  y += 130;
+  ctx.fillStyle = "#14171C"; ctx.font = `400 36px ${F}`;
+  workLines.forEach((l) => { ctx.fillText(l, W - P, y); y += 52; });
+  y += 40;
+  for (const g of groups) {
+    ctx.fillStyle = "#14171C"; ctx.font = `700 36px ${F}`; ctx.fillText(g.label, W - P, y); y += 60;
+    const n = Math.min(g.items.length, 3);
+    const gap = 20, cellW = (W - 2 * P - gap * (n - 1)) / n;
+    g.items.slice(0, 3).forEach((p, i) => {
+      const im = imgs[p.src];
+      const x = W - P - (i + 1) * cellW - i * gap;
+      ctx.fillStyle = "#EEF0F3"; ctx.fillRect(x, y, cellW, photoH);
+      if (im) {
+        const s = Math.max(cellW / im.width, photoH / im.height);
+        const sw = cellW / s, sh = photoH / s;
+        ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, cellW, photoH);
+      }
+    });
+    y += photoH + 20;
+  }
+  if (noteLines.length) {
+    y += 10;
+    ctx.fillStyle = "#FFF6E5"; ctx.fillRect(P, y, W - 2 * P, 70 + noteLines.length * 50);
+    ctx.fillStyle = "#8A5A00"; ctx.font = `700 34px ${F}`; ctx.fillText("הערות והמלצות", W - P - 20, y + 16);
+    ctx.fillStyle = "#14171C"; ctx.font = `400 34px ${F}`;
+    noteLines.forEach((l, i) => ctx.fillText(l, W - P - 20, y + 70 + i * 50));
+    y += 90 + noteLines.length * 50;
+  }
+  if (opts.showPrice && Number(job.amount) > 0) {
+    y += 20;
+    ctx.fillStyle = "#14171C"; ctx.font = `800 46px ${F}`; ctx.fillText(`סה״כ: ${money(job.amount)}`, W - P, y);
+    y += 100;
+  }
+  ctx.fillStyle = "#8A93A3"; ctx.font = `400 30px ${F}`; ctx.fillText("תודה רבה!", W - P, H - 80);
+  return await new Promise((resolve) => { try { canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88); } catch (_) { resolve(null); } });
+}
+
+async function markSummarySent(job) {
+  await upsertJob({ ...job, summarySentAt: new Date().toISOString() });
+}
+function privateSummarySheet() {
+  const ps = state.privSummary;
+  const job = state.jobs.find((j) => j.id === ps.jobId);
+  const close = () => { state.privSummary = null; render(); };
+  if (!job) { state.privSummary = null; return document.createDocumentFragment(); }
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "סיכום ללקוח"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+
+  const text = privateSummaryText(job, ps);
+  sheet.appendChild(h("pre", { class: "summary-preview", dir: "rtl" }, text));
+  const toggles = h("div", { class: "chip-row", style: "margin-bottom:12px;" },
+    h("button", { class: "choice-chip" + (ps.showPrice ? " active" : ""), onclick: () => { ps.showPrice = !ps.showPrice; render(); } }, ps.showPrice ? "✓ כולל מחיר" : "בלי מחיר"));
+  sheet.appendChild(toggles);
+  if (!(job.notes || "").trim() || !(job.photos || []).length) {
+    sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;line-height:1.6;" },
+      "אפשר להוסיף הערות ותמונות לפני ואחרי בכרטיס העבודה, והן ייכנסו לסיכום."));
+  }
+
+  const status = h("p", { style: "font-size:12px;margin:0 0 10px;min-height:1px;color:var(--green);" }, ps.status || "");
+  const canShareFiles = !!(navigator.share && navigator.canShare);
+  const shareBtn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, icon("share", { size: 16 }), canShareFiles ? " שלח עם תמונה (וואטסאפ ועוד)" : " שתף");
+  shareBtn.addEventListener("click", async () => {
+    shareBtn.disabled = true;
+    try {
+      const blob = await buildSummaryImage(job, ps);
+      const files = blob ? [new File([blob], `סיכום-עבודה-${job.date}.jpg`, { type: "image/jpeg" })] : [];
+      if (files.length && navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, text });
+      else if (navigator.share) await navigator.share({ text });
+      else { await copyText(text); ps.status = "הטקסט הועתק. אפשר להדביק בוואטסאפ."; }
+      await markSummarySent(job);
+      if (!ps.status) ps.status = "נשלח לשיתוף.";
+    } catch (e) {
+      if (!(e && e.name === "AbortError")) ps.status = "השיתוף לא הצליח. אפשר להעתיק את הטקסט או לשמור את התמונה.";
+    }
+    render();
+  });
+  sheet.appendChild(shareBtn);
+
+  const wa = israelPhoneForWa(ps.phone);
+  const row = h("div", { class: "row2", style: "margin-bottom:8px;" });
+  row.appendChild(h("a", { class: "btn-secondary share-btn", href: (wa ? "https://wa.me/" + wa : "https://wa.me/") + "?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener", onclick: () => { markSummarySent(job); } }, wa ? "וואטסאפ ללקוח (טקסט)" : "וואטסאפ (טקסט)"));
+  const copyBtn = h("button", { class: "btn-secondary" }, icon("copy", { size: 15 }), ps.copied ? " הועתק" : " העתק");
+  copyBtn.addEventListener("click", async () => { if (await copyText(text)) { ps.copied = true; render(); } });
+  row.appendChild(copyBtn);
+  sheet.appendChild(row);
+  const saveImg = h("button", { class: "template-btn", style: "margin:4px 0 8px;" }, "שמור את הסיכום כתמונה");
+  saveImg.addEventListener("click", async () => {
+    const blob = await buildSummaryImage(job, ps);
+    if (!blob) { ps.status = "הדפדפן הזה לא יכול ליצור תמונה."; render(); return; }
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: `סיכום-עבודה-${job.date}.jpg` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  });
+  sheet.appendChild(saveImg);
+  sheet.appendChild(status);
+  if (job.summarySentAt) sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;margin:0 0 10px;" }, `נשלח לאחרונה ב-${shortDate(job.summarySentAt.slice(0, 10))}`));
+
+  const biz = bizProfile();
+  const det = h("details", { class: "biz-details" }, h("summary", {}, biz.name ? `פרטי העסק בסיכום: ${biz.name}` : "הוסף את שם העסק והטלפון לסיכום"));
+  const bizName = textInput({ value: biz.name, placeholder: "שם העסק" });
+  const bizPhone = textInput({ value: biz.phone, placeholder: "טלפון", dir: "ltr", type: "tel" });
+  bizPhone.style.textAlign = "right";
+  const bizSave = h("button", { class: "btn-secondary", style: "width:100%;" }, "שמור פרטי עסק");
+  bizSave.addEventListener("click", () => { storeSet("biz-profile", { name: bizName.value.trim(), phone: bizPhone.value.trim() }); render(); });
+  det.appendChild(fieldWrap("שם העסק", bizName)); det.appendChild(fieldWrap("טלפון", bizPhone)); det.appendChild(bizSave);
+  sheet.appendChild(det);
+
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
+}
+
+/* deep links from the home screen: #jobs #clients #quotes #sites #job-new #client-new #login */
+function applyStartHash() {
+  const key = (location.hash || "").replace(/^#/, "");
+  if (!key) return;
+  const tabs = { jobs: "jobs", clients: "clients", sites: "sites", quotes: typeof renderQuotesPane === "function" ? "quotes" : "jobs" };
+  state.view = "home"; state.clientView = null;
+  if (tabs[key]) { state.homeTab = tabs[key]; storeSet("home-tab", state.homeTab); }
+  if (key === "job-new") { state.homeTab = "jobs"; openJobSheet(null); }
+  if (key === "client-new") { state.homeTab = "clients"; openClientSheet(null); }
+  if (key === "quote-new" && typeof openQuote === "function") { state.homeTab = "quotes"; openQuote(null); }
+  if (key === "login" && isFirebaseConfigured()) state.view = "auth";
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  render();
+}
+
+/* installable app: same service worker as the home screen */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch((e) => console.warn("sw register failed", e)); });
+}
+
 /* ---------------- boot ---------------- */
 (async function init() {
   if (!storageSelfTest()) {
     state.errorMsg = "אזהרה: האחסון בדפדפן לא זמין כרגע — הנתונים לא יישמרו בין ביקורים. אפשר עדיין לעבוד ולהשתמש בגיבוי הידני.";
   }
   state.jobs = loadJobsLocal();
+  state.clients = loadClientsLocal();
+  migrateClientsFromJobs();
   const list = await loadIndex();
   state.sites = list;
   list.forEach((s) => { state.siteCache[s.id] = s; });
   render();
+  applyStartHash();
+  window.addEventListener("hashchange", applyStartHash);
 
   if (await tryInitFirebase()) {
     fbAuth.onAuthStateChanged(async (user) => {
