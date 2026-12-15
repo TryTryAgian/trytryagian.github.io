@@ -1144,7 +1144,14 @@ function renderAuthScreen() {
 /* ---------------- render root ---------------- */
 function render() {
   const root = document.getElementById("root");
+  // keep an open sheet's scroll position when the same sheet is drawn again (status chips, photos, etc.)
+  const sheetKey = (el) => (el ? (el.querySelector("h2, h3, .sheet-title") || el).textContent.slice(0, 60) : "");
+  const prevSheets = [...root.querySelectorAll(".sheet")].map((el) => ({ key: sheetKey(el), top: el.scrollTop }));
   root.innerHTML = "";
+  if (prevSheets.length) queueMicrotask(() => {
+    const now = [...root.querySelectorAll(".sheet")];
+    prevSheets.forEach((p, i) => { if (now[i] && p.top && sheetKey(now[i]) === p.key) now[i].scrollTop = p.top; });
+  });
   if (state.loading) { root.appendChild(renderLoading()); return; }
   if (state.view === "home") root.appendChild(renderHome());
   else if (state.view === "new") root.appendChild(renderWizard());
@@ -3353,12 +3360,21 @@ async function saveClientPhoneFromJob(job, phone) {
 }
 function photoKindBadge(d, i) {
   const kinds = d.photoKinds || (d.photoKinds = []);
-  const k = kinds[i] || "";
-  const label = k === "before" ? "לפני" : k === "after" ? "אחרי" : "תייג";
-  return h("button", {
-    class: "photo-kind" + (k ? " " + k : ""), title: "הקש: לפני / אחרי",
-    onclick: (e) => { e.stopPropagation(); kinds[i] = k === "" ? "before" : k === "before" ? "after" : ""; render(); },
-  }, label);
+  const labelOf = (k) => (k === "before" ? "לפני" : k === "after" ? "אחרי" : "תייג");
+  const k0 = kinds[i] || "";
+  // updates only this badge (no full re-render), so the sheet keeps its scroll position
+  const btn = h("button", {
+    type: "button", class: "photo-kind" + (k0 ? " " + k0 : ""), title: "הקש: לפני / אחרי",
+    onclick: (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const k = kinds[i] || "";
+      const next = k === "" ? "before" : k === "before" ? "after" : "";
+      kinds[i] = next;
+      btn.className = "photo-kind" + (next ? " " + next : "");
+      btn.textContent = labelOf(next);
+    },
+  }, labelOf(k0));
+  return btn;
 }
 
 /* private customer summary (סיכום עבודה ללקוח פרטי) */
