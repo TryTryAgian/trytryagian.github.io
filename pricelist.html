@@ -39,6 +39,11 @@
   .price.none{color:var(--faint); font-size:12px;}
   .thumb{width:52px; height:52px; border-radius:8px; object-fit:contain; background:#fff; flex-shrink:0;}
   .thumb.ph{background:var(--surface2);}
+  .thumb.zoomable{cursor:zoom-in;}
+  .zoom-bg{position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; cursor:zoom-out;}
+  .zoom-bg img{max-width:100%; max-height:78vh; object-fit:contain; background:#fff; border-radius:12px;}
+  .zoom-bg p{color:#fff; font-size:14px; text-align:center; margin:12px 8px 0; max-width:600px;}
+  .zoom-bg .zclose{position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; background:rgba(255,255,255,.15); color:#fff; border:0; border-radius:50%; width:40px; height:40px; font-size:22px;}
   .btn{background:var(--surface2); color:var(--text); border:1px solid var(--border2); border-radius:9px; min-height:44px; padding:0 14px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
   .btn.primary{background:var(--amber); color:var(--bg); border-color:var(--amber);}
   .btn.small{min-height:36px; padding:0 10px; font-size:13px;}
@@ -486,6 +491,27 @@ function importOldSuppliers(){
   return n;
 }
 
+/* ---------------- enlarged picture ---------------- */
+// tap a product picture to see it big; tap anywhere, the X, Esc or the phone's back button closes it
+let zoomEl = null;
+function closeZoom(fromBack){
+  if (!zoomEl) return;
+  zoomEl.remove(); zoomEl = null;
+  if (!fromBack && history.state && history.state.plZoom) history.back();
+}
+function zoomImage(src, name){
+  if (!src) return;
+  closeZoom(true);
+  zoomEl = h('div', { class: 'zoom-bg', onclick: () => closeZoom(false) },
+    h('button', { class: 'zclose', 'aria-label': 'סגור' }, '✕'),
+    h('img', { src, alt: name || '' }),
+    name ? h('p', {}, name) : null);
+  document.body.appendChild(zoomEl);
+  try { history.pushState({ plZoom: true }, ''); } catch (e) {}
+}
+window.addEventListener('popstate', () => closeZoom(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(false); });
+
 /* ---------------- views ---------------- */
 function productCard(p, ctx){
   ctx = ctx || {};
@@ -494,7 +520,7 @@ function productCard(p, ctx){
   const fav = data.favorites.includes(p.key);
   return h('div', { class: 'card' },
     h('div', { class: 'row', style: 'align-items:flex-start' },
-      p.img ? h('img', { class: 'thumb', src: p.img, loading: 'lazy', alt: '', onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
+      p.img ? h('img', { class: 'thumb zoomable', src: p.img, loading: 'lazy', alt: '', title: 'הגדלה', onclick: e => { e.stopPropagation(); if (e.target.getAttribute('src')) zoomImage(p.img, p.name); }, onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
       h('div', { class: 'grow' },
         h('p', { class: 'pname' }, p.name),
         h('p', { class: 'pmeta' },
@@ -745,7 +771,7 @@ function viewSheet(){
     };
     // each option shows its picture and a link to its page at the supplier, to check it really fits before swapping
     const row = (q, best) => h('div', { class: 'card row', style: 'margin-bottom:8px;align-items:flex-start' },
-      q.img ? h('img', { class: 'thumb', src: q.img, loading: 'lazy', alt: '', onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
+      q.img ? h('img', { class: 'thumb zoomable', src: q.img, loading: 'lazy', alt: '', title: 'הגדלה', onclick: e => { e.stopPropagation(); if (e.target.getAttribute('src')) zoomImage(q.img, q.name); }, onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
       h('div', { class: 'grow' }, h('p', { class: 'pname', style: 'font-size:13px' }, q.name),
         h('p', { class: 'pmeta' }, h('span', { class: 'badge sup' }, q.supplier), ' ', q.sku ? h('span', { class: 'mono' }, q.sku) : null, ' ', best ? h('span', { class: 'badge best' }, 'הכי זול') : null, q.key === p.key ? ' (הנוכחי)' : ''),
         q.url ? h('a', { href: q.url, target: '_blank', rel: 'noopener', class: 'plink' }, 'לעמוד המוצר באתר ' + q.supplier + ' ↗') : null),
