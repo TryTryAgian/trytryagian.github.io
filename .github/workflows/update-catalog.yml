@@ -53,7 +53,7 @@ jobs:
           TEST_URL: ${{ github.event.inputs.test_url }}
           DISCOVER_URL: ${{ github.event.inputs.discover_url }}
         run: |
-          if [ "$DISCOVER_URL" = "probe-variants" ]; then python scripts/probe_variants2.py; else python scripts/update_catalog.py; fi
+          if [ "$DISCOVER_URL" = "probe-variants" ]; then python scripts/probe_variants3.py; else python scripts/update_catalog.py; fi
 
       - name: Commit updated catalog (only on a normal full run, and only if it changed)
         if: ${{ github.event.inputs.test_url == '' && github.event.inputs.discover_url == '' }}
