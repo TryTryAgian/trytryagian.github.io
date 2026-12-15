@@ -214,6 +214,9 @@
   .level-row{margin-bottom:10px;}
   .choice-chip.small{min-height:34px; padding:0 12px; font-size:12.5px;}
   .q-opts{display:flex; align-items:flex-end; gap:12px; margin-top:12px; flex-wrap:wrap;}
+  .q-summary .sum-row{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); font-size:14px;}
+  .q-summary .sum-total{font-weight:800; font-size:16px; border-bottom:0;}
+  .bar-total{align-self:center; font-weight:800; white-space:nowrap; font-size:15px;}
   .bottom-bar{position:fixed; bottom:0; left:0; right:0; z-index:20; max-width:480px; margin:0 auto; display:flex; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(20,23,28,.96); border-top:1px solid var(--border);}
   .pick-item{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:right; min-height:48px; padding:10px 12px; margin-bottom:6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; cursor:pointer;}
   .share-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
@@ -2964,10 +2967,17 @@ const QUOTE_STATUS_META = {
   rejected: { label: "לא אושרה", color: "var(--red-soft)", bg: "rgba(239,68,68,.1)", border: "rgba(239,68,68,.35)" },
 };
 const PRICING_DEFAULTS = {
-  dayRate: 800, halfDayRate: 600, minJob: 300, markupPct: 15, contractorPct: 80, myPrices: {},
+  dayRate: 800, halfDayRate: 600, minJob: 300, markupPct: 15, contractorPct: 80, commercialPct: 120, myPrices: {},
   bizName: "", bizPhone: "", bizLine: "", vatNote: "העסק פטור ממע\"מ, המחיר סופי.", validDays: 14,
 };
 function loadPricing() { const p = { ...PRICING_DEFAULTS, ...(storeGet("pricing", {}) || {}) }; p.myPrices = { ...(p.myPrices || {}) }; return p; }
+const CLIENT_TYPES = [["private", "לקוח פרטי"], ["commercial", "מסחרי / משרד"], ["contractor", "קבלן"]];
+function clientTypeLabel(t) { const f = CLIENT_TYPES.find((c) => c[0] === t); return f ? f[1] : "לקוח פרטי"; }
+function clientFactor(q, pricing) {
+  if (q.clientType === "contractor") return num(pricing.contractorPct) / 100;
+  if (q.clientType === "commercial") return num(pricing.commercialPct === undefined ? 120 : pricing.commercialPct) / 100;
+  return 1;
+}
 function libItem(key) { return WORK_LIBRARY.find((w) => w.key === key) || WORK_LIBRARY[WORK_LIBRARY.length - 1]; }
 function roundPrice(n) {
   if (!isFinite(n) || n <= 0) return 0;
@@ -2997,7 +3007,7 @@ function priceLine(l, q, pricing) {
   const w = libItem(l.key);
   const qty = num(l.qty);
   const markup = 1 + num(pricing.markupPct) / 100;
-  const contractor = q.clientType === "contractor";
+  const clientF = clientFactor(q, pricing);
   const urgentF = q.urgent ? 1.5 : 1;
   let point = 0, band = [0, 0], basis = "none";
   const my = num((pricing.myPrices || {})[w.key]);
@@ -3006,11 +3016,11 @@ function priceLine(l, q, pricing) {
   } else if (w.rateKey) {
     point = num(pricing[w.rateKey]) * urgentF; band = [point, point * 1.1]; basis = "rate";
   } else if (my > 0) {
-    const f = MY_PRICE_LEVEL[l.level || "normal"] * urgentF * (contractor ? num(pricing.contractorPct) / 100 : 1);
+    const f = MY_PRICE_LEVEL[l.level || "normal"] * urgentF * clientF;
     point = my * f; band = [point * 0.9, point * 1.15]; basis = "mine";
   } else if (w.market) {
     const [a, b] = w.market; const pos = LEVEL_POS[l.level || "normal"];
-    const f = urgentF * (contractor ? num(pricing.contractorPct) / 100 : 1);
+    const f = urgentF * clientF;
     point = (a + pos[1] * (b - a)) * f; band = [(a + pos[0] * (b - a)) * f, (a + pos[2] * (b - a)) * f]; basis = "market";
   }
   const units = qty <= 0 ? 0 : (w.perUnit || basis === "override" ? qty : 1 + (qty - 1) * EXTRA_UNIT_SHARE);
@@ -3060,7 +3070,7 @@ function computeRecommendation(q, pricing) {
     priced, catMat, catRaw, materialsRaw, minApplied, missing,
     low: roundPrice(low), mid: roundPrice(mid), high: roundPrice(high), raw: mid,
     sources: [...new Set(priced.filter((p) => p.basis === "market").flatMap((p) => p.w.src || []))].map((k) => MARKET_SOURCES[k]),
-    past: past.slice(0, 4), contractor: q.clientType === "contractor", urgent: !!q.urgent,
+    past: past.slice(0, 4), contractor: q.clientType === "contractor", commercial: q.clientType === "commercial", urgent: !!q.urgent,
   };
 }
 
@@ -3175,8 +3185,23 @@ function renderQuoteEditor() {
   const qe = state.quoteEdit;
   const d = qe.draft;
   const rec = computeRecommendation(d);
-  if (!qe.priceTouched) d.finalPrice = rec.mid ? String(rec.mid) : "";
+  if (!qe.priceTouched || (qe.lastMid !== undefined && num(d.finalPrice) === qe.lastMid)) d.finalPrice = rec.mid ? String(rec.mid) : "";
+  qe.lastMid = rec.mid;
   const rerender = () => render();
+  // live refresh of the price card and summary while typing, without losing focus
+  const live = {};
+  const refreshLive = () => {
+    const r = computeRecommendation(d);
+    if (!qe.priceTouched || (qe.lastMid !== undefined && num(d.finalPrice) === qe.lastMid)) d.finalPrice = r.mid ? String(r.mid) : "";
+    qe.lastMid = r.mid;
+    const active = document.activeElement;
+    const typingFinal = active && active.classList && active.classList.contains("rec-input");
+    const nc = recommendationCard(d, r, qe, refreshLive); live.card.replaceWith(nc); live.card = nc;
+    const ns = quoteSummaryCard(d, r, qe, rerender); live.summary.replaceWith(ns); live.summary = ns;
+    live.sub.textContent = r.mid ? `המלצה ${money(r.low)} - ${money(r.high)}` : "בחר עבודות כדי לקבל המלצת מחיר";
+    live.total.textContent = num(d.finalPrice) ? `סה"כ ${money(num(d.finalPrice))}` : "";
+    if (typingFinal) { const ni = nc.querySelector(".rec-input"); if (ni) ni.focus(); }
+  };
 
   const screen = h("div", { class: "screen", style: "padding-bottom:120px;" });
   const header = h("div", { class: "header" });
@@ -3184,7 +3209,7 @@ function renderQuoteEditor() {
     h("button", { class: "icon-btn", title: "חזרה", onclick: closeQuote }, icon("chevronRight", { size: 22, class: "flip" })),
     h("div", { style: "min-width:0;flex:1;" },
       h("h1", { class: "screen-title" }, qe.isNew ? "הצעת מחיר חדשה" : (d.client || "הצעת מחיר")),
-      h("p", { class: "step-count mono" }, rec.mid ? `המלצה ${money(rec.low)} - ${money(rec.high)}` : "בחר עבודות כדי לקבל המלצת מחיר")),
+      live.sub = h("p", { class: "step-count mono" }, rec.mid ? `המלצה ${money(rec.low)} - ${money(rec.high)}` : "בחר עבודות כדי לקבל המלצת מחיר")),
     quoteStatusPill(d)));
   screen.appendChild(header);
   const body = h("div", { class: "detail-body quote-body" });
@@ -3199,7 +3224,7 @@ function renderQuoteEditor() {
   clientCard.appendChild(h("div", { class: "row2" }, fieldWrap("לקוח", nameI), fieldWrap("תאריך", dateI)));
   clientCard.appendChild(h("div", { class: "row2" }, fieldWrap("כתובת", placeI), fieldWrap("טלפון", phoneI)));
   const types = h("div", { class: "chip-row" });
-  [["private", "לקוח פרטי"], ["contractor", "קבלן"]].forEach(([k, label]) => types.appendChild(h("button", { class: "choice-chip" + (d.clientType === k ? " active" : ""), onclick: () => { d.clientType = k; rerender(); } }, label)));
+  CLIENT_TYPES.forEach(([k, label]) => types.appendChild(h("button", { class: "choice-chip" + (d.clientType === k ? " active" : ""), onclick: () => { d.clientType = k; rerender(); } }, label)));
   clientCard.appendChild(h("div", { class: "field", style: "margin-bottom:0;" }, h("span", { class: "field-label" }, "סוג לקוח"), types));
   body.appendChild(sectionTitle("פרטי הלקוח", "user"));
   body.appendChild(clientCard);
@@ -3229,6 +3254,7 @@ function renderQuoteEditor() {
     const ctrls = h("div", { class: "q-line-ctrls" });
     ctrls.appendChild(h("div", { class: "mini-field" }, h("span", {}, "כמות (" + w.unit + ")"), qtyStepper(l.qty, (v) => { l.qty = v; rerender(); })));
     const priceIn = h("input", { type: "number", class: "input mono small-num", inputmode: "numeric", min: "0", step: "10", value: l.price === undefined ? "" : String(l.price), placeholder: p.basis === "override" ? "" : String(roundPrice(p.point) || ""), dir: "ltr" });
+    priceIn.addEventListener("input", (e) => { l.price = e.target.value === "" ? "" : Math.max(0, num(e.target.value)); refreshLive(); });
     priceIn.addEventListener("change", (e) => { l.price = e.target.value === "" ? "" : Math.max(0, num(e.target.value)); rerender(); });
     ctrls.appendChild(h("label", { class: "mini-field" }, h("span", {}, "מחיר ליח' ₪"), priceIn));
     if (!w.parts || l.key === "custom") ctrls.appendChild(smallNum("חומר ליח' ₪", l.mat || 0, (v) => { l.mat = v; rerender(); }));
@@ -3291,7 +3317,11 @@ function renderQuoteEditor() {
 
   // recommendation
   body.appendChild(sectionTitle("כמה לגבות", "zap"));
-  body.appendChild(recommendationCard(d, rec, qe));
+  live.card = recommendationCard(d, rec, qe, refreshLive);
+  body.appendChild(live.card);
+  body.appendChild(sectionTitle("סיכום ההצעה ללקוח", "fileText"));
+  live.summary = quoteSummaryCard(d, rec, qe, rerender);
+  body.appendChild(live.summary);
 
   // notes + validity
   body.appendChild(sectionTitle("הערות ללקוח", "fileText"));
@@ -3347,7 +3377,8 @@ function renderQuoteEditor() {
     qe.draft = { ...saved, finalPrice: String(saved.finalPrice) }; qe.isNew = false; qe.priceTouched = true; qe.share = true; qe.copied = false;
     render();
   });
-  screen.appendChild(h("div", { class: "bottom-bar" }, saveBtn, shareBtn));
+  live.total = h("span", { class: "bar-total mono" }, num(d.finalPrice) ? `סה"כ ${money(num(d.finalPrice))}` : "");
+  screen.appendChild(h("div", { class: "bottom-bar" }, live.total, saveBtn, shareBtn));
 
   if (!qe.isNew) {
     const delBtn = h("button", { class: "delete-link", style: "margin-top:18px;" }, icon("trash", { size: 14 }), qe.confirmDelete ? " לחץ שוב כדי למחוק" : " מחק הצעה");
@@ -3364,7 +3395,7 @@ function sectionTitle(text, iconName) {
   return h("div", { class: "q-section" }, icon(iconName, { size: 14 }), h("span", {}, text));
 }
 
-function recommendationCard(d, rec, qe) {
+function recommendationCard(d, rec, qe, onLive) {
   const card = h("div", { class: "rec-card" });
   if (!rec.mid) {
     card.appendChild(h("p", { class: "q-line-note", style: "margin:0;" }, rec.missing ? "כתוב מחיר בשורה החופשית, והמלצת המחיר תופיע כאן." : "הוסף עבודות, והמלצת המחיר תופיע כאן."));
@@ -3380,11 +3411,10 @@ function recommendationCard(d, rec, qe) {
   card.appendChild(h("div", { class: "rec-bar" }, h("div", { class: "rec-dot", style: `right:calc(${pos}% - 8px);` + (final < rec.low || final > rec.high ? "background:var(--red);" : "") })));
 
   const priceI = h("input", { type: "number", class: "input mono rec-input", inputmode: "numeric", min: "0", step: "10", value: d.finalPrice, dir: "ltr" });
-  priceI.addEventListener("input", (e) => { d.finalPrice = e.target.value; qe.priceTouched = true; });
-  priceI.addEventListener("change", () => render());
+  priceI.addEventListener("input", (e) => { d.finalPrice = e.target.value; qe.priceTouched = true; qe.lastMid = undefined; if (onLive) onLive(); });
   card.appendChild(h("label", { class: "field", style: "margin:14px 0 8px;" }, h("span", { class: "field-label" }, "המחיר שתגבה (₪)"), priceI));
   const quick = h("div", { class: "chip-row" });
-  [["נמוך", rec.low], ["מומלץ", rec.mid], ["גבוה", rec.high]].forEach(([label, v]) => quick.appendChild(h("button", { class: "choice-chip" + (num(d.finalPrice) === v ? " active" : ""), onclick: () => { d.finalPrice = String(v); qe.priceTouched = true; render(); } }, `${label} ${v.toLocaleString("he-IL")}`)));
+  [["נמוך", rec.low], ["מומלץ", rec.mid], ["גבוה", rec.high]].forEach(([label, v]) => quick.appendChild(h("button", { class: "choice-chip" + (num(d.finalPrice) === v ? " active" : ""), onclick: () => { d.finalPrice = String(v); qe.priceTouched = true; qe.lastMid = v === rec.mid ? rec.mid : undefined; render(); } }, `${label} ${v.toLocaleString("he-IL")}`)));
   card.appendChild(quick);
   if (final && rec.materialsRaw && final < rec.materialsRaw) card.appendChild(h("p", { class: "rec-warn" }, `המחיר נמוך ממה שהחומרים עולים לך (${money(Math.round(rec.materialsRaw))}).`));
   else if (final && final < rec.low * 0.85) card.appendChild(h("p", { class: "rec-warn" }, "המחיר נמוך בהרבה מהטווח המומלץ."));
@@ -3404,6 +3434,7 @@ function recommendationCard(d, rec, qe) {
   });
   if (rec.catMat) why.appendChild(h("p", {}, h("b", {}, "חומרים מהקטלוג: "), `${money(Math.round(rec.catRaw))} + ${num(state.pricing.markupPct)}% טיפול = ${money(Math.round(rec.catMat))}.`));
   const notes = [];
+  if (rec.commercial) notes.push(`ללקוח מסחרי: ${num(state.pricing.commercialPct === undefined ? 120 : state.pricing.commercialPct)}% ממחיר ללקוח פרטי. אפשר לשנות באחוז בהגדרות.`);
   if (rec.contractor) notes.push(`לקבלן: ${num(state.pricing.contractorPct)}% ממחיר ללקוח פרטי. אפשר לשנות באחוז בהגדרות.`);
   if (rec.urgent) notes.push("כולל תוספת 50% לעבודה דחופה, בערב או בסוף שבוע.");
   if (rec.minApplied) notes.push(`הוגדל למינימום לקריאה שלך (${money(state.pricing.minJob)}).`);
@@ -3413,6 +3444,21 @@ function recommendationCard(d, rec, qe) {
   }
   if (rec.sources.length) why.appendChild(h("p", { class: "muted" }, `מקורות מחירי השוק: ${rec.sources.join(", ")}. רוב המחירונים כוללים מע"מ או לא מציינים; אצלך אין מע"מ, אז כל הסכום נשאר אצלך.`));
   card.appendChild(why);
+  return card;
+}
+
+function quoteSummaryCard(d, rec, qe, rerender) {
+  const card = h("div", { class: "info-card q-summary" });
+  const final = num(d.finalPrice);
+  if (!final) { card.appendChild(h("p", { class: "q-line-note", style: "margin:0;" }, "כשיהיה מחיר, כאן יופיע מה שהלקוח יראה.")); return card; }
+  const rows = quoteLineAmounts(d);
+  rows.forEach((r) => card.appendChild(h("div", { class: "sum-row" }, h("span", {}, r.label), d.showLinePrices ? h("span", { class: "mono" }, money(r.amount)) : null)));
+  card.appendChild(h("div", { class: "sum-row sum-total" }, h("span", {}, 'סה"כ'), h("span", { class: "mono" }, money(final))));
+  if (rec.mid && final !== rec.mid) {
+    card.appendChild(h("p", { class: "q-line-note", style: "margin:8px 0 0;" }, `זה המחיר שכתבת. ההמלצה כרגע ${money(rec.mid)}.`,
+      h("button", { class: "link-btn", style: "margin-right:6px;", onclick: () => { d.finalPrice = String(rec.mid); qe.priceTouched = true; qe.lastMid = rec.mid; rerender(); } }, `עדכן ל-${money(rec.mid)}`)));
+  }
+  if (!d.showLinePrices) card.appendChild(h("p", { class: "q-line-note", style: "margin:6px 0 0;" }, "הלקוח רואה את רשימת העבודות ומחיר כולל. מחיר לכל שורה אפשר להפעיל למטה."));
   return card;
 }
 
@@ -3446,9 +3492,10 @@ function pricingSheet() {
     sheet.appendChild(list);
   }
   sheet.appendChild(h("div", { class: "row2" }, numField("מינימום לקריאה (₪)", "minJob"), numField("קבלן: אחוז ממחיר פרטי", "contractorPct")));
+  sheet.appendChild(numField("לקוח מסחרי: אחוז ממחיר פרטי", "commercialPct"));
   sheet.appendChild(h("div", { class: "row2" }, numField("יום עבודה (₪)", "dayRate"), numField("חצי יום (₪)", "halfDayRate")));
   sheet.appendChild(numField("תוספת על חומרים מהקטלוג (%)", "markupPct"));
-  sheet.appendChild(h("p", { class: "q-line-note", style: "margin:-6px 0 14px;" }, "יום וחצי יום לקוחים מהגיליון שלך (800 ו-600 ₪). אחוז הקבלן ומינימום הקריאה הם הערכה שלי, כדאי לעדכן."));
+  sheet.appendChild(h("p", { class: "q-line-note", style: "margin:-6px 0 14px;" }, "יום וחצי יום לקוחים מהגיליון שלך (800 ו-600 ₪). האחוזים לקבלן וללקוח מסחרי ומינימום הקריאה הם הערכה שלי, כדאי לעדכן."));
   sheet.appendChild(txtField("שם העסק (מופיע בהצעה)", "bizName", "למשל: השם שמופיע בקבלות שלך"));
   sheet.appendChild(h("div", { class: "row2" }, txtField("טלפון", "bizPhone", "050-..."), txtField("שורה נוספת", "bizLine", "למשל: מספר רישיון")));
   sheet.appendChild(txtField("הערת מע\"מ", "vatNote", ""));
@@ -3547,7 +3594,7 @@ function quoteCard(x) {
       h("span", { class: "job-amount mono" }, x.finalPrice === "" ? "—" : money(x.finalPrice))));
   if (work) card.appendChild(h("p", { class: "job-work" }, work));
   card.appendChild(h("div", { class: "job-bottom" },
-    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, x.clientType === "contractor" ? "קבלן" : "לקוח פרטי"), x.place && x.client ? h("span", { style: "margin-right:6px;" }, "· " + x.place) : null),
+    h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, clientTypeLabel(x.clientType)), x.place && x.client ? h("span", { style: "margin-right:6px;" }, "· " + x.place) : null),
     quoteStatusPill(x)));
   return card;
 }
