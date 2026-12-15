@@ -189,6 +189,7 @@
   .photo-kind{position:absolute;bottom:4px;right:4px;font-family:inherit;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;border:1px solid var(--border2);background:rgba(20,23,28,.85);color:var(--muted);cursor:pointer;}
   .photo-kind.before{color:var(--blue);border-color:rgba(61,169,252,.5);}
   .photo-kind.after{color:var(--green);border-color:rgba(61,220,132,.5);}
+  .cal-offer{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
   .biz-details{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
   .biz-details summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:10px;}
 </style>
@@ -1156,6 +1157,7 @@ function renderHome() {
     if (state.jobSheet) screen.appendChild(jobSheet());
     if (state.summary && state.summary.open) screen.appendChild(summarySheet());
     if (state.privSummary) screen.appendChild(privateSummarySheet());
+    if (state.gsync && state.gsync.open) screen.appendChild(gsyncSheet());
     if (state.backup.open) screen.appendChild(backupModal());
     return screen;
   }
@@ -2545,9 +2547,11 @@ async function upsertJob(job) {
   if (idx >= 0) state.jobs[idx] = saved; else state.jobs.push(saved);
   saveJobsLocal();
   await syncJobToCloud(saved);
+  scheduleQuietGoogleSync();
   return saved;
 }
 async function removeJob(id) {
+  rememberDeletedJob(state.jobs.find((j) => j.id === id));
   state.jobs = state.jobs.filter((j) => j.id !== id);
   saveJobsLocal();
   await deleteJobFromCloud(id);
@@ -2597,6 +2601,11 @@ function renderJobsPane(listWrap) {
       class: "template-btn", style: "margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;",
       onclick: () => { state.summary = { open: true, month: state.jobsMonth, billTo: null, copied: false }; render(); },
     }, icon("fileText", { size: 15 }), " סיכום חודשי לקבלן"));
+    const gst = gsyncSettings();
+    listWrap.appendChild(h("button", {
+      class: "template-btn", style: "margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;",
+      onclick: () => { state.gsync = { ...(state.gsync || {}), open: true }; render(); },
+    }, icon("calendar", { size: 15 }), gst.sheetId ? " סנכרון ליומן עבודות וליומן Google" : " חיבור ליומן עבודות (Google Sheets)"));
   }
 
   if (list.length === 0) {
@@ -3486,6 +3495,392 @@ function applyStartHash() {
 /* installable app: same service worker as the home screen */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch((e) => console.warn("sw register failed", e)); });
+}
+
+/* ---------------- Google sync: job log sheet + calendar (סנכרון ליומן עבודות וליומן Google) ----------------
+   Sheet: one tab per month ("דצמבר 2026"). Row 1: total, row 2: headers, rows 3+: one job per row.
+   Columns A-D are the original ones (תאריך, אתר / לקוח, עבודה שבוצעה, סכום). The app adds E-H at the end:
+   E סטטוס, F למי מחייבים, G מזהה באפליקציה, H עודכן. Column G is how a row and a job find each other,
+   so a job is never written twice. A row with no id (typed by hand, or added by Claude) becomes a job,
+   or is linked to a job with the same date and amount.
+   Two-way rule: each job remembers what its row looked like at the last sync (sheetSig). If only the row
+   changed, the job takes the row's values; if only the job changed, the row is rewritten; if both, the app wins.
+   Calendar: planned jobs get an all-day event; events from the calendar are offered as jobs (never imported
+   by themselves, since the calendar also holds private things). A link stored on the event prevents doubles.
+   Google sign-in uses the same Google Cloud client as the inventory app; the token stays on this device. */
+const GOOGLE_CLIENT_ID_FIELD = "848655443338-88fdgs39dsjoi9ks0ac8t04m2end44b3.apps.googleusercontent.com";
+const GSCOPES = "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/calendar.events";
+const SHEET_HEADERS = ["תאריך", "אתר / לקוח", "עבודה שבוצעה", "סכום (₪)", "סטטוס", "למי מחייבים", "מזהה באפליקציה", "עודכן"];
+const MONTH_TAB_RE = new RegExp(`^(${HE_MONTHS.join("|")}) (\\d{4})$`);
+let gToken = null, gTokenExp = 0, gTokenClient = null;
+
+function gsyncSettings() { return { sheetId: "", calendarOn: true, lastSync: "", ignoredEvents: [], ...(storeGet("gsync", {}) || {}) }; }
+function saveGsyncSettings(p) { storeSet("gsync", { ...gsyncSettings(), ...p }); }
+function sheetIdFromInput(v) {
+  const m = String(v || "").match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (m) return m[1];
+  return /^[a-zA-Z0-9_-]{20,}$/.test((v || "").trim()) ? v.trim() : "";
+}
+function deletedJobIds() { return storeGet("jobs-deleted", []); }
+function rememberDeletedJob(job) {
+  if (!job || !(job.sheetSig || job.calEventId)) return;
+  const list = deletedJobIds().filter((x) => x.id !== job.id);
+  list.push({ id: job.id, calEventId: job.calEventId || "", calOwned: !!job.calOwned });
+  storeSet("jobs-deleted", list.slice(-300));
+}
+
+/* google sign-in (token only lives on this device, about an hour) */
+function googleReady() {
+  if (!gToken) { const saved = storeGet("gtoken", null); if (saved && saved.exp > Date.now() + 60000) { gToken = saved.token; gTokenExp = saved.exp; } }
+  return !!(gToken && Date.now() < gTokenExp - 60000);
+}
+async function googleToken(interactive) {
+  if (googleReady()) return gToken;
+  const saved = storeGet("gtoken", null);
+  if (saved && saved.exp > Date.now() + 60000) { gToken = saved.token; gTokenExp = saved.exp; return gToken; }
+  if (!interactive) throw new Error("need-google-login");
+  await loadScriptOnce("https://accounts.google.com/gsi/client");
+  return await new Promise((resolve, reject) => {
+    if (!(window.google && google.accounts && google.accounts.oauth2)) { reject(new Error("Google sign-in did not load")); return; }
+    if (!gTokenClient) gTokenClient = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID_FIELD, scope: GSCOPES, callback: () => {} });
+    gTokenClient.callback = (resp) => {
+      if (resp.error) { reject(new Error(resp.error)); return; }
+      gToken = resp.access_token;
+      gTokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
+      storeSet("gtoken", { token: gToken, exp: gTokenExp });
+      resolve(gToken);
+    };
+    gTokenClient.error_callback = (err) => reject(new Error((err && err.type) || "popup closed"));
+    gTokenClient.requestAccessToken({ prompt: "" });
+  });
+}
+async function gapi(url, opts) {
+  opts = opts || {};
+  const token = await googleToken(false);
+  const res = await fetch(url, { method: opts.method || "GET", headers: { Authorization: "Bearer " + token, ...(opts.body ? { "Content-Type": "application/json" } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (res.status === 401) { gToken = null; storeSet("gtoken", null); throw new Error("need-google-login"); }
+  if (!res.ok) {
+    let msg = res.status + "";
+    try { const j = await res.json(); msg = (j.error && j.error.message) || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  return res.status === 204 ? null : await res.json();
+}
+
+/* row <-> job */
+function isoToSheetDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+function sheetDateToIso(v) {
+  if (typeof v === "number" && v > 30000) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); }
+  const m = String(v || "").trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})$/);
+  if (!m) return "";
+  const y = m[3].length === 2 ? "20" + m[3] : m[3];
+  return `${y}-${pad2(m[2])}-${pad2(m[1])}`;
+}
+function sheetAmount(v) {
+  if (v === "" || v === null || v === undefined) return "";
+  const n = Number(String(v).replace(/[^\d.-]/g, ""));
+  return isFinite(n) && String(v).trim() !== "" ? n : "";
+}
+function statusFromLabel(v) {
+  const t = String(v || "").trim();
+  const hit = JOB_STATUSES.find((s) => JOB_STATUS_META[s].label === t);
+  return hit || "done";
+}
+function billToCell(job) {
+  if ((job.billTo || "").trim()) return job.billTo.trim();
+  return job.clientName ? `פרטי - ${job.clientName}` : "פרטי";
+}
+function parseBillToCell(v) {
+  const t = String(v || "").trim();
+  if (!t) return { billTo: "", clientName: "" };
+  if (t.startsWith("פרטי")) return { billTo: "", clientName: t.replace(/^פרטי\s*-?\s*/, "") };
+  return { billTo: t, clientName: "" };
+}
+function jobToRow(job) {
+  const d = new Date(job.updatedAt || Date.now());
+  const stamp = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return [isoToSheetDate(job.date), job.place || "", job.work || "", job.amount === "" ? "" : Number(job.amount) || 0, (JOB_STATUS_META[job.status] || JOB_STATUS_META.done).label, billToCell(job), job.id, stamp];
+}
+function rowFields(row) {
+  const r = row || [];
+  const bt = parseBillToCell(r[5]);
+  return { date: sheetDateToIso(r[0]), place: String(r[1] || "").trim(), work: String(r[2] || "").trim(), amount: sheetAmount(r[3]), status: r[4] ? statusFromLabel(r[4]) : "done", billTo: bt.billTo, clientName: bt.clientName };
+}
+function rowSig(row) { const f = rowFields(row); return JSON.stringify([f.date, f.place, f.work, f.amount, f.status, f.billTo, f.clientName]); }
+function monthTabTitle(iso) { const [y, m] = monthKeyOf(iso).split("-").map(Number); return `${HE_MONTHS[m - 1]} ${y}`; }
+function tabRange(title, a1) { return `'${title.replace(/'/g, "''")}'!${a1}`; }
+
+// writes a job straight to storage (no new updatedAt), used for sync bookkeeping
+async function putJobQuiet(job) {
+  const idx = state.jobs.findIndex((j) => j.id === job.id);
+  if (idx >= 0) state.jobs[idx] = job; else state.jobs.push(job);
+  saveJobsLocal();
+  await syncJobToCloud(job);
+}
+
+/* the sheet sync. Returns a short report. Pure data in/out so it can be tested without Google. */
+async function syncJobsWithSheet(sheetId) {
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}`;
+  const report = { imported: 0, linked: 0, updatedFromSheet: 0, written: 0, appended: 0, removed: 0 };
+  const meta = await gapi(`${base}?fields=sheets.properties(sheetId,title)`);
+  const tabs = {};
+  (meta.sheets || []).forEach((s) => { if (MONTH_TAB_RE.test(s.properties.title)) tabs[s.properties.title] = { sheetId: s.properties.sheetId, rows: [] }; });
+
+  const titles = Object.keys(tabs);
+  if (titles.length) {
+    const ranges = titles.map((t) => "ranges=" + encodeURIComponent(tabRange(t, "A3:H"))).join("&");
+    const got = await gapi(`${base}/values:batchGet?${ranges}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`);
+    (got.valueRanges || []).forEach((vr, i) => { tabs[titles[i]].rows = vr.values || []; });
+  }
+
+  const deleted = new Map(deletedJobIds().map((x) => [x.id, x]));
+  const byId = new Map(state.jobs.map((j) => [j.id, j]));
+  const seenIds = new Set();
+  const writes = [];           // {range, values}
+  const removals = [];         // {sheetId, row (0-based)}
+  const now = new Date().toISOString();
+
+  for (const title of titles) {
+    const tab = tabs[title];
+    tab.rows.forEach((row, i) => {
+      const rowNo = i + 3;
+      const f = rowFields(row);
+      if (!f.date && !f.place && !f.work && f.amount === "") return; // empty row
+      let id = String(row[6] || "").trim();
+      if (id && deleted.has(id)) { removals.push({ sheetId: tab.sheetId, row: rowNo - 1 }); report.removed++; return; }
+      if (id && seenIds.has(id)) { removals.push({ sheetId: tab.sheetId, row: rowNo - 1 }); report.removed++; return; } // a double row
+      let job = id ? byId.get(id) : null;
+      if (!id) {
+        // a row typed by hand: link to the same job if the app has it, else make a job
+        job = state.jobs.find((j) => !seenIds.has(j.id) && !j.sheetSig && j.date === f.date && Number(j.amount) === Number(f.amount) && f.amount !== "");
+        if (job) report.linked++;
+      }
+      if (!job) {
+        job = { ...emptyJob(), ...f, id: id || uid(), status: f.status, createdAt: now, updatedAt: now };
+        ensureJobClient(job);
+        state.jobs.push(job); byId.set(job.id, job);
+        report.imported++;
+        const extra = jobToRow(job).slice(4);
+        writes.push({ range: tabRange(title, `E${rowNo}:H${rowNo}`), values: [extra] });
+        job.sheetSig = rowSig(row.slice(0, 4).concat(extra)); job.sheetSyncedAt = job.updatedAt;
+        seenIds.add(job.id);
+        return;
+      }
+      seenIds.add(job.id);
+      const sig = rowSig(row);
+      const appChanged = !job.sheetSyncedAt || (job.updatedAt || "") > job.sheetSyncedAt;
+      const sheetChanged = !!job.sheetSig && sig !== job.sheetSig;
+      if (!id) {
+        // first link: keep both wordings, only add the app's columns to the row
+        const out = jobToRow(job);
+        writes.push({ range: tabRange(title, `E${rowNo}:H${rowNo}`), values: [out.slice(4)] });
+        job.sheetSig = rowSig(row.slice(0, 4).concat(out.slice(4)));
+        job.sheetSyncedAt = job.updatedAt;
+        return;
+      }
+      if (monthTabTitle(job.date) !== title && !sheetChanged) {
+        removals.push({ sheetId: tab.sheetId, row: rowNo - 1 }); // job moved to another month
+        job.sheetSig = ""; seenIds.delete(job.id);
+        return;
+      }
+      if (sheetChanged && !appChanged) {
+        Object.assign(job, f, { updatedAt: now, sheetSyncedAt: now, sheetSig: sig });
+        if (f.billTo) job.clientName = "";
+        job.clientId = "";
+        ensureJobClient(job);
+        report.updatedFromSheet++;
+        return;
+      }
+      if (appChanged || !job.sheetSig) {
+        const out = jobToRow(job);
+        writes.push({ range: tabRange(title, `A${rowNo}:H${rowNo}`), values: [out] });
+        job.sheetSig = rowSig(out); job.sheetSyncedAt = job.updatedAt;
+        report.written++;
+      }
+    });
+  }
+
+  // jobs that have no row yet
+  const newTabs = [];
+  const appendAt = {};
+  titles.forEach((t) => { appendAt[t] = tabs[t].rows.length + 3; });
+  for (const job of state.jobs) {
+    if (seenIds.has(job.id)) continue;
+    const title = monthTabTitle(job.date);
+    if (!tabs[title] && !newTabs.includes(title)) { newTabs.push(title); appendAt[title] = 3; }
+    const rowNo = appendAt[title]++;
+    const out = jobToRow(job);
+    writes.push({ range: tabRange(title, `A${rowNo}:H${rowNo}`), values: [out] });
+    job.sheetSig = rowSig(out); job.sheetSyncedAt = job.updatedAt;
+    report.appended++;
+  }
+
+  // new month tabs, same look as the first one
+  if (newTabs.length) {
+    const res = await gapi(`${base}:batchUpdate`, { method: "POST", body: { requests: newTabs.map((title) => ({ addSheet: { properties: { title, rightToLeft: true } } })) } });
+    (res.replies || []).forEach((r, i) => { tabs[newTabs[i]] = { sheetId: r.addSheet.properties.sheetId, rows: [] }; });
+  }
+  const touched = new Set(writes.map((w) => w.range.split("!")[0].replace(/^'|'$/g, "").replace(/''/g, "'")));
+  touched.forEach((title) => {
+    writes.push({ range: tabRange(title, "C1:D1"), values: [["סה\"כ לחודש", "=SUMIFS(D3:D,E3:E,\"<>מתוכנן\")"]] });
+    writes.push({ range: tabRange(title, "A2:H2"), values: [SHEET_HEADERS] });
+  });
+  if (writes.length) await gapi(`${base}/values:batchUpdate`, { method: "POST", body: { valueInputOption: "USER_ENTERED", data: writes } });
+
+  // tidy: formats, date order, then remove rows (bottom first)
+  const requests = [];
+  touched.forEach((title) => {
+    const sid = tabs[title].sheetId;
+    requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 2, startColumnIndex: 3, endColumnIndex: 4 }, cell: { userEnteredFormat: { numberFormat: { type: "CURRENCY", pattern: "#,##0 \"₪\"" } } }, fields: "userEnteredFormat.numberFormat" } });
+    requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 2, startColumnIndex: 0, endColumnIndex: 1 }, cell: { userEnteredFormat: { numberFormat: { type: "DATE", pattern: "dd/mm/yyyy" } } }, fields: "userEnteredFormat.numberFormat" } });
+    requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 3, endColumnIndex: 4 }, cell: { userEnteredFormat: { numberFormat: { type: "CURRENCY", pattern: "#,##0 \"₪\"" }, textFormat: { bold: true } } }, fields: "userEnteredFormat(numberFormat,textFormat)" } });
+    requests.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: 2 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: "userEnteredFormat.textFormat" } });
+  });
+  removals.sort((a, b) => b.row - a.row).forEach((r) => requests.push({ deleteDimension: { range: { sheetId: r.sheetId, dimension: "ROWS", startIndex: r.row, endIndex: r.row + 1 } } }));
+  touched.forEach((title) => requests.push({ sortRange: { range: { sheetId: tabs[title].sheetId, startRowIndex: 2, startColumnIndex: 0, endColumnIndex: 8 }, sortSpecs: [{ dimensionIndex: 0, sortOrder: "ASCENDING" }] } }));
+  if (requests.length) await gapi(`${base}:batchUpdate`, { method: "POST", body: { requests } });
+
+  // deleted jobs are now gone from the sheet
+  storeSet("jobs-deleted", deletedJobIds().filter((x) => x.calEventId && !x.calDone));
+  saveJobsLocal();
+  for (const j of state.jobs) await syncJobToCloud(j);
+  return report;
+}
+
+/* calendar: planned jobs -> events; events -> offered as jobs */
+async function syncJobsWithCalendar() {
+  const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+  const report = { created: 0, moved: 0, offered: [] };
+  const from = new Date(); from.setDate(from.getDate() - 45);
+  const to = new Date(); to.setDate(to.getDate() + 90);
+  const list = await gapi(`${base}?singleEvents=true&orderBy=startTime&maxResults=500&timeMin=${encodeURIComponent(from.toISOString())}&timeMax=${encodeURIComponent(to.toISOString())}`);
+  const events = list.items || [];
+  const byJob = new Map();
+  events.forEach((ev) => { const id = ev.extendedProperties && ev.extendedProperties.private && ev.extendedProperties.private.echkJobId; if (id) byJob.set(id, ev); });
+  const ignored = new Set(gsyncSettings().ignoredEvents || []);
+  const evDate = (ev) => (ev.start && (ev.start.date || (ev.start.dateTime || "").slice(0, 10))) || "";
+
+  // removed jobs: delete only events the app made itself
+  const del = deletedJobIds();
+  for (const x of del) {
+    if (x.calEventId && x.calOwned) { try { await gapi(`${base}/${x.calEventId}`, { method: "DELETE" }); } catch (_) {} }
+    x.calDone = true;
+  }
+  storeSet("jobs-deleted", del.filter((x) => !x.calDone));
+
+  for (const job of state.jobs) {
+    const ev = byJob.get(job.id) || (job.calEventId ? events.find((e) => e.id === job.calEventId) : null);
+    if (ev) {
+      job.calEventId = ev.id;
+      const d = evDate(ev);
+      if (d && d !== job.date && job.calDate === job.date) { job.date = d; job.updatedAt = new Date().toISOString(); report.moved++; } // moved in the calendar
+      else if (d && d !== job.date && job.calOwned) { await gapi(`${base}/${ev.id}`, { method: "PATCH", body: { start: { date: job.date }, end: { date: nextDay(job.date) } } }); }
+      job.calDate = job.date;
+      continue;
+    }
+    if (job.status !== "planned" || job.date < todayISO()) continue;
+    const created = await gapi(base, { method: "POST", body: {
+      summary: `⚡ ${[job.place, job.work].filter(Boolean).join(" - ") || "עבודה"}`.slice(0, 120),
+      description: [job.billTo ? `קבלן: ${job.billTo}` : job.clientName ? `לקוח: ${job.clientName}` : "", job.amount !== "" ? `סכום: ${money(job.amount)}` : ""].filter(Boolean).join("\n"),
+      start: { date: job.date }, end: { date: nextDay(job.date) },
+      extendedProperties: { private: { echkJobId: job.id } },
+    } });
+    job.calEventId = created.id; job.calOwned = true; job.calDate = job.date;
+    report.created++;
+  }
+  const linkedEventIds = new Set(state.jobs.map((j) => j.calEventId).filter(Boolean));
+  report.offered = events.filter((ev) => !linkedEventIds.has(ev.id) && !ignored.has(ev.id) && ev.status !== "cancelled" && ev.summary && evDate(ev) <= todayISO())
+    .map((ev) => ({ id: ev.id, title: ev.summary, date: evDate(ev) }))
+    .filter((ev) => !state.jobs.some((j) => j.date === ev.date && normName(`${j.place} ${j.work}`).includes(normName(ev.title).slice(0, 12))));
+  saveJobsLocal();
+  for (const j of state.jobs) await syncJobToCloud(j);
+  return report;
+}
+function nextDay(iso) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }
+async function jobFromEvent(ev) {
+  const job = await upsertJob({ ...emptyJob(), date: ev.date, place: ev.title, status: "done", calEventId: ev.id, calDate: ev.date });
+  try {
+    await gapi(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${ev.id}`, { method: "PATCH", body: { extendedProperties: { private: { echkJobId: job.id } } } });
+  } catch (e) { console.warn("event link failed", e); }
+  return job;
+}
+
+/* one button: sign in to Google if needed, then sheet, then calendar */
+async function runGoogleSync(interactive) {
+  const st = gsyncSettings();
+  const gs = state.gsync || (state.gsync = {});
+  if (!st.sheetId) { gs.msg = "הדבק קודם את הקישור לגיליון."; render(); return; }
+  gs.busy = true; gs.msg = "מסנכרן..."; render();
+  try {
+    await googleToken(interactive);
+    const r = await syncJobsWithSheet(st.sheetId);
+    let msg = `הגיליון מעודכן. ${r.imported ? `${r.imported} עבודות נכנסו מהגיליון. ` : ""}${r.appended ? `${r.appended} שורות נוספו. ` : ""}${r.written + r.updatedFromSheet ? `${r.written + r.updatedFromSheet} עודכנו. ` : ""}${r.removed ? `${r.removed} כפולות או מחוקות הוסרו.` : ""}`;
+    if (st.calendarOn) {
+      try {
+        const c = await syncJobsWithCalendar();
+        gs.offered = c.offered;
+        msg += ` ביומן: ${c.created ? `${c.created} עבודות מתוכננות נוספו` : "אין שינוי"}${c.moved ? `, ${c.moved} הוזזו לפי היומן` : ""}.`;
+      } catch (e) {
+        msg += " היומן לא סונכרן (" + (e.message || e) + ").";
+      }
+    }
+    saveGsyncSettings({ lastSync: new Date().toISOString() });
+    gs.msg = msg.trim();
+  } catch (e) {
+    gs.msg = e.message === "need-google-login" ? "צריך להתחבר ל-Google כדי לסנכרן." : "הסנכרון נכשל: " + (e.message || e);
+  }
+  gs.busy = false;
+  render();
+}
+// after each save, quietly keep the sheet up to date when Google is already signed in on this device
+let gsyncTimer = null;
+function scheduleQuietGoogleSync() {
+  const st = gsyncSettings();
+  if (!st.sheetId) return;
+  const t = storeGet("gtoken", null);
+  if (!googleReady() && !(t && t.exp > Date.now() + 60000)) return;
+  clearTimeout(gsyncTimer);
+  gsyncTimer = setTimeout(async () => {
+    try { await googleToken(false); const r = await syncJobsWithSheet(st.sheetId); if (r.imported || r.updatedFromSheet) render(); saveGsyncSettings({ lastSync: new Date().toISOString() }); } catch (e) { console.warn("quiet sheet sync skipped", e.message); }
+  }, 2500);
+}
+
+function gsyncSheet() {
+  const st = gsyncSettings();
+  const gs = state.gsync || (state.gsync = {});
+  const close = () => { gs.open = false; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "סנכרון ליומן עבודות וליומן Google"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 12px;" },
+    "כל עבודה נרשמת פעם אחת בגיליון, בלשונית של החודש שלה, עם סטטוס התשלום. שורה שתכתוב בגיליון נכנסת לאפליקציה. עבודה מתוכננת נכנסת גם ליומן Google."));
+  const linkI = textInput({ value: st.sheetId ? `https://docs.google.com/spreadsheets/d/${st.sheetId}` : "", placeholder: "הדבק כאן את הקישור לגיליון \"יומן עבודות\"", dir: "ltr" });
+  linkI.addEventListener("change", (e) => { const id = sheetIdFromInput(e.target.value); saveGsyncSettings({ sheetId: id }); gs.msg = id ? "הגיליון נשמר." : "זה לא נראה כמו קישור לגיליון Google."; render(); });
+  sheet.appendChild(fieldWrap("הגיליון", linkI));
+  sheet.appendChild(h("div", { class: "chip-row", style: "margin-bottom:12px;" },
+    h("button", { class: "choice-chip" + (st.calendarOn ? " active" : ""), onclick: () => { saveGsyncSettings({ calendarOn: !st.calendarOn }); render(); } }, st.calendarOn ? "✓ גם יומן Google" : "בלי יומן Google")));
+  const btn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, gs.busy ? "מסנכרן..." : googleReady() ? "סנכרן עכשיו" : "התחבר ל-Google וסנכרן");
+  btn.disabled = !!gs.busy;
+  btn.addEventListener("click", () => runGoogleSync(true));
+  sheet.appendChild(btn);
+  if (gs.msg) sheet.appendChild(h("p", { style: "font-size:12.5px;line-height:1.6;margin:4px 0 10px;color:var(--text);" }, gs.msg));
+  if (st.lastSync) sheet.appendChild(h("p", { class: "muted", style: "font-size:11px;margin:0 0 10px;" }, `סנכרון אחרון: ${new Date(st.lastSync).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`));
+
+  const offered = gs.offered || [];
+  if (offered.length) {
+    sheet.appendChild(h("h3", { class: "section-label" }, `מהיומן, עוד לא בעבודות (${offered.length})`));
+    offered.slice(0, 20).forEach((ev) => {
+      const add = h("button", { class: "tag-chip" }, "+ עבודה");
+      add.addEventListener("click", async () => { const job = await jobFromEvent(ev); gs.offered = offered.filter((x) => x.id !== ev.id); gs.open = false; openJobSheet(job); scheduleQuietGoogleSync(); });
+      const skip = h("button", { class: "link-btn", style: "font-size:12px;" }, "לא עבודה");
+      skip.addEventListener("click", () => { saveGsyncSettings({ ignoredEvents: [...(gsyncSettings().ignoredEvents || []), ev.id].slice(-500) }); gs.offered = offered.filter((x) => x.id !== ev.id); render(); });
+      sheet.appendChild(h("div", { class: "cal-offer" }, h("span", { class: "mono", style: "font-size:12px;color:var(--muted);" }, shortDate(ev.date)), h("span", { style: "flex:1;min-width:0;" }, ev.title), add, skip));
+    });
+  }
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
 }
 
 /* ---------------- boot ---------------- */
