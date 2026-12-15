@@ -1403,6 +1403,12 @@ function renderDetail() {
     onAfterDelete: (item) => syncStageFromTasks(state.activeSite, item.stageId),
   }));
   if (d.tab === "equipment") body.appendChild(checklistSection({ title: "ציוד נדרש", iconName: "package", items: site.equipment, key: "equipment", withQty: true, equipmentMode: true }));
+  /* ==== מחירון והזמנות: קישור להזמנת ציוד חסר (pricelist.html) ==== */
+  if (d.tab === "equipment") {
+    const missingCount = (site.equipment || []).filter((eq) => !isEquipmentReady(eq)).length;
+    if (missingCount) body.appendChild(h("a", { class: "btn-primary", style: "margin:12px 0;text-decoration:none;", href: "pricelist.html?site=" + encodeURIComponent(site.id) }, `להזמנת החסרים (${missingCount}) עם הספק הזול`));
+  }
+  /* ==== סוף: מחירון והזמנות ==== */
   if (d.tab === "stages") body.appendChild(stagesTab(site));
   screen.appendChild(body);
 

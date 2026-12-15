@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<title>מחירון והזמנות</title>
+<meta name="claude:search" content="מחירון של ספקי חשמל וכלי עבודה עם חיפוש בכל הספקים והשוואת מחיר. מכאן בונים הזמנה לפי ספק ושולחים בוואטסאפ, רואים ציוד חסר מהפרויקטים ומנהלים רשימת ציוד קבוע ברכב. עיצוב כהה לטלפון בעברית." />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root{
+    --bg:#14171C; --surface:#1B2028; --surface2:#242A33; --border:#2A313D; --border2:#333B47;
+    --text:#EDEFF2; --muted:#8A93A3; --faint:#5C6472;
+    --amber:#F5A524; --amber-soft:rgba(245,165,36,.9); --amber-glow:rgba(245,165,36,.35);
+    --green:#3DDC84; --blue:#3DA9FC; --red:#EF4444; --red-soft:#FCA5A5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Heebo',sans-serif; min-height:100vh; -webkit-tap-highlight-color:transparent; padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+  button{font-family:inherit; cursor:pointer;}
+  a{color:var(--blue);}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .header{position:sticky; top:0; background:rgba(20,23,28,.96); backdrop-filter:blur(6px); border-bottom:1px solid #22262E; padding:calc(14px + env(safe-area-inset-top)) 14px 12px; z-index:10;}
+  .brand{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .brand-icon{width:34px;height:34px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;flex-shrink:0;}
+  .title{font-size:18px;font-weight:800;margin:0;line-height:1.15;}
+  .subtitle{font-size:12px;color:var(--faint);margin:2px 0 0;}
+  .back-link{margin-inline-start:auto; font-size:12px; color:var(--muted); text-decoration:none; border:1px solid var(--border2); border-radius:8px; padding:6px 9px;}
+  .input{width:100%; background:var(--surface); border:1px solid var(--border2); border-radius:9px; padding:11px 12px; font-size:16px; color:var(--text); outline:none; font-family:inherit;}
+  .input:focus{border-color:var(--amber-soft); box-shadow:0 0 0 2px var(--amber-glow);}
+  .input::placeholder{color:var(--faint);}
+  .page{padding:12px 14px; display:flex; flex-direction:column; gap:10px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:12px;}
+  .row{display:flex; align-items:center; gap:8px;}
+  .grow{flex:1; min-width:0;}
+  .pname{font-size:14px; font-weight:600; margin:0; line-height:1.35;}
+  .pmeta{font-size:12px; color:var(--muted); margin:3px 0 0;}
+  .price{font-family:'JetBrains Mono',monospace; font-weight:600; font-size:15px; color:var(--amber); white-space:nowrap;}
+  .price.none{color:var(--faint); font-size:12px;}
+  .thumb{width:52px; height:52px; border-radius:8px; object-fit:contain; background:#fff; flex-shrink:0;}
+  .thumb.ph{background:var(--surface2);}
+  .btn{background:var(--surface2); color:var(--text); border:1px solid var(--border2); border-radius:9px; min-height:44px; padding:0 14px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
+  .btn.primary{background:var(--amber); color:var(--bg); border-color:var(--amber);}
+  .btn.small{min-height:36px; padding:0 10px; font-size:13px;}
+  .btn.ghost{background:transparent;}
+  .btn.danger{color:var(--red-soft); border-color:rgba(239,68,68,.4); background:transparent;}
+  .btn.full{width:100%;}
+  .btn:active{transform:scale(.97);}
+  .badge{display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+  .badge.best{background:rgba(61,220,132,.15); color:var(--green); border:1px solid rgba(61,220,132,.4);}
+  .badge.sup{background:var(--surface2); color:var(--muted); border:1px solid var(--border2);}
+  .badge.miss{background:rgba(239,68,68,.12); color:var(--red-soft); border:1px solid rgba(239,68,68,.4);}
+  .badge.ok{background:rgba(61,220,132,.12); color:var(--green); border:1px solid rgba(61,220,132,.35);}
+  .chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none;}
+  .chip{flex-shrink:0; border:1px solid var(--border2); background:var(--surface); color:var(--muted); border-radius:999px; padding:7px 12px; font-size:13px; min-height:36px;}
+  .chip.on{background:var(--amber); color:var(--bg); border-color:var(--amber); font-weight:700;}
+  .section-title{font-size:13px; font-weight:800; color:var(--amber-soft); margin:8px 2px 0;}
+  .empty{text-align:center; color:var(--muted); padding:40px 16px; font-size:14px; line-height:1.6;}
+  .alts{margin-top:10px; border-top:1px solid var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;}
+  .alt{display:flex; align-items:center; gap:8px; font-size:13px;}
+  .alt .n{flex:1; min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .qty{display:flex; align-items:center; gap:4px;}
+  .qty button{width:36px; height:36px; border-radius:8px; border:1px solid var(--border2); background:var(--surface2); color:var(--text); font-size:18px;}
+  .qty input{width:52px; text-align:center; padding:7px 4px; font-size:15px;}
+  .total{display:flex; justify-content:space-between; font-weight:700; font-size:14px; padding-top:8px; border-top:1px solid var(--border); margin-top:8px;}
+  .tabbar{position:fixed; bottom:0; left:0; right:0; background:rgba(27,32,40,.98); border-top:1px solid var(--border); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20;}
+  .tab{flex:1; background:none; border:none; color:var(--muted); padding:9px 2px 8px; font-size:12px; font-weight:600; min-height:58px; display:flex; flex-direction:column; align-items:center; gap:3px; position:relative;}
+  .tab .ic{font-size:19px; line-height:1;}
+  .tab.on{color:var(--amber);}
+  .tab .cnt{position:absolute; top:5px; inset-inline-end:calc(50% - 22px); background:var(--red); color:#fff; border-radius:999px; font-size:10px; padding:1px 5px; font-weight:700;}
+  .toast{position:fixed; bottom:calc(86px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:#2F3743; border:1px solid var(--border2); color:var(--text); padding:10px 16px; border-radius:10px; font-size:14px; z-index:50; max-width:90vw; text-align:center;}
+  .sheet-bg{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:40; display:flex; align-items:flex-end;}
+  .sheet{background:var(--surface); width:100%; max-height:88vh; overflow:auto; border-radius:16px 16px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom));}
+  .sheet h3{margin:0 0 10px; font-size:16px;}
+  .note{font-size:12px; color:var(--faint); line-height:1.5;}
+  .toggle{min-width:74px;}
+  .trial{background:rgba(61,169,252,.12); border:1px solid rgba(61,169,252,.4); color:#BFE0FF; font-size:12px; padding:7px 12px; text-align:center;}
+  @media print{
+    body{background:#fff; color:#000; padding:0;}
+    .header,.tabbar,.page,.toast,.sheet-bg,.trial{display:none !important;}
+    #print-area{display:block !important;}
+  }
+  #print-area{display:none; font-family:Arial,sans-serif; direction:rtl; padding:20px;}
+  #print-area table{width:100%; border-collapse:collapse; margin-top:12px;}
+  #print-area td,#print-area th{border:1px solid #999; padding:6px; font-size:13px; text-align:right;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-area"></div>
+<script>
+/* =====================================================================
+   מחירון והזמנות (price list + supplier orders + fixed van equipment)
+   - Catalog: catalog-data.json in this folder (weekly scraper, many suppliers).
+   - Own data: ONE versioned object in localStorage "echk:pl:data".
+     All reads/writes go through plLoad()/plSave(), so moving to Firebase
+     later only means swapping those two functions.
+   - Reads (never writes) the field app's projects: echk:sites-index and
+     echk:site:{id}, to list equipment marked "missing" (חסר).
+   ===================================================================== */
+const PL_VERSION = '2026-12-15.1';
+const PL_KEY = 'echk:pl:data';
+const PL_DATA_VERSION = 1;
+const CATALOG_URLS = ['./catalog-data.json', 'catalog-data.json'];
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function emptyData(){
+  return { v: PL_DATA_VERSION, cart: [], orders: [], van: [], links: {}, suppliers: {}, favorites: [], importedOld: false };
+}
+function migrate(d){
+  if (!d || typeof d !== 'object') return emptyData();
+  // v1 is the first version; future versions migrate from here, never wipe.
+  const base = emptyData();
+  for (const k of Object.keys(base)) if (d[k] === undefined) d[k] = base[k];
+  d.v = PL_DATA_VERSION;
+  return d;
+}
+function plLoad(){
+  try { const raw = localStorage.getItem(PL_KEY); return migrate(raw ? JSON.parse(raw) : null); }
+  catch (e) { console.error('pl load failed', e); return emptyData(); }
+}
+function plSave(d){
+  try { localStorage.setItem(PL_KEY, JSON.stringify(d)); return true; }
+  catch (e) { console.error('pl save failed', e); toast('השמירה במכשיר נכשלה (האחסון מלא או חסום)'); return false; }
+}
+
+/* ---------------- field app projects (read only) ---------------- */
+function readJSON(key, fallback){
+  try { const raw = localStorage.getItem(key); return raw == null ? fallback : JSON.parse(raw); } catch (e) { return fallback; }
+}
+function equipmentIsMissing(eq){
+  if (eq && eq.status) return eq.status === 'missing';
+  return !(eq && eq.done);
+}
+const DEMO_SITE = { id: 'demo', name: 'פרויקט לדוגמה', equipment: [
+  { id: 'd1', text: 'מפסק חכם WIFI לדוד', status: 'missing', qty: '1' },
+  { id: 'd2', text: 'ממסר פחת', status: 'missing', qty: '2' },
+  { id: 'd3', text: 'תוף כבל מאריך 25 מטר', status: 'missing' } ] };
+function loadMissingFromProjects(){
+  let index = readJSON('echk:sites-index', []);
+  if (window.PL_TRIAL && (!Array.isArray(index) || !index.length)) return DEMO_SITE.equipment.map(eq => ({ siteId: 'demo', siteName: DEMO_SITE.name, eqId: eq.id, text: eq.text, qty: eq.qty || '' }));
+  const out = [];
+  (Array.isArray(index) ? index : []).forEach(entry => {
+    const site = readJSON('echk:site:' + entry.id, null) || entry;
+    (site.equipment || []).forEach(eq => {
+      if (!eq || !eq.text || !equipmentIsMissing(eq)) return;
+      out.push({ siteId: site.id || entry.id, siteName: site.name || entry.name || 'פרויקט', eqId: eq.id, text: eq.text, qty: eq.qty || '' });
+    });
+  });
+  return out;
+}
+
+/* ---------------- catalog ---------------- */
+let catalog = { updatedAt: '', suppliers: [], products: [] };
+
+function normSku(s){ return String(s || '').toUpperCase().replace(/[\s\-_./]/g, ''); }
+function normText(s){
+  return String(s || '').toLowerCase()
+    .replace(/["'״׳`]/g, '')
+    .replace(/[^֐-׿a-z0-9.]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function tokens(s){ return normText(s).split(' ').filter(t => t.length > 1); }
+/* a manufacturer model code (DTD156, UT208B, GBH2-26), not a spec like 1000V, 2000W, IP67, 1X16C, 3X2.5 */
+function isModelCode(n){
+  if (!n || n.length < 5 || n.length > 20) return false;
+  const letters = (n.match(/[A-Z]/g) || []).length, digits = (n.match(/\d/g) || []).length;
+  if (letters < 2 || digits < 2) return false;
+  if (/^\d+(\.\d+)?(V|VAC|VDC|W|KW|A|MA|KA|MM|CM|NM|MAH|AH|HZ|KG|LM|K|RPM|BAR|PSI|MM2|GB|TB|LED)+$/.test(n)) return false;
+  if (/^IP\d+$/.test(n) || /^\d+X\d+/.test(n) || /^(VDE|TRMS|WIFI|USB|LED)\d*$/.test(n)) return false;
+  return true;
+}
+function productKey(supplier, p){ return supplier + '|' + (p.sku || p.name); }
+
+function buildCatalog(raw){
+  const products = [];
+  (raw.suppliers || []).forEach(s => {
+    (s.products || []).forEach(p => {
+      if (!p || !p.name) return;
+      const price = typeof p.price === 'number' && p.price > 0 ? p.price : null;
+      products.push({
+        key: productKey(s.supplierName, p), supplier: s.supplierName, website: s.supplierWebsite || '',
+        name: p.name, sku: p.sku || '', unit: p.unit || "יח'", price, img: p.imageUrl || '', url: p.productUrl || '',
+        cat: p.category || '', nsku: normSku(p.sku), text: normText(p.name + ' ' + (p.sku || '')), toks: tokens(p.name + ' ' + (p.sku || ''))
+      });
+    });
+  });
+  // Same product at several suppliers: match by manufacturer code (SKU/model) when
+  // it is a real model code (has letters and digits), or by a model code that
+  // appears in the product name. Each group gets its cheapest price.
+  const groups = {};
+  products.forEach(p => {
+    const codes = new Set();
+    if (isModelCode(p.nsku)) codes.add(p.nsku);
+    (p.name.toUpperCase().match(/[A-Z0-9][A-Z0-9\-./]{3,}/g) || []).forEach(c => { const n = normSku(c); if (isModelCode(n)) codes.add(n); });
+    p.codes = [...codes];
+    p.codes.forEach(c => { (groups[c] = groups[c] || []).push(p); });
+  });
+  // a code shared by many products is a spec or a series, not one model
+  for (const c of Object.keys(groups)) if (new Set(groups[c].map(x => x.supplier)).size < 2 || groups[c].length > 6) delete groups[c];
+  products.forEach(p => { p.codes = p.codes.filter(c => groups[c]); });
+  products.forEach(p => {
+    const same = new Map();
+    p.codes.forEach(c => (groups[c] || []).forEach(q => { if (q.supplier !== p.supplier) same.set(q.key, q); }));
+    p.same = [...same.values()];
+  });
+  catalog = {
+    updatedAt: raw.updatedAt || '',
+    suppliers: (raw.suppliers || []).map(s => ({ name: s.supplierName, website: s.supplierWebsite || '', count: (s.products || []).length })),
+    products, byKey: Object.fromEntries(products.map(p => [p.key, p]))
+  };
+}
+async function loadCatalog(){
+  for (const u of CATALOG_URLS){
+    try {
+      const r = await fetch(u, { cache: 'no-cache' });
+      if (!r.ok) continue;
+      const raw = await r.json();
+      buildCatalog(raw);
+      try { if (JSON.stringify(raw).length < 1500000) localStorage.setItem('echk:pl:catalog-cache', JSON.stringify(raw)); } catch (e) {}
+      return true;
+    } catch (e) { console.warn('catalog fetch failed', u, e); }
+  }
+  const cached = readJSON('echk:pl:catalog-cache', null);
+  if (cached) { buildCatalog(cached); state.offlineCatalog = true; return true; }
+  return false;
+}
+
+/* cheapest offer for a product: itself or the same item at another supplier */
+function offersFor(p){
+  const all = [p, ...(p.same || [])].filter(x => x.price);
+  all.sort((a, b) => a.price - b.price);
+  return all;
+}
+function isCheapest(p){
+  const o = offersFor(p);
+  return o.length > 1 && o[0].key === p.key;
+}
+/* similar products at other suppliers, by shared name words (for items without a shared code) */
+function similarAtOthers(p, limit){
+  const pt = new Set(p.toks);
+  if (!pt.size) return [];
+  const scored = [];
+  for (const q of catalog.products){
+    if (q.supplier === p.supplier || !q.price) continue;
+    let hit = 0; for (const t of new Set(q.toks)) if (pt.has(t) && !/^\d+$/.test(t)) hit++;
+    const score = hit / pt.size;
+    if (hit >= 2 && score >= 0.34) scored.push({ q, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.q.price - b.q.price);
+  return scored.slice(0, limit || 5).map(x => x.q);
+}
+
+/* words electricians and shops use for the same thing */
+const SYNONYMS = {
+  'מפסק': ['ממסר', 'מאז'], 'ממסר': ['מפסק'], 'מאז': ['חצי אוטומט', 'מפסק אוטומטי'],
+  'בודק': ['טסטר', 'גלאי'], 'טסטר': ['בודק'], 'גלאי': ['בודק'],
+  'מברגה': ['מקדחה'], 'מקדחה': ['מברגה'], 'פטישון': ['פטיש חציבה', 'קונגו'],
+  'כבל': ['חוט'], 'חוט': ['כבל'], 'מאריך': ['תוף', 'גלגלת'], 'גלגלת': ['תוף'], 'תוף': ['גלגלת'],
+  'פלייר': ['צבת', 'פלאייר'], 'צבת': ['פלייר'], 'קטר': ['חותך'], 'חותך': ['קטר'],
+  'נורה': ['נורת', 'לד'], 'שקע': ['שקעים'], 'משחזת': ['דיסק'],
+};
+function search(query, opts){
+  opts = opts || {};
+  const qt = tokens(query);
+  const qsku = normSku(query);
+  let list = catalog.products;
+  if (opts.supplier) list = list.filter(p => p.supplier === opts.supplier);
+  if (opts.favorites) list = list.filter(p => data.favorites.includes(p.key));
+  if (!qt.length && !qsku) return opts.favorites ? list.slice(0, 200) : [];
+  const res = [];
+  for (const p of list){
+    let score = 0;
+    if (qsku.length >= 3 && p.nsku && p.nsku.includes(qsku)) score += 5;
+    let all = true;
+    for (const t of qt){
+      if (p.text.includes(t)) score += 1;
+      else if (t.length > 4 && /(ים|ות)$/.test(t) && p.text.includes(t.slice(0, -2))) score += 0.8; // plural → singular
+      else if (t.length > 3 && /י$/.test(t) && p.text.includes(t.slice(0, -1))) score += 0.8;    // מפסקי → מפסק
+      else if ((SYNONYMS[t] || []).some(x => p.text.includes(x))) score += 0.7;
+      else { all = false; }
+    }
+    if (qt.length && !all && score < 5) continue;
+    if (score > 0) res.push({ p, score });
+  }
+  res.sort((a, b) => b.score - a.score || ((a.p.price || 1e9) - (b.p.price || 1e9)));
+  return res.slice(0, 80).map(x => x.p);
+}
+
+/* ---------------- state ---------------- */
+let data = plLoad();
+const params = new URLSearchParams(location.search);
+const state = {
+  tab: params.get('site') ? 'missing' : 'prices',
+  query: '', supplier: '', favOnly: false,
+  siteFilter: params.get('site') || '',
+  sheet: null, loading: true, catalogError: false, offlineCatalog: false,
+  isTrial: !!window.PL_TRIAL,
+};
+
+function save(){ plSave(data); }
+function toast(msg){
+  const old = document.querySelector('.toast'); if (old) old.remove();
+  const t = h('div', { class: 'toast' }, msg); document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+function fmtPrice(n){ return n == null ? '' : '₪' + (Math.round(n * 100) / 100).toLocaleString('he-IL'); }
+function todayStr(){ const d = new Date(); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+
+/* ---------------- DOM helper (same pattern as the field app) ---------------- */
+function h(tag, attrs, ...children){
+  const el = document.createElement(tag);
+  attrs = attrs || {};
+  for (const [k, v] of Object.entries(attrs)){
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+    else el.setAttribute(k, v);
+  }
+  for (const c of children.flat(Infinity)){
+    if (c === null || c === undefined || c === false) continue;
+    el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(c) : c);
+  }
+  return el;
+}
+
+/* ---------------- cart / orders ---------------- */
+function addToCart(p, qty, source){
+  qty = Math.max(1, Number(qty) || 1);
+  const existing = data.cart.find(l => l.key === p.key && (!source || (l.source && l.source.eqId === source.eqId)));
+  if (existing && !source) existing.qty += qty;
+  else if (!existing) data.cart.push({ id: uid(), key: p.key, supplier: p.supplier, name: p.name, sku: p.sku, unit: p.unit, price: p.price, url: p.url, qty, source: source || null });
+  save(); render();
+  toast('נוסף להזמנה מ' + p.supplier);
+}
+function cartGroups(lines){
+  const g = {};
+  lines.forEach(l => { (g[l.supplier] = g[l.supplier] || []).push(l); });
+  return Object.entries(g).map(([supplier, items]) => ({ supplier, items, total: items.reduce((s, l) => s + (l.price || 0) * l.qty, 0) }));
+}
+function orderText(supplier, items){
+  const lines = ['הזמנה - ' + todayStr(), ''];
+  items.forEach((l, i) => {
+    let line = (i + 1) + '. ' + l.name + ' — כמות: ' + l.qty + (l.unit ? ' ' + l.unit : '');
+    if (l.sku) line += ' (מק"ט ' + l.sku + ')';
+    lines.push(line);
+  });
+  const total = items.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
+  if (total > 0) { lines.push(''); lines.push('סה"כ לפי מחירי האתר: ' + fmtPrice(total)); }
+  lines.push(''); lines.push('תודה');
+  return lines.join('\n');
+}
+function waNumber(phone){
+  let d = String(phone || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0')) d = '972' + d.slice(1);
+  return d;
+}
+async function copyText(text){
+  try { if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); toast('הועתק'); return; } } catch (e) {}
+  const ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('הועתק'); } catch (e) { toast('ההעתקה נכשלה'); }
+  ta.remove();
+}
+function printOrder(supplier, items){
+  const area = document.getElementById('print-area');
+  area.innerHTML = '';
+  const total = items.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
+  area.appendChild(h('div', {},
+    h('h2', {}, 'הזמנה לספק: ' + supplier),
+    h('div', {}, 'תאריך: ' + todayStr()),
+    h('table', {},
+      h('tr', {}, h('th', {}, '#'), h('th', {}, 'פריט'), h('th', {}, 'מק"ט'), h('th', {}, 'כמות'), h('th', {}, 'מחיר באתר')),
+      items.map((l, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, l.name), h('td', {}, l.sku || ''), h('td', {}, l.qty + ' ' + (l.unit || '')), h('td', {}, l.price ? fmtPrice(l.price) : '')))
+    ),
+    total > 0 ? h('p', {}, 'סה"כ לפי מחירי האתר: ' + fmtPrice(total)) : null
+  ));
+  try { window.print(); } catch (e) { toast('ההדפסה לא זמינה כאן. אפשר להעתיק ולשלוח.'); }
+}
+function markSent(supplier){
+  const items = data.cart.filter(l => l.supplier === supplier);
+  if (!items.length) return;
+  data.orders.unshift({ id: uid(), createdAt: new Date().toISOString(), supplier, items, status: 'sent' });
+  data.cart = data.cart.filter(l => l.supplier !== supplier);
+  save(); render(); toast('ההזמנה מ' + supplier + ' עברה להיסטוריה');
+}
+function moveLine(lineId, toKey){
+  const l = data.cart.find(x => x.id === lineId); const p = catalog.byKey[toKey];
+  if (!l || !p) return;
+  Object.assign(l, { key: p.key, supplier: p.supplier, name: p.name, sku: p.sku, unit: p.unit, price: p.price, url: p.url });
+  save(); state.sheet = null; render(); toast('הועבר ל' + p.supplier);
+}
+
+/* ---------------- van equipment ---------------- */
+const VAN_SUGGESTIONS = ['מברגה נטענת', 'פטישון', 'רב מודד', 'בודק מתח', 'מאתר תקלות / בודק פחת', 'ערכת מברגים מבודדים', 'פלייר וקטר מבודדים', 'מקלף בידוד', 'סולם', 'תוף כבל מאריך', 'פנס ראש', 'משחזת זווית'];
+function addVan(name){
+  name = (name || '').trim(); if (!name) return;
+  if (data.van.some(v => v.name === name)) return toast('כבר ברשימה');
+  data.van.push({ id: uid(), name, present: true }); save(); render();
+}
+
+/* ---------------- old inventory app: one-time import of supplier phones ---------------- */
+function importOldSuppliers(){
+  const old = readJSON('einv:suppliers', []);
+  let n = 0;
+  (Array.isArray(old) ? old : []).forEach(s => {
+    if (!s || !s.name) return;
+    const cur = data.suppliers[s.name] || {};
+    if (!cur.phone && s.phone){ cur.phone = s.phone; n++; }
+    if (!cur.email && s.email) cur.email = s.email;
+    data.suppliers[s.name] = cur;
+  });
+  data.importedOld = true; save();
+  return n;
+}
+
+/* ---------------- views ---------------- */
+function productCard(p, ctx){
+  ctx = ctx || {};
+  const offers = offersFor(p);
+  const cheaper = offers.length && offers[0].key !== p.key && p.price ? offers[0] : null;
+  const fav = data.favorites.includes(p.key);
+  return h('div', { class: 'card' },
+    h('div', { class: 'row', style: 'align-items:flex-start' },
+      p.img ? h('img', { class: 'thumb', src: p.img, loading: 'lazy', alt: '', onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
+      h('div', { class: 'grow' },
+        h('p', { class: 'pname' }, p.name),
+        h('p', { class: 'pmeta' },
+          h('span', { class: 'badge sup' }, p.supplier), ' ',
+          p.sku ? h('span', { class: 'mono' }, p.sku) : null, ' ',
+          isCheapest(p) ? h('span', { class: 'badge best' }, 'הכי זול') : null)
+      ),
+      h('div', { style: 'text-align:left' },
+        p.price ? h('div', { class: 'price' }, fmtPrice(p.price)) : h('div', { class: 'price none' }, 'אין מחיר'),
+        h('button', { class: 'btn ghost small', style: 'margin-top:4px;padding:0 6px', title: 'מחירון שלי', onclick: () => { toggleFav(p.key); } }, fav ? '★' : '☆'))
+    ),
+    cheaper ? h('div', { class: 'alts' },
+      h('div', { class: 'alt' }, h('span', { class: 'badge best' }, 'זול יותר'), h('span', { class: 'n' }, cheaper.supplier + ' · ' + cheaper.name), h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(cheaper.price)))) : null,
+    h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'btn primary small grow', onclick: () => ctx.onPick ? ctx.onPick(p) : addToCart(p, 1) }, ctx.pickLabel || 'הוסף להזמנה'),
+      h('button', { class: 'btn small', onclick: () => { state.sheet = { type: 'compare', key: p.key, ctx }; render(); } }, 'השוואה'),
+      p.url ? h('a', { class: 'btn small', href: p.url, target: '_blank', rel: 'noopener' }, 'באתר') : null)
+  );
+}
+function toggleFav(key){
+  const i = data.favorites.indexOf(key);
+  if (i >= 0) data.favorites.splice(i, 1); else data.favorites.push(key);
+  save(); render();
+}
+
+function viewPrices(){
+  const page = h('div', { class: 'page' });
+  const input = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש מוצר, דגם או מק"ט — בכל הספקים', value: state.query, oninput: e => { state.query = e.target.value; renderResults(); } });
+  page.appendChild(input);
+  page.appendChild(h('div', { class: 'chips' },
+    h('button', { class: 'chip' + (state.favOnly ? ' on' : ''), onclick: () => { state.favOnly = !state.favOnly; render(); } }, '★ המחירון שלי'),
+    h('button', { class: 'chip' + (!state.supplier ? ' on' : ''), onclick: () => { state.supplier = ''; render(); } }, 'כל הספקים'),
+    catalog.suppliers.filter(s => s.count > 0).map(s => h('button', { class: 'chip' + (state.supplier === s.name ? ' on' : ''), onclick: () => { state.supplier = s.name; render(); } }, s.name + ' (' + s.count + ')'))
+  ));
+  const results = h('div', { id: 'results', style: 'display:flex;flex-direction:column;gap:10px' });
+  page.appendChild(results);
+  function renderResults(){
+    results.innerHTML = '';
+    if (state.loading) return results.appendChild(h('div', { class: 'empty' }, 'טוען את המחירון…'));
+    if (state.catalogError) return results.appendChild(h('div', { class: 'empty' }, 'לא הצלחתי לטעון את המחירון (catalog-data.json). בדוק חיבור לאינטרנט ונסה שוב.'));
+    const list = search(state.query, { supplier: state.supplier, favorites: state.favOnly });
+    if (!list.length){
+      results.appendChild(h('div', { class: 'empty' },
+        state.favOnly && !state.query ? 'עוד לא סימנת מוצרים במחירון שלך. סמן ☆ ליד מוצר שאתה קונה הרבה.' :
+        state.query ? 'לא נמצא. נסה מילה אחרת או דגם.' :
+        h('div', {}, catalog.products.length.toLocaleString('he-IL') + ' מוצרים מ-' + catalog.suppliers.filter(s => s.count).length + ' ספקים.', h('br'), 'חפש מוצר כדי לראות מחירים ואת הספק הזול.',
+          h('br'), h('span', { class: 'note' }, 'המחירים כפי שמופיעים באתרי הספקים, עודכנו ' + (catalog.updatedAt || '') + (state.offlineCatalog ? ' (עותק שמור, אין חיבור)' : '') + '.'))));
+      return;
+    }
+    list.forEach(p => results.appendChild(productCard(p)));
+  }
+  renderResults();
+  setTimeout(() => { if (state.tab === 'prices' && !state.sheet && document.activeElement === document.body && state.query) input.focus(); }, 0);
+  return page;
+}
+
+function viewCart(){
+  const page = h('div', { class: 'page' });
+  const groups = cartGroups(data.cart);
+  if (!groups.length){
+    page.appendChild(h('div', { class: 'empty' }, 'ההזמנה ריקה. הוסף מוצרים מהמחירון, מהחסרים בפרויקטים או מהציוד ברכב.'));
+  }
+  groups.forEach(g => {
+    const contact = data.suppliers[g.supplier] || {};
+    const card = h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('p', { class: 'pname grow', style: 'font-size:15px' }, g.supplier), h('span', { class: 'note' }, g.items.length + ' פריטים')),
+      g.items.map(l => h('div', { style: 'border-top:1px solid var(--border);margin-top:8px;padding-top:8px' },
+        h('p', { class: 'pname', style: 'font-weight:500' }, l.name),
+        h('p', { class: 'pmeta' }, l.sku ? h('span', { class: 'mono' }, l.sku) : null, l.source ? ' · עבור ' + l.source.siteName : null),
+        h('div', { class: 'row', style: 'margin-top:6px' },
+          h('div', { class: 'qty' },
+            h('button', { onclick: () => { l.qty = Math.max(1, l.qty - 1); save(); render(); } }, '−'),
+            h('input', { class: 'input', inputmode: 'decimal', value: String(l.qty), onchange: e => { l.qty = Math.max(0.1, Number(e.target.value) || 1); save(); render(); } }),
+            h('button', { onclick: () => { l.qty += 1; save(); render(); } }, '+')),
+          h('span', { class: 'grow price', style: 'text-align:left;font-size:13px' }, l.price ? fmtPrice(l.price * l.qty) : ''),
+          h('button', { class: 'btn small', onclick: () => { state.sheet = { type: 'compare', key: l.key, lineId: l.id }; render(); } }, 'זול יותר?'),
+          h('button', { class: 'btn small danger', onclick: () => { data.cart = data.cart.filter(x => x.id !== l.id); save(); render(); } }, '✕'))
+      )),
+      g.total > 0 ? h('div', { class: 'total' }, h('span', {}, 'סה"כ לפי מחירי האתר'), h('span', { class: 'price' }, fmtPrice(g.total))) : null,
+      h('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' },
+        h('a', { class: 'btn primary small', href: 'https://wa.me/' + waNumber(contact.phone) + '?text=' + encodeURIComponent(orderText(g.supplier, g.items)), target: '_blank', rel: 'noopener' }, contact.phone ? 'שלח בוואטסאפ' : 'וואטסאפ (בחר איש קשר)'),
+        h('button', { class: 'btn small', onclick: () => copyText(orderText(g.supplier, g.items)) }, 'העתק'),
+        h('button', { class: 'btn small', onclick: () => printOrder(g.supplier, g.items) }, 'הדפס / PDF'),
+        h('button', { class: 'btn small', onclick: () => markSent(g.supplier) }, 'סמן כנשלח')),
+      !contact.phone ? h('p', { class: 'note', style: 'margin:8px 0 0' }, 'אין טלפון לספק הזה. ', h('a', { href: '#', onclick: e => { e.preventDefault(); state.sheet = { type: 'supplier', name: g.supplier }; render(); } }, 'הוסף טלפון')) : null
+    );
+    page.appendChild(card);
+  });
+  if (data.orders.length){
+    page.appendChild(h('p', { class: 'section-title' }, 'הזמנות שנשלחו'));
+    data.orders.slice(0, 30).forEach(o => {
+      const d = new Date(o.createdAt);
+      page.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'row' },
+          h('div', { class: 'grow' }, h('p', { class: 'pname' }, o.supplier), h('p', { class: 'pmeta' }, d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + o.items.length + ' פריטים')),
+          h('button', { class: 'btn small toggle ' + (o.status === 'received' ? '' : 'primary'), onclick: () => { o.status = o.status === 'received' ? 'sent' : 'received'; save(); render(); } }, o.status === 'received' ? 'התקבל ✓' : 'סמן שהתקבל'),
+          h('button', { class: 'btn small', onclick: () => { o.items.forEach(l => data.cart.push({ ...l, id: uid(), source: null })); save(); state.tab = 'cart'; render(); toast('הועתק להזמנה חדשה'); } }, 'הזמן שוב')),
+        h('p', { class: 'pmeta' }, o.items.map(l => l.name + ' ×' + l.qty).join(' · '))
+      ));
+    });
+  }
+  return page;
+}
+
+function suggestFor(text){
+  const linked = data.links[normText(text)];
+  if (linked && catalog.byKey[linked]) return catalog.byKey[linked];
+  const res = search(text);
+  if (!res.length) return null;
+  const best = res[0];
+  const offers = offersFor(best);
+  return offers.length ? offers[0] : best;
+}
+function viewMissing(){
+  const page = h('div', { class: 'page' });
+  const missing = loadMissingFromProjects().filter(m => !state.siteFilter || m.siteId === state.siteFilter);
+  const vanMissing = data.van.filter(v => !v.present);
+  if (state.siteFilter){
+    page.appendChild(h('div', { class: 'row' }, h('span', { class: 'note grow' }, 'מציג חסרים מפרויקט אחד'), h('button', { class: 'btn small', onclick: () => { state.siteFilter = ''; history.replaceState(null, '', location.pathname); render(); } }, 'הצג הכל')));
+  }
+  if (!missing.length && !vanMissing.length){
+    page.appendChild(h('div', { class: 'empty' }, 'אין ציוד חסר כרגע.', h('br'), h('span', { class: 'note' }, 'ציוד שתסמן "חסר" בפרויקט באפליקציית השטח, או פריט שתסמן חסר ברכב, יופיע כאן עם הספק הזול.')));
+    return page;
+  }
+  const bySite = {};
+  missing.forEach(m => { (bySite[m.siteId] = bySite[m.siteId] || { name: m.siteName, items: [] }).items.push(m); });
+  const inCart = new Set(data.cart.filter(l => l.source).map(l => l.source.eqId));
+  const block = (title, items, mk) => {
+    page.appendChild(h('p', { class: 'section-title' }, title));
+    items.forEach(m => page.appendChild(mk(m)));
+  };
+  const missingCard = (text, qty, source) => {
+    const s = catalog.products.length ? suggestFor(text) : null;
+    const done = inCart.has(source.eqId);
+    return h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('p', { class: 'pname grow' }, text), qty ? h('span', { class: 'note' }, 'כמות: ' + qty) : null, done ? h('span', { class: 'badge ok' }, 'בהזמנה') : h('span', { class: 'badge miss' }, 'חסר')),
+      s ? h('p', { class: 'pmeta' }, 'הצעה: ', h('span', { class: 'badge sup' }, s.supplier), ' ', s.name, ' ', s.price ? h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(s.price)) : null, isCheapest(s) ? h('span', { class: 'badge best', style: 'margin-inline-start:4px' }, 'הכי זול') : null) : h('p', { class: 'pmeta' }, 'לא נמצאה התאמה אוטומטית במחירון'),
+      done ? null : h('div', { class: 'row', style: 'margin-top:8px' },
+        s ? h('button', { class: 'btn primary small grow', onclick: () => addToCart(s, parseFloat(qty) || 1, source) }, 'הוסף להזמנה') : null,
+        h('button', { class: 'btn small grow', onclick: () => { state.sheet = { type: 'pick', text, qty, source }; render(); } }, s ? 'בחר מוצר אחר' : 'חפש במחירון'))
+    );
+  };
+  Object.entries(bySite).forEach(([siteId, g]) => block(g.name, g.items, m => missingCard(m.text, m.qty, { kind: 'site', siteId, siteName: g.name, eqId: m.eqId })));
+  if (vanMissing.length) block('ציוד חסר ברכב', vanMissing, v => missingCard(v.name, '', { kind: 'van', siteName: 'רכב', eqId: 'van-' + v.id }));
+  return page;
+}
+
+function viewVan(){
+  const page = h('div', { class: 'page' });
+  page.appendChild(h('p', { class: 'note', style: 'margin:0' }, 'רשימה קבועה של מה שתמיד צריך להיות ברכב. לחץ על פריט כדי לסמן אם הוא קיים או חסר. מה שחסר מופיע בלשונית "חסרים" עם הספק הזול.'));
+  const input = h('input', { class: 'input grow', placeholder: 'הוסף ציוד לרכב (למשל: בודק מתח)' });
+  page.appendChild(h('div', { class: 'row' }, input, h('button', { class: 'btn primary', onclick: () => { addVan(input.value); } }, 'הוסף')));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') addVan(input.value); });
+  if (!data.van.length){
+    page.appendChild(h('p', { class: 'section-title' }, 'הצעות להתחלה'));
+    page.appendChild(h('div', { class: 'chips', style: 'flex-wrap:wrap' }, VAN_SUGGESTIONS.map(s => h('button', { class: 'chip', onclick: () => addVan(s) }, '+ ' + s))));
+  }
+  const missingCount = data.van.filter(v => !v.present).length;
+  if (data.van.length) page.appendChild(h('p', { class: 'section-title' }, data.van.length + ' פריטים · ' + (missingCount ? missingCount + ' חסרים' : 'הכל קיים')));
+  data.van.forEach(v => page.appendChild(h('div', { class: 'card row' },
+    h('p', { class: 'pname grow' }, v.name),
+    h('button', { class: 'btn small toggle ' + (v.present ? '' : 'danger'), onclick: () => { v.present = !v.present; save(); render(); } }, v.present ? 'קיים ✓' : 'חסר'),
+    h('button', { class: 'btn small ' + (state.delVan === v.id ? 'danger' : 'ghost'), onclick: () => { if (state.delVan === v.id) { data.van = data.van.filter(x => x.id !== v.id); state.delVan = null; } else state.delVan = v.id; render(); } }, state.delVan === v.id ? 'למחוק?' : '✕'))));
+  if (data.van.length) page.appendChild(h('button', { class: 'btn full', onclick: () => { data.van.forEach(v => v.present = true); save(); render(); toast('סומן שהכל קיים'); } }, 'סמן שהכל קיים (אחרי סידור הרכב)'));
+  return page;
+}
+
+function viewSuppliers(){
+  const page = h('div', { class: 'page' });
+  page.appendChild(h('p', { class: 'note', style: 'margin:0' }, 'טלפון לכל ספק כדי לשלוח הזמנה ישר אליו בוואטסאפ. המחירון מתעדכן אוטומטית פעם בשבוע מאתרי הספקים' + (catalog.updatedAt ? ' (עודכן ' + catalog.updatedAt + ')' : '') + '.'));
+  if (readJSON('einv:suppliers', null)) page.appendChild(h('button', { class: 'btn full', onclick: () => { const n = importOldSuppliers(); render(); toast(n ? 'יובאו ' + n + ' טלפונים מאפליקציית המלאי' : 'לא נמצאו טלפונים חדשים באפליקציית המלאי'); } }, 'ייבא טלפונים מאפליקציית המלאי הישנה'));
+  const names = new Set(catalog.suppliers.map(s => s.name).concat(Object.keys(data.suppliers)));
+  [...names].forEach(name => {
+    const s = catalog.suppliers.find(x => x.name === name);
+    const c = data.suppliers[name] || {};
+    page.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'row' },
+        h('div', { class: 'grow' }, h('p', { class: 'pname' }, name), h('p', { class: 'pmeta' }, s ? s.count + ' מוצרים במחירון' : 'לא במחירון', c.phone ? ' · ' + c.phone : '')),
+        s && s.count === 0 ? h('span', { class: 'badge miss' }, 'העדכון נכשל') : null,
+        h('button', { class: 'btn small', onclick: () => { state.sheet = { type: 'supplier', name }; render(); } }, c.phone ? 'עריכה' : 'הוסף טלפון'))));
+  });
+  page.appendChild(h('p', { class: 'note', style: 'text-align:center' }, 'גרסה ' + PL_VERSION));
+  return page;
+}
+
+/* ---------------- sheets ---------------- */
+function viewSheet(){
+  const s = state.sheet; if (!s) return null;
+  const close = () => { state.sheet = null; render(); };
+  const sheet = h('div', { class: 'sheet', onclick: e => e.stopPropagation() });
+  const bg = h('div', { class: 'sheet-bg', onclick: close }, sheet);
+  if (s.type === 'compare'){
+    const p = catalog.byKey[s.key];
+    if (!p) { sheet.appendChild(h('p', {}, 'המוצר לא נמצא במחירון הנוכחי.')); return bg; }
+    sheet.appendChild(h('h3', {}, 'השוואת מחירים'));
+    sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' }, p.name));
+    const exact = offersFor(p);
+    const similar = similarAtOthers(p, 6).filter(q => !exact.some(e => e.key === q.key));
+    const pickFn = q => {
+      if (s.lineId) return moveLine(s.lineId, q.key);
+      if (s.ctx && s.ctx.onPick) { state.sheet = null; return s.ctx.onPick(q); }
+      state.sheet = null; addToCart(q, 1);
+    };
+    const row = (q, best) => h('div', { class: 'card row', style: 'margin-bottom:8px' },
+      h('div', { class: 'grow' }, h('p', { class: 'pname', style: 'font-size:13px' }, q.name), h('p', { class: 'pmeta' }, h('span', { class: 'badge sup' }, q.supplier), ' ', best ? h('span', { class: 'badge best' }, 'הכי זול') : null, q.key === p.key ? ' (הנוכחי)' : '')),
+      h('div', { style: 'text-align:left' }, h('div', { class: 'price' }, q.price ? fmtPrice(q.price) : '—'),
+        h('button', { class: 'btn small', style: 'margin-top:4px', onclick: () => pickFn(q) }, s.lineId ? 'החלף' : 'בחר')));
+    if (exact.length > 1){
+      sheet.appendChild(h('p', { class: 'section-title' }, 'אותו מוצר אצל ספקים שונים'));
+      exact.forEach((q, i) => sheet.appendChild(row(q, i === 0)));
+    } else {
+      sheet.appendChild(h('p', { class: 'note' }, 'לא מצאתי את אותו דגם אצל ספק אחר.'));
+    }
+    if (similar.length){
+      sheet.appendChild(h('p', { class: 'section-title' }, 'מוצרים דומים אצל ספקים אחרים'));
+      sheet.appendChild(h('p', { class: 'note', style: 'margin:0 0 6px' }, 'דומים לפי השם, לא בהכרח אותו דגם. בדוק לפני שמחליף.'));
+      similar.sort((a, b) => a.price - b.price).forEach(q => sheet.appendChild(row(q, false)));
+    }
+    sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:8px', onclick: close }, 'סגור'));
+  }
+  if (s.type === 'pick'){
+    sheet.appendChild(h('h3', {}, 'בחר מוצר עבור: ' + s.text));
+    const input = h('input', { class: 'input', type: 'search', value: s.q != null ? s.q : s.text, oninput: e => { s.q = e.target.value; list(); } });
+    const box = h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:10px' });
+    sheet.appendChild(input); sheet.appendChild(box);
+    const onPick = p => {
+      data.links[normText(s.text)] = p.key; save();
+      state.sheet = null; addToCart(p, parseFloat(s.qty) || 1, s.source);
+    };
+    function list(){
+      box.innerHTML = '';
+      const res = search(s.q != null ? s.q : s.text).slice(0, 25);
+      if (!res.length) box.appendChild(h('p', { class: 'note' }, 'לא נמצא. נסה מילה אחרת.'));
+      res.forEach(p => box.appendChild(productCard(p, { onPick, pickLabel: 'בחר את זה' })));
+    }
+    list();
+    sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:10px', onclick: close }, 'ביטול'));
+  }
+  if (s.type === 'supplier'){
+    const c = data.suppliers[s.name] || {};
+    const phone = h('input', { class: 'input', type: 'tel', inputmode: 'tel', placeholder: '050-0000000', value: c.phone || '' });
+    const email = h('input', { class: 'input', type: 'email', placeholder: 'מייל (לא חובה)', value: c.email || '' });
+    sheet.appendChild(h('h3', {}, s.name));
+    sheet.appendChild(h('label', { class: 'note' }, 'טלפון לוואטסאפ'));
+    sheet.appendChild(phone);
+    sheet.appendChild(h('div', { style: 'height:8px' }));
+    sheet.appendChild(email);
+    sheet.appendChild(h('div', { class: 'row', style: 'margin-top:12px' },
+      h('button', { class: 'btn primary grow', onclick: () => { data.suppliers[s.name] = { ...c, phone: phone.value.trim(), email: email.value.trim() }; save(); close(); toast('נשמר'); } }, 'שמור'),
+      h('button', { class: 'btn grow', onclick: close }, 'ביטול')));
+  }
+  return bg;
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  const scrollY = window.scrollY;
+  const keepTab = app.dataset.tab === state.tab;
+  app.innerHTML = '';
+  app.dataset.tab = state.tab;
+  if (state.isTrial) app.appendChild(h('div', { class: 'trial' }, 'גרסת ניסיון — הנתונים נשמרים רק במכשיר הזה'));
+  const titles = { prices: 'מחירון', cart: 'הזמנה לספקים', missing: 'חסרים', van: 'ציוד ברכב', suppliers: 'ספקים' };
+  app.appendChild(h('div', { class: 'header' },
+    h('div', { class: 'brand', style: 'margin-bottom:0' },
+      h('div', { class: 'brand-icon' }, '₪'),
+      h('div', {}, h('p', { class: 'title' }, titles[state.tab]), h('p', { class: 'subtitle' }, 'מחירון והזמנות')),
+      state.isTrial ? null : h('a', { class: 'back-link', href: 'electric-checklist-app.html' }, 'לאפליקציית השטח'))));
+  const views = { prices: viewPrices, cart: viewCart, missing: viewMissing, van: viewVan, suppliers: viewSuppliers };
+  app.appendChild(views[state.tab]());
+  const cartCount = data.cart.length;
+  const missCount = loadMissingFromProjects().length + data.van.filter(v => !v.present).length;
+  const tab = (key, ic, label, cnt) => h('button', { class: 'tab' + (state.tab === key ? ' on' : ''), onclick: () => { state.tab = key; state.sheet = null; render(); window.scrollTo(0, 0); } },
+    h('span', { class: 'ic' }, ic), label, cnt ? h('span', { class: 'cnt' }, cnt) : null);
+  app.appendChild(h('nav', { class: 'tabbar' },
+    tab('prices', '🔎', 'מחירון'), tab('missing', '⚠', 'חסרים', missCount), tab('cart', '🛒', 'הזמנה', cartCount), tab('van', '🚐', 'רכב'), tab('suppliers', '☎', 'ספקים')));
+  const sh = viewSheet(); if (sh) app.appendChild(sh);
+  if (keepTab) window.scrollTo(0, scrollY);
+}
+
+window.addEventListener('storage', e => { if (e.key === PL_KEY) { data = plLoad(); render(); } });
+render();
+loadCatalog().then(ok => { state.loading = false; state.catalogError = !ok; render(); });
+</script>
+</body>
+</html>
