@@ -250,7 +250,7 @@ def magento_options_from_page(html):
     if len(set(titles)) < len(titles):
         for v in out:
             if v.get("n"):
-                v["t"] = v.pop("n")
+                v["t"] = v["n"]
     return out
 
 
