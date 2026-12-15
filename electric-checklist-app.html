@@ -3819,9 +3819,9 @@ async function runGoogleSync(interactive) {
       try {
         const c = await syncJobsWithCalendar();
         gs.offered = c.offered;
-        msg += ` ביומן: ${c.created ? `${c.created} עבודות מתוכננות נוספו` : "אין שינוי"}${c.moved ? `, ${c.moved} הוזזו לפי היומן` : ""}.`;
+        msg = msg.trim() + ` ביומן: ${c.created ? `${c.created} עבודות מתוכננות נוספו` : "אין שינוי"}${c.moved ? `, ${c.moved} הוזזו לפי היומן` : ""}.`;
       } catch (e) {
-        msg += " היומן לא סונכרן (" + (e.message || e) + ").";
+        msg = msg.trim() + " היומן לא סונכרן (" + (e.message || e) + ").";
       }
     }
     saveGsyncSettings({ lastSync: new Date().toISOString() });
