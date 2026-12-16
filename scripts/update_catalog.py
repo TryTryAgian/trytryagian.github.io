@@ -191,7 +191,7 @@ def scrape_magento(html, url):
             block_text = item.get_text(" ", strip=True)
             sku = extract_sku_magento(item, href, block_text)
 
-            products.append({
+            prod = {
                 "name": name,
                 "sku": sku,
                 "category": guess_category(name),
@@ -199,11 +199,77 @@ def scrape_magento(html, url):
                 "price": price,
                 "imageUrl": image,
                 "productUrl": href,
-            })
+            }
+            # "החל מ" (from) price = a product with options; its options are read
+            # from its own page later (magento_fill_options), then this mark is dropped
+            if "החל מ" in block_text or "לבחירה" in name:
+                prod["_options"] = True
+            products.append(prod)
         except Exception as e:
             print(f"  !! skipped one item: {e}", file=sys.stderr)
             continue
     return products
+
+
+def magento_options_from_page(html):
+    """ERCO shows a product's options on its page as a "בחירת דגם" table
+    (.configurable-list): one row per option with its SKU, name, attribute
+    values (current, colour, depth...), price and stock."""
+    soup = BeautifulSoup(html, "html.parser")
+    out = []
+    for row in soup.select(".configurable-list .row-config"):
+        sku_el = row.select_one(".conf-sku")
+        sku = re.sub(r"^\s*מקט:\s*", "", sku_el.get_text(" ", strip=True)) if sku_el else ""
+        sku = sku.replace("מקט:", "").strip()
+        name_a = row.select_one(".conf-name a")
+        name = name_a.get_text(" ", strip=True) if name_a else ""
+        attrs = [re.sub(r"^[.\s]+|[.\s]+$", "", v.get_text(" ", strip=True)) for v in row.select(".conf-attr .att-value")]
+        attrs = [a for a in attrs if a]
+        title = " / ".join(attrs) or name
+        if not title:
+            continue
+        price = None
+        pe = row.select_one(".price-final_price .price") or row.select_one(".price")
+        if pe:
+            price = parse_price_text(pe.get_text())
+        v = {"t": title}
+        if sku:
+            v["s"] = sku
+        if price:
+            v["p"] = price
+        if row.select_one(".stock.unavailable"):
+            v["a"] = 0
+        if name and name != title:
+            v["n"] = name
+        if name_a and name_a.get("href"):
+            v["u"] = name_a["href"].strip()
+        out.append(v)
+    # the same attribute value on two rows (e.g. two boxes both 150mm) can't tell
+    # them apart, so those options go by their own full names
+    titles = [v["t"] for v in out]
+    if len(set(titles)) < len(titles):
+        for v in out:
+            if v.get("n"):
+                v["t"] = v["n"]
+    return out
+
+
+def magento_fill_options(products, session, max_pages=1200):
+    marked = [p for p in products if p.pop("_options", False)]
+    done = 0
+    for p in marked[:max_pages]:
+        try:
+            opts = magento_options_from_page(fetch(p["productUrl"], session))
+        except Exception as e:
+            print(f"  !! options page failed {p['productUrl']}: {e}", file=sys.stderr)
+            opts = []
+        if len(opts) > 1:
+            p["variants"] = opts
+            done += 1
+        elif len(opts) == 1 and not p.get("price") and opts[0].get("p"):
+            p["price"] = opts[0]["p"]
+        time.sleep(0.6)
+    print(f"  options read for {done} of {len(marked)} products marked 'from' price")
 
 
 # ---------------- handler: logate (Logate Technologies' "virtual store" platform) ----------------
@@ -379,7 +445,7 @@ def scrape_shopify(raw_text, url):
             image = p["image"]["src"]
         handle = p.get("handle", "")
         product_url = f"{base}/products/{handle}" if base and handle else ""
-        products.append({
+        item = {
             "name": name,
             "sku": sku or str(p.get("id", "")),
             "category": guess_category(name),
@@ -387,8 +453,38 @@ def scrape_shopify(raw_text, url):
             "price": price,
             "imageUrl": image,
             "productUrl": product_url,
-        })
+        }
+        # products with options (current rating, poles, colour, size...): keep every
+        # option with its own name, SKU, price and stock, so the app can let him pick
+        if len(variants) > 1:
+            item["variants"] = [v for v in (_shopify_variant(v, image) for v in variants) if v]
+            if len(item["variants"]) < 2:
+                del item["variants"]
+        products.append(item)
     return products
+
+
+def _shopify_variant(v, product_image):
+    title = (v.get("title") or "").strip()
+    if not title or title.lower() == "default title":
+        return None
+    out = {"t": title}
+    if v.get("sku"):
+        out["s"] = str(v["sku"]).strip()
+    try:
+        pr = float(v.get("price")) if v.get("price") is not None else None
+    except (TypeError, ValueError):
+        pr = None
+    if pr:
+        out["p"] = pr
+    if v.get("available") is False:
+        out["a"] = 0
+    if v.get("id"):
+        out["id"] = v["id"]
+    img = (v.get("featured_image") or {}).get("src") if isinstance(v.get("featured_image"), dict) else None
+    if img and img != product_image:
+        out["i"] = img
+    return out
 
 
 def shopify_page_url(url, page):
@@ -780,6 +876,11 @@ def main():
                 key = p["sku"] or p["name"]
                 all_products[key] = p
             time.sleep(2)  # be polite to their server
+
+        if sup["handler"] == "magento":
+            magento_fill_options(list(all_products.values()), session)
+        for p in all_products.values():
+            p.pop("_options", None)
 
         output_suppliers.append({
             "supplierName": sup["name"],

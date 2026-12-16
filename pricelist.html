@@ -40,6 +40,10 @@
   .thumb{width:52px; height:52px; border-radius:8px; object-fit:contain; background:#fff; flex-shrink:0;}
   .thumb.ph{background:var(--surface2);}
   .thumb.zoomable{cursor:zoom-in;}
+  .optpick{display:flex; align-items:center; gap:8px; margin-top:8px;}
+  .optpick .flabel{margin:0; white-space:nowrap;}
+  .optpick select{flex:1; min-width:0; padding:6px 8px; font-size:14px;}
+  .badge.out{background:var(--surface2); color:var(--muted);}
   .zoom-bg{position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; cursor:zoom-out;}
   .zoom-bg img{max-width:100%; max-height:78vh; object-fit:contain; background:#fff; border-radius:12px;}
   .zoom-bg p{color:#fff; font-size:14px; text-align:center; margin:12px 8px 0; max-width:600px;}
@@ -122,7 +126,7 @@ const CATALOG_CACHE = 'echk-pl-catalog', CATALOG_CACHE_KEY = 'catalog-data.json'
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 function emptyData(){
-  return { v: PL_DATA_VERSION, cart: [], orders: [], van: [], links: {}, suppliers: {}, favorites: [], importedOld: false };
+  return { v: PL_DATA_VERSION, cart: [], orders: [], van: [], links: {}, suppliers: {}, favorites: [], importedOld: false, invMap: {}, varPick: {} };
 }
 function migrate(d){
   if (!d || typeof d !== 'object') return emptyData();
@@ -217,17 +221,51 @@ function groupOf(name){
 }
 function productKey(supplier, p){ return supplier + '|' + (p.sku || p.name); }
 
+function finishItem(it){
+  it.nsku = normSku(it.sku);
+  it.text = normText(it.name + ' ' + (it.sku || ''));
+  it.toks = tokens(it.name + ' ' + (it.sku || ''));
+  return it;
+}
+let famList = {};
+function familyOf(p){ return p && p.fam ? (famList[p.fam] || [p]) : [p]; }
+/* the option he last chose for a product with options, else the first one in stock with a price */
+function defaultOption(fam){
+  const list = famList[fam] || [];
+  const picked = data.varPick && data.varPick[fam];
+  return list.find(x => x.key === picked) || list.find(x => x.price && !x.out) || list.find(x => x.price) || list[0];
+}
 function buildCatalog(raw){
   const products = [];
+  famList = {};
   (raw.suppliers || []).forEach(s => {
     (s.products || []).forEach(p => {
       if (!p || !p.name) return;
       const price = typeof p.price === 'number' && p.price > 0 ? p.price : null;
-      products.push({
+      const base = {
         key: productKey(s.supplierName, p), supplier: s.supplierName, website: s.supplierWebsite || '',
         name: p.name, sku: p.sku || '', unit: p.unit || "יח'", price, img: p.imageUrl || '', url: p.productUrl || '',
-        cat: p.category || '', group: groupOf(p.name), nsku: normSku(p.sku), text: normText(p.name + ' ' + (p.sku || '')), toks: tokens(p.name + ' ' + (p.sku || ''))
+        cat: p.category || '', group: groupOf(p.name)
+      };
+      const vs = Array.isArray(p.variants) ? p.variants.filter(v => v && v.t) : [];
+      if (vs.length < 2){ products.push(finishItem(base)); return; }
+      // a product with options at the supplier (current, poles, colour, size...): one item per option,
+      // tied together as a family so the card can offer a choice between them
+      const skus = vs.map(v => v.s || '');
+      const uniq = skus.every((x, i) => x && skus.indexOf(x) === i);
+      const fam = [];
+      vs.forEach((v, i) => {
+        const vp = typeof v.p === 'number' && v.p > 0 ? v.p : null;
+        const sku = v.s || base.sku;
+        const it = finishItem(Object.assign({}, base, {
+          key: s.supplierName + '|' + (uniq ? v.s : (base.sku || p.name) + '~' + (v.id || i)),
+          name: v.n || (String(v.t).length > 24 ? v.t : p.name + ' — ' + v.t), sku, price: vp, img: v.i || base.img,
+          url: v.u || (v.id && base.url ? base.url + '?variant=' + v.id : base.url),
+          fam: base.key, opt: v.t, out: v.a === 0
+        }));
+        products.push(it); fam.push(it);
       });
+      famList[base.key] = fam;
     });
   });
   // Same product at several suppliers: match by manufacturer code (SKU/model) when
@@ -254,6 +292,8 @@ function buildCatalog(raw){
     suppliers: (raw.suppliers || []).map(s => ({ name: s.supplierName, website: s.supplierWebsite || '', count: (s.products || []).length })),
     products, byKey: Object.fromEntries(products.map(p => [p.key, p]))
   };
+  // older saved keys of a product that now has options point to its default option
+  Object.keys(famList).forEach(k => { if (!catalog.byKey[k]) catalog.byKey[k] = defaultOption(k); });
 }
 async function loadCatalog(){
   for (const u of CATALOG_URLS){
@@ -359,7 +399,28 @@ function search(query, opts){
   if (opts.sort === 'price_asc') res.sort((a, b) => pr(a) - pr(b));
   else if (opts.sort === 'price_desc') res.sort((a, b) => (b.p.price || -1) - (a.p.price || -1));
   else res.sort((a, b) => b.score - a.score || pr(a) - pr(b));
-  return res.map(x => x.p);
+  if (opts.allOptions) return res.map(x => x.p);
+  const seen = new Map(), out = [];
+  for (const x of res){
+    const f = x.p.fam;
+    if (!f){ out.push(x.p); continue; }
+    if (seen.has(f)) continue;
+    seen.set(f, out.length); out.push(x.p);
+  }
+  // which option to show: the one he picked before if it matches, else the usual default
+  // (in stock, with a price) when it matches as well as the first hit
+  const score = new Map(res.map(x => [x.p.key, x.score]));
+  seen.forEach((i, f) => {
+    const k = data.varPick && data.varPick[f];
+    if (k && score.has(k)) { out[i] = catalog.byKey[k]; return; }
+    if (opts.sort === 'price_asc' || opts.sort === 'price_desc') return;   // price sort shows the option that fits the order
+    const d = defaultOption(f);
+    if (d && d.key !== out[i].key && score.has(d.key) && score.get(d.key) >= score.get(out[i].key)) out[i] = d;
+  });
+  const pp = p => p.price || 1e9;
+  if (opts.sort === 'price_asc') out.sort((a, b) => pp(a) - pp(b));
+  else if (opts.sort === 'price_desc') out.sort((a, b) => (b.price || -1) - (a.price || -1));
+  return out;
 }
 
 /* ---------------- state ---------------- */
@@ -461,11 +522,11 @@ function markSent(supplier){
   data.cart = data.cart.filter(l => l.supplier !== supplier);
   save(); render(); toast('ההזמנה מ' + supplier + ' עברה להיסטוריה');
 }
-function moveLine(lineId, toKey){
+function moveLine(lineId, toKey, optionOnly){
   const l = data.cart.find(x => x.id === lineId); const p = catalog.byKey[toKey];
   if (!l || !p) return;
   Object.assign(l, { key: p.key, supplier: p.supplier, name: p.name, sku: p.sku, unit: p.unit, price: p.price, url: p.url });
-  save(); state.sheet = null; render(); toast('הועבר ל' + p.supplier);
+  save(); state.sheet = null; render(); toast(optionOnly ? 'עודכן ל' + p.opt : 'הועבר ל' + p.supplier);
 }
 
 /* ---------------- van equipment ---------------- */
@@ -512,6 +573,93 @@ function zoomImage(src, name){
 window.addEventListener('popstate', () => closeZoom(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(false); });
 
+/* ---------------- receiving an order into the inventory app ----------------
+   The inventory app (index.html) keeps its stock in this browser under einv:items / einv:locations,
+   and sends them to his cloud account when it opens. Receiving here adds the quantities there
+   directly and marks the list as changed now, so the inventory app keeps this copy and sends it up. */
+function invRead(key, fb){ return readJSON('einv:' + key, fb); }
+function invWrite(key, val){
+  localStorage.setItem('einv:' + key, JSON.stringify(val));
+  const now = JSON.stringify(new Date().toISOString());
+  localStorage.setItem('einv:cloud-changed:' + key, now);
+  localStorage.setItem('einv:local-last-change', now);
+}
+function invLocations(){
+  let locs = invRead('locations', null);
+  if (!Array.isArray(locs) || !locs.length){
+    locs = [{ id: 'loc-' + uid(), name: 'מחסן' }, { id: 'loc-' + uid(), name: 'תיק עבודה' }];
+    invWrite('locations', locs);
+  }
+  return locs;
+}
+function invItems(){ const it = invRead('items', []); return Array.isArray(it) ? it : []; }
+function invItemQty(it){ return (it.locations || []).reduce((a, l) => a + (Number(l.qty) || 0), 0); }
+/* the stock item a received line goes into: the one used last time, same SKU, or same name */
+function invMatch(line, items){
+  const m = data.invMap && data.invMap[line.key];
+  if (m && items.some(i => i.id === m)) return m;
+  const ns = normSku(line.sku);
+  if (ns && ns.length >= 3){ const hit = items.find(i => normSku(i.sku) === ns); if (hit) return hit.id; }
+  const nn = normText(line.name);
+  const hit = items.find(i => normText(i.name || '') === nn);
+  return hit ? hit.id : '';
+}
+function lineReceived(o, l){
+  if (typeof l.recv === 'number') return l.recv;
+  return o.status === 'received' ? l.qty : 0;   // orders marked received before quantities were kept
+}
+function orderState(o){
+  const lines = o.items || [];
+  const got = lines.filter(l => lineReceived(o, l) >= l.qty).length;
+  const any = lines.some(l => lineReceived(o, l) > 0);
+  return got === lines.length && lines.length ? 'received' : any ? 'partial' : 'sent';
+}
+function receiveLines(o, picks, locationId){
+  const items = invItems();
+  const sups = invRead('suppliers', []);
+  const rec = { id: uid(), at: new Date().toISOString(), lines: [] };
+  let added = 0, created = 0;
+  picks.forEach(({ idx, qty, target }) => {
+    const l = o.items[idx]; if (!l || !(qty > 0)) return;
+    let it = target && target !== 'new' ? items.find(i => i.id === target) : null;
+    if (!it){
+      const p = catalog.byKey[l.key] || {};
+      const sup = Array.isArray(sups) ? sups.find(x => x && x.name === l.supplier) : null;
+      it = { id: 'inv-' + Date.now().toString(36) + uid(), name: l.name, category: p.cat === 'tool' ? 'tool' : 'material', sku: l.sku || '', unit: l.unit || "יח'",
+        minQty: 0, price: l.price || null, supplierId: sup ? sup.id : null, notes: '', imageUrl: p.img || '', productUrl: l.url || '', locations: [] };
+      items.push(it); created++;
+    }
+    it.locations = Array.isArray(it.locations) ? it.locations : [];
+    let loc = it.locations.find(x => x.locationId === locationId);
+    if (!loc){ loc = { locationId, qty: 0 }; it.locations.push(loc); }
+    loc.qty = (Number(loc.qty) || 0) + qty;
+    l.recv = lineReceived(o, l) + qty;
+    data.invMap = data.invMap || {}; data.invMap[l.key] = it.id;
+    rec.lines.push({ idx, qty, itemId: it.id, locationId });
+    added++;
+  });
+  if (!added) return 0;
+  o.items.forEach(l => { if (typeof l.recv !== 'number') l.recv = lineReceived(o, l); });
+  o.receipts = o.receipts || []; o.receipts.push(rec);
+  o.status = orderState(o);
+  invWrite('items', items);
+  save();
+  return { added, created };
+}
+function undoLastReceipt(o){
+  const rec = (o.receipts || []).pop(); if (!rec) return;
+  const items = invItems();
+  rec.lines.forEach(r => {
+    const it = items.find(i => i.id === r.itemId);
+    const loc = it && (it.locations || []).find(x => x.locationId === r.locationId);
+    if (loc) loc.qty = Math.max(0, (Number(loc.qty) || 0) - r.qty);
+    const l = o.items[r.idx]; if (l) l.recv = Math.max(0, lineReceived(o, l) - r.qty);
+  });
+  invWrite('items', items);
+  o.status = orderState(o);
+  save(); render(); toast('הקבלה האחרונה בוטלה והכמויות ירדו מהמלאי');
+}
+
 /* ---------------- views ---------------- */
 function productCard(p, ctx){
   ctx = ctx || {};
@@ -526,12 +674,14 @@ function productCard(p, ctx){
         h('p', { class: 'pmeta' },
           h('span', { class: 'badge sup' }, p.supplier), ' ',
           p.sku ? h('span', { class: 'mono' }, p.sku) : null, ' ',
-          isCheapest(p) ? h('span', { class: 'badge best' }, 'הכי זול') : null)
+          isCheapest(p) ? h('span', { class: 'badge best' }, 'הכי זול') : null,
+          p.out ? h('span', { class: 'badge out' }, 'אזל באתר') : null)
       ),
       h('div', { style: 'text-align:left' },
         p.price ? h('div', { class: 'price' }, fmtPrice(p.price)) : h('div', { class: 'price none' }, 'אין מחיר'),
         h('button', { class: 'btn ghost small', style: 'margin-top:4px;padding:0 6px', title: 'מחירון שלי', onclick: () => { toggleFav(p.key); } }, fav ? '★' : '☆'))
     ),
+    optionPicker(p, k => { data.varPick = data.varPick || {}; data.varPick[p.fam] = k; save(); render(); }),
     cheaper ? h('div', { class: 'alts' },
       h('div', { class: 'alt' }, h('span', { class: 'badge best' }, 'זול יותר'), h('span', { class: 'n' }, cheaper.supplier + ' · ' + cheaper.name), h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(cheaper.price)),
         cheaper.url ? h('a', { class: 'btn small', href: cheaper.url, target: '_blank', rel: 'noopener', title: 'לעמוד המוצר באתר ' + cheaper.supplier }, 'באתר ↗') : null)) : null,
@@ -540,6 +690,15 @@ function productCard(p, ctx){
       h('button', { class: 'btn small', onclick: () => { state.sheet = { type: 'compare', key: p.key, ctx }; render(); } }, 'השוואה'),
       p.url ? h('a', { class: 'btn small', href: p.url, target: '_blank', rel: 'noopener' }, 'באתר') : null)
   );
+}
+/* a choice between a product's options (e.g. a breaker's current), each with its own price */
+function optionPicker(p, onChange){
+  const fam = familyOf(p);
+  if (fam.length < 2) return null;
+  return h('label', { class: 'optpick' },
+    h('span', { class: 'flabel' }, fam.length + ' אפשרויות:'),
+    h('select', { class: 'input', onchange: e => onChange(e.target.value) },
+      fam.map(q => h('option', { value: q.key, selected: q.key === p.key }, q.opt + (q.price ? ' · ' + fmtPrice(q.price) : '') + (q.out ? ' (אזל)' : '')))));
 }
 function toggleFav(key){
   const i = data.favorites.indexOf(key);
@@ -635,6 +794,7 @@ function viewCart(){
       g.items.map(l => h('div', { style: 'border-top:1px solid var(--border);margin-top:8px;padding-top:8px' },
         h('p', { class: 'pname', style: 'font-weight:500' }, l.name),
         h('p', { class: 'pmeta' }, l.sku ? h('span', { class: 'mono' }, l.sku) : null, l.source ? ' · עבור ' + l.source.siteName : null),
+        catalog.byKey[l.key] ? optionPicker(catalog.byKey[l.key], k => moveLine(l.id, k, true)) : null,
         h('div', { class: 'row', style: 'margin-top:6px' },
           h('div', { class: 'qty' },
             h('button', { onclick: () => { l.qty = Math.max(1, l.qty - 1); save(); render(); } }, '−'),
@@ -661,9 +821,14 @@ function viewCart(){
       page.appendChild(h('div', { class: 'card' },
         h('div', { class: 'row' },
           h('div', { class: 'grow' }, h('p', { class: 'pname' }, o.supplier), h('p', { class: 'pmeta' }, d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + o.items.length + ' פריטים')),
-          h('button', { class: 'btn small toggle ' + (o.status === 'received' ? '' : 'primary'), onclick: () => { o.status = o.status === 'received' ? 'sent' : 'received'; save(); render(); } }, o.status === 'received' ? 'התקבל ✓' : 'סמן שהתקבל'),
+          orderState(o) === 'received' ? h('span', { class: 'badge best' }, 'התקבל ✓') : h('button', { class: 'btn small primary', onclick: () => { state.sheet = { type: 'receive', orderId: o.id }; render(); } }, orderState(o) === 'partial' ? 'קבלת היתרה' : 'קבלת סחורה'),
           h('button', { class: 'btn small', onclick: () => { o.items.forEach(l => data.cart.push({ ...l, id: uid(), source: null })); save(); state.tab = 'cart'; render(); toast('הועתק להזמנה חדשה'); } }, 'הזמן שוב')),
-        h('p', { class: 'pmeta' }, o.items.map(l => l.name + ' ×' + l.qty).join(' · '))
+        h('p', { class: 'pmeta' }, o.items.map(l => {
+          const got = lineReceived(o, l);
+          return l.name + ' ×' + l.qty + (got >= l.qty ? ' ✓' : got > 0 ? ' (התקבלו ' + got + ')' : '');
+        }).join(' · ')),
+        orderState(o) === 'partial' ? h('p', { class: 'note', style: 'margin:6px 0 0' }, 'התקבל חלקית. מה שעוד לא הגיע נשאר פתוח בהזמנה.') : null,
+        (o.receipts || []).length ? h('button', { class: 'btn ghost small', style: 'margin-top:6px', onclick: () => { if (confirm('לבטל את הקבלה האחרונה ולהוריד את הכמויות מהמלאי?')) undoLastReceipt(o); } }, 'ביטול קבלה אחרונה') : null
       ));
     });
   }
@@ -763,7 +928,7 @@ function viewSheet(){
     sheet.appendChild(h('h3', {}, 'השוואת מחירים'));
     sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' }, p.name));
     const exact = offersFor(p);
-    const similar = similarAtOthers(p, 6).filter(q => !exact.some(e => e.key === q.key));
+    const similar = similarAtOthers(p, 6).filter(q => !exact.some(e => e.key === q.key) && !(p.fam && q.fam === p.fam));
     const pickFn = q => {
       if (s.lineId) return moveLine(s.lineId, q.key);
       if (s.ctx && s.ctx.onPick) { state.sheet = null; return s.ctx.onPick(q); }
@@ -782,6 +947,11 @@ function viewSheet(){
       exact.forEach((q, i) => sheet.appendChild(row(q, i === 0)));
     } else {
       sheet.appendChild(h('p', { class: 'note' }, 'לא מצאתי את אותו דגם אצל ספק אחר.'));
+    }
+    const sibs = familyOf(p).filter(q => q.key !== p.key);
+    if (sibs.length){
+      sheet.appendChild(h('p', { class: 'section-title' }, 'אפשרויות אחרות של המוצר אצל ' + p.supplier));
+      sibs.forEach(q => sheet.appendChild(row(q, false)));
     }
     if (similar.length){
       sheet.appendChild(h('p', { class: 'section-title' }, 'מוצרים דומים אצל ספקים אחרים'));
@@ -807,6 +977,51 @@ function viewSheet(){
     }
     list();
     sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:10px', onclick: close }, 'ביטול'));
+  }
+  if (s.type === 'receive'){
+    const o = data.orders.find(x => x.id === s.orderId);
+    if (!o) { sheet.appendChild(h('p', {}, 'ההזמנה לא נמצאה.')); return bg; }
+    const items = invItems();
+    const locs = invLocations();
+    if (!s.loc) s.loc = (readJSON('echk:pl:recv-loc', '') && locs.some(l => l.id === readJSON('echk:pl:recv-loc', ''))) ? readJSON('echk:pl:recv-loc', '') : locs[0].id;
+    if (!s.sel){
+      s.sel = {};
+      o.items.forEach((l, i) => { const left = Math.max(0, l.qty - lineReceived(o, l)); if (left > 0) s.sel[i] = { on: true, qty: left, target: invMatch(l, items) || 'new' }; });
+    }
+    sheet.appendChild(h('h3', {}, 'קבלת סחורה מ' + o.supplier));
+    sheet.appendChild(h('p', { class: 'note', style: 'margin:0 0 8px' }, 'סמן מה הגיע ובאיזו כמות. מה שלא מסומן נשאר פתוח בהזמנה. הכמויות נכנסות למלאי.'));
+    sheet.appendChild(h('label', { class: 'optpick', style: 'margin:0 0 10px' }, h('span', { class: 'flabel' }, 'להכניס ל:'),
+      h('select', { class: 'input', onchange: e => { s.loc = e.target.value; } }, locs.map(l => h('option', { value: l.id, selected: l.id === s.loc }, l.name)))));
+    const idxs = Object.keys(s.sel).map(Number);
+    if (!idxs.length) sheet.appendChild(h('p', { class: 'note' }, 'כל הפריטים בהזמנה כבר התקבלו.'));
+    idxs.forEach(i => {
+      const l = o.items[i], st = s.sel[i], got = lineReceived(o, l);
+      sheet.appendChild(h('div', { class: 'card', style: 'margin-bottom:8px' + (st.on ? '' : ';opacity:.55') },
+        h('label', { class: 'row', style: 'align-items:flex-start;gap:10px' },
+          h('input', { type: 'checkbox', checked: st.on, style: 'width:22px;height:22px;margin-top:2px', onchange: e => { st.on = e.target.checked; render(); } }),
+          h('div', { class: 'grow' }, h('p', { class: 'pname', style: 'font-size:14px' }, l.name),
+            h('p', { class: 'pmeta' }, 'הוזמנו ' + l.qty + ' ' + (l.unit || '') + (got ? ' · התקבלו כבר ' + got : '')))),
+        st.on ? h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' },
+          h('div', { class: 'qty' },
+            h('button', { onclick: () => { st.qty = Math.max(1, st.qty - 1); render(); } }, '−'),
+            h('input', { class: 'input', inputmode: 'decimal', value: String(st.qty), onchange: e => { st.qty = Math.max(0, Number(e.target.value) || 0); } }),
+            h('button', { onclick: () => { st.qty += 1; render(); } }, '+')),
+          h('select', { class: 'input', style: 'flex:1;min-width:150px', onchange: e => { st.target = e.target.value; } },
+            h('option', { value: 'new', selected: st.target === 'new' }, 'פריט חדש במלאי'),
+            items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'he')).map(it => h('option', { value: it.id, selected: st.target === it.id }, (it.name || '') + ' (במלאי ' + invItemQty(it) + ')')))) : null));
+    });
+    const chosen = () => idxs.filter(i => s.sel[i].on && s.sel[i].qty > 0).map(i => ({ idx: i, qty: s.sel[i].qty, target: s.sel[i].target }));
+    if (idxs.length) sheet.appendChild(h('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' },
+      h('button', { class: 'btn primary grow', onclick: () => {
+        const picks = chosen();
+        if (!picks.length) return toast('לא סומן אף פריט');
+        localStorage.setItem('echk:pl:recv-loc', JSON.stringify(s.loc));
+        const r = receiveLines(o, picks, s.loc);
+        state.sheet = null; render();
+        if (r) toast(r.added + ' פריטים נכנסו למלאי' + (r.created ? ', ' + r.created + ' מהם חדשים' : '') + (orderState(o) === 'partial' ? '. השאר נשאר פתוח' : ''));
+      } }, 'אשר קבלה'),
+      h('button', { class: 'btn', onclick: () => { const all = idxs.every(i => s.sel[i].on); idxs.forEach(i => { s.sel[i].on = !all; }); render(); } }, 'סמן / נקה הכל')));
+    sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:8px', onclick: close }, 'סגור'));
   }
   if (s.type === 'supplier'){
     const c = data.suppliers[s.name] || {};
