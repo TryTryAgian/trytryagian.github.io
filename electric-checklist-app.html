@@ -2741,7 +2741,7 @@ function openJobSheet(job, preset) {
   }
   draft.amount = draft.amount === "" || draft.amount === undefined ? "" : String(draft.amount);
   const linked = clientById(draft.clientId);
-  state.jobSheet = { draft, isNew: !job, mode: draft.billTo ? "contractor" : "private", confirmDelete: false, busy: false, clientPhone: (linked && linked.phone) || "" };
+  state.jobSheet = { draft, isNew: !job, mode: draft.billTo ? "contractor" : "private", directType: linked && linked.type === "commercial" ? "commercial" : "private", confirmDelete: false, busy: false, clientPhone: (linked && linked.phone) || "" };
   render();
 }
 function closeJobSheet() { state.jobSheet = null; render(); }
@@ -2794,10 +2794,21 @@ function jobSheet() {
   // bill to
   const billWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "למי מחייבים"));
   const modes = h("div", { class: "chip-row" });
-  [["private", "פרטי / מסחרי"], ["contractor", "קבלן"]].forEach(([key, label]) => {
+  // private and commercial customers are both billed by name (mode "private"); directType says which one
+  const activeKey = () => (js.mode === "contractor" ? "contractor" : js.directType || "private");
+  [["private", "לקוח פרטי"], ["commercial", "מסחרי / משרד"], ["contractor", "קבלן"]].forEach(([key, label]) => {
     modes.appendChild(h("button", {
-      class: "choice-chip" + (js.mode === key ? " active" : ""),
-      onclick: () => { js.mode = key; if (key === "private") d.billTo = ""; else d.clientName = ""; d.clientId = ""; render(); },
+      type: "button", class: "choice-chip" + (activeKey() === key ? " active" : ""), "data-billkey": key,
+      onclick: () => {
+        if (key === "contractor") {
+          if (js.mode !== "contractor") { js.mode = "contractor"; d.clientName = ""; d.clientId = ""; render(); }
+          return;
+        }
+        js.directType = key; js.typeChosen = true;
+        if (js.mode !== "private") { js.mode = "private"; d.billTo = ""; d.clientId = ""; render(); return; }
+        // same name field stays; only the chips change, so nothing jumps
+        modes.querySelectorAll(".choice-chip").forEach((b) => b.classList.toggle("active", b.getAttribute("data-billkey") === key));
+      },
     }, label));
   });
   billWrap.appendChild(modes);
@@ -2870,6 +2881,7 @@ function jobSheet() {
     if (js.mode === "contractor" && !d.billTo.trim()) { errMsg.textContent = "כתוב את שם הקבלן, או בחר לקוח פרטי."; return; }
     if (!d.date) { errMsg.textContent = "בחר תאריך."; return; }
     saveBtn.disabled = true;
+    if (js.mode === "private") { d.clientType = js.directType || "private"; if (js.typeChosen) d.clientTypeChosen = true; }
     const saved = await upsertJob(d);
     await saveClientPhoneFromJob(saved, js.clientPhone);
     state.jobSheet = null;
@@ -2882,6 +2894,7 @@ function jobSheet() {
   if (!js.isNew && js.mode === "private") {
     const sumBtn = h("button", { class: "btn-secondary", style: "width:100%;margin-top:8px;" }, icon("share", { size: 15 }), d.summarySentAt ? " סיכום ללקוח (נשלח)" : " סיכום ללקוח בוואטסאפ");
     sumBtn.addEventListener("click", async () => {
+      d.clientType = js.directType || "private"; if (js.typeChosen) d.clientTypeChosen = true;
       const saved = await upsertJob(d);
       await saveClientPhoneFromJob(saved, js.clientPhone);
       state.jobSheet = null;
@@ -3082,9 +3095,16 @@ async function removeClient(id) {
 // Called from upsertJob: links a job to its client, creating the client the first time.
 // Works for jobs made anywhere (job card, a quote turned into a job), as long as a name is set.
 function ensureJobClient(job) {
+  const hint = job.clientType, chosen = !!job.clientTypeChosen;
+  delete job.clientType; delete job.clientTypeChosen;
+  const setDirectType = (c) => {
+    if (chosen && c.type !== "contractor" && (hint === "private" || hint === "commercial") && c.type !== hint) {
+      c.type = hint; c.updatedAt = new Date().toISOString(); saveClientsLocal(); syncClientToCloud(c);
+    }
+  };
   const linked = clientById(job.clientId);
   if (linked) {
-    delete job.clientType;
+    setDirectType(linked);
     if (linked.type === "contractor") job.billTo = linked.name;
     else { job.billTo = ""; job.clientName = linked.name; }
     return job;
@@ -3092,7 +3112,6 @@ function ensureJobClient(job) {
   const isContractor = !!(job.billTo || "").trim();
   const name = isContractor ? job.billTo : (job.clientName || "");
   if (!normName(name)) { job.clientId = ""; return job; }
-  const hint = job.clientType; delete job.clientType; // from a quote: private / commercial / contractor
   const type = isContractor ? "contractor" : (hint === "commercial" ? "commercial" : "private");
   let c = findClientByName(name, isContractor ? "contractor" : "direct");
   if (!c) {
@@ -3100,7 +3119,7 @@ function ensureJobClient(job) {
     state.clients.push(c);
     saveClientsLocal();
     syncClientToCloud(c);
-  }
+  } else if (!isContractor) setDirectType(c);
   job.clientId = c.id;
   return job;
 }
@@ -3349,6 +3368,10 @@ function privateClientField(js) {
   const fillPhone = () => {
     const c = findClientByName(d.clientName, "direct");
     if (c && c.phone && !js.clientPhone) { js.clientPhone = c.phone; phoneI.value = c.phone; }
+    if (c && !js.typeChosen && (c.type === "private" || c.type === "commercial") && js.directType !== c.type) {
+      js.directType = c.type;
+      document.querySelectorAll("[data-billkey]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-billkey") === c.type));
+    }
   };
   nameI.addEventListener("input", (e) => { d.clientName = e.target.value; d.clientId = ""; fillPhone(); });
   phoneI.addEventListener("input", (e) => { js.clientPhone = e.target.value; });
