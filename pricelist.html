@@ -25,6 +25,10 @@
   .brand-icon{width:34px;height:34px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;flex-shrink:0;}
   .title{font-size:18px;font-weight:800;margin:0;line-height:1.15;}
   .subtitle{font-size:12px;color:var(--faint);margin:2px 0 0;}
+  .acct{margin-inline-start:auto; font-size:11px; color:#7ed6a0; background:none; text-decoration:none; border:1px solid rgba(126,214,160,.45); border-radius:8px; padding:5px 8px; font-family:inherit; cursor:pointer; white-space:nowrap;}
+  .acct.off{color:var(--muted); border-color:var(--border2);}
+  .acct.warn{color:#f5b041; border-color:rgba(245,176,65,.5);}
+  .acct + .back-link{margin-inline-start:6px;}
   .back-link{margin-inline-start:auto; font-size:12px; color:var(--muted); text-decoration:none; border:1px solid var(--border2); border-radius:8px; padding:6px 9px;}
   .input{width:100%; background:var(--surface); border:1px solid var(--border2); border-radius:9px; padding:11px 12px; font-size:16px; color:var(--text); outline:none; font-family:inherit;}
   .input:focus{border-color:var(--amber-soft); box-shadow:0 0 0 2px var(--amber-glow);}
@@ -141,7 +145,7 @@ function plLoad(){
   catch (e) { console.error('pl load failed', e); return emptyData(); }
 }
 function plSave(d){
-  try { localStorage.setItem(PL_KEY, JSON.stringify(d)); return true; }
+  try { localStorage.setItem(PL_KEY, JSON.stringify(d)); if (typeof plCloudOnLocalSave === 'function') plCloudOnLocalSave(); return true; }
   catch (e) { console.error('pl save failed', e); toast('השמירה במכשיר נכשלה (האחסון מלא או חסום)'); return false; }
 }
 
@@ -922,6 +926,7 @@ function viewSheet(){
   const close = () => { state.sheet = null; render(); };
   const sheet = h('div', { class: 'sheet', onclick: e => e.stopPropagation() });
   const bg = h('div', { class: 'sheet-bg', onclick: close }, sheet);
+  if (s.type === 'account'){ plAccountSheet(sheet, close); return bg; }
   if (s.type === 'compare'){
     const p = catalog.byKey[s.key];
     if (!p) { sheet.appendChild(h('p', {}, 'המוצר לא נמצא במחירון הנוכחי.')); return bg; }
@@ -1052,6 +1057,7 @@ function render(){
     h('div', { class: 'brand', style: 'margin-bottom:0' },
       h('div', { class: 'brand-icon' }, '₪'),
       h('div', {}, h('p', { class: 'title' }, titles[state.tab]), h('p', { class: 'subtitle' }, 'מחירון והזמנות')),
+      plAccountChip(),
       state.isTrial ? null : h('a', { class: 'back-link', href: 'electric-checklist-app.html' }, 'לאפליקציית השטח'))));
   const views = { prices: viewPrices, cart: viewCart, missing: viewMissing, van: viewVan, suppliers: viewSuppliers };
   app.appendChild(views[state.tab]());
@@ -1065,9 +1071,202 @@ function render(){
   if (keepTab) window.scrollTo(0, scrollY);
 }
 
+/* ================= account sync (same Firebase login as the field app and the inventory) =================
+   The price list's own data (cart, sent orders, van list, supplier details, favorites...) is one record
+   at users/{uid}/pricelist/data, split into parts when large. Newer side wins. The first time this phone
+   meets the account, nothing is dropped: records only this phone has are added to the account's, and a full
+   copy of this phone's data is kept in echk:pl:backup-before-cloud first. Sign-in itself is on the home
+   screen or in the field app (same site, so the login is shared). */
+const PL_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBEcIM1QKbkdxHCz5904wru78nTG-3huXM",
+  authDomain: "elma-8cc89.firebaseapp.com",
+  projectId: "elma-8cc89",
+  storageBucket: "elma-8cc89.firebasestorage.app",
+  messagingSenderId: "523760302554",
+  appId: "1:523760302554:web:93a29db944f07f933be8e3",
+};
+var PL_CLOUD_PART_CHARS = 300000;
+var PL_CHANGED_KEY = 'echk:pl:cloud-changed';
+var PL_BACKUP_KEY = 'echk:pl:backup-before-cloud';
+var PL_LAST_SYNC_KEY = 'echk:pl:cloud-last-sync';
+var plCloud = { auth: null, db: null, user: null, ready: false, applying: false, pending: false, busy: false, timer: null, error: '', lastPull: 0 };
+
+function plLoadScript(src){
+  return new Promise((ok, bad) => {
+    if (document.querySelector(`script[src="${src}"]`) && typeof firebase !== 'undefined') { ok(); return; }
+    const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = () => bad(new Error('load ' + src));
+    document.head.appendChild(s);
+  });
+}
+function plReadLS(key, fb){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
+function plCloudDoc(id){ return plCloud.db.collection('users').doc(plCloud.user.uid).collection('pricelist').doc(id); }
+function plIsEmpty(d){
+  return !d || (!(d.cart || []).length && !(d.orders || []).length && !(d.van || []).length && !(d.favorites || []).length
+    && !Object.keys(d.suppliers || {}).length && !Object.keys(d.links || {}).length && !Object.keys(d.invMap || {}).length && !Object.keys(d.varPick || {}).length);
+}
+
+async function plCloudRead(){
+  const meta = await plCloudDoc('data').get();
+  if (!meta.exists) return null;
+  const m = meta.data() || {};
+  let json = m.json || '';
+  if (m.parts){
+    const parts = await Promise.all(Array.from({ length: m.parts }, (_, i) => plCloudDoc('data__' + i).get()));
+    json = parts.map(p => p.exists ? ((p.data() || {}).json || '') : '').join('');
+  }
+  let d = null; try { d = JSON.parse(json); } catch (e) { d = null; }
+  return d ? { updatedAt: m.updatedAt || '', data: d } : null;
+}
+async function plCloudWrite(json, updatedAt){
+  if (json.length <= PL_CLOUD_PART_CHARS){ await plCloudDoc('data').set({ json, parts: 0, updatedAt }); return; }
+  const n = Math.ceil(json.length / PL_CLOUD_PART_CHARS);
+  for (let i = 0; i < n; i++) await plCloudDoc('data__' + i).set({ json: json.slice(i * PL_CLOUD_PART_CHARS, (i + 1) * PL_CLOUD_PART_CHARS) });
+  await plCloudDoc('data').set({ json: '', parts: n, updatedAt });
+}
+
+/* first meeting of this phone and the account: keep everything from both sides */
+function plUnionById(a, b){
+  const out = Array.isArray(a) ? a.slice() : [];
+  const ids = new Set(out.map(x => x && x.id));
+  (Array.isArray(b) ? b : []).forEach(x => { if (x && x.id && !ids.has(x.id)) { out.push(x); ids.add(x.id); } });
+  return out;
+}
+function plMergeFirst(cloud, local){
+  const c = migrate(JSON.parse(JSON.stringify(cloud))), l = migrate(JSON.parse(JSON.stringify(local)));
+  const out = c;
+  out.cart = plUnionById(c.cart, l.cart);
+  out.orders = plUnionById(c.orders, l.orders).sort((x, y) => String(y.createdAt || '').localeCompare(String(x.createdAt || '')));
+  out.van = plUnionById(c.van, l.van);
+  out.favorites = [...new Set([...(c.favorites || []), ...(l.favorites || [])])];
+  for (const k of ['links', 'suppliers', 'invMap', 'varPick']) out[k] = { ...(l[k] || {}), ...(c[k] || {}) };
+  out.importedOld = !!(c.importedOld || l.importedOld);
+  return out;
+}
+
+function plBackupLocal(reason){
+  const raw = localStorage.getItem(PL_KEY);
+  if (raw == null) return;
+  try { localStorage.setItem(PL_BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), reason, raw })); } catch (e) { console.error('pl backup failed', e); }
+}
+function plApplyFromCloud(d, changedAt){
+  plCloud.applying = true;
+  try { data = migrate(d); plSave(data); localStorage.setItem(PL_CHANGED_KEY, JSON.stringify(changedAt)); }
+  finally { plCloud.applying = false; }
+  render();
+}
+
+/* called by plSave on every local change */
+function plCloudOnLocalSave(){
+  if (!plCloud) { localStorage.setItem('echk:pl:cloud-changed', JSON.stringify(new Date().toISOString())); return; }
+  if (plCloud.applying) return;
+  localStorage.setItem(PL_CHANGED_KEY, JSON.stringify(new Date().toISOString()));
+  if (!plCloud.user) return;
+  plCloud.pending = true; plCloudSchedulePush();
+}
+function plCloudSchedulePush(){ clearTimeout(plCloud.timer); plCloud.timer = setTimeout(plCloudPush, 2000); }
+async function plCloudPush(){
+  if (!plCloud.user || plCloud.busy || !plCloud.pending) return;
+  plCloud.busy = true; plCloud.pending = false;
+  try {
+    const json = localStorage.getItem(PL_KEY) || JSON.stringify(data);
+    await plCloudWrite(json, plReadLS(PL_CHANGED_KEY, '') || new Date().toISOString());
+    localStorage.setItem(PL_LAST_SYNC_KEY, JSON.stringify(new Date().toISOString()));
+    if (plCloud.error) { plCloud.error = ''; render(); }
+  } catch (e) {
+    console.error('pl cloud push failed', e);
+    plCloud.pending = true;
+    if (!plCloud.error) { plCloud.error = 'push'; render(); }
+  } finally { plCloud.busy = false; }
+  if (plCloud.pending && navigator.onLine !== false) plCloud.timer = setTimeout(plCloudPush, 15000);
+}
+
+async function plCloudPull(){
+  if (!plCloud.user) return;
+  plCloud.lastPull = Date.now();
+  const uidKey = 'echk:pl:cloud-linked:' + plCloud.user.uid;
+  const firstLink = !localStorage.getItem(uidKey);
+  try {
+    const cloud = await plCloudRead();
+    const localRaw = localStorage.getItem(PL_KEY);
+    const local = localRaw ? plLoad() : null;
+    const localAt = plReadLS(PL_CHANGED_KEY, '');
+    if (!cloud){
+      if (local && !plIsEmpty(local)) { if (!localAt) localStorage.setItem(PL_CHANGED_KEY, JSON.stringify(new Date().toISOString())); plCloud.pending = true; }
+    } else if (firstLink && local && !plIsEmpty(local)){
+      const merged = plMergeFirst(cloud.data, local);
+      const sameAsCloud = JSON.stringify(merged) === JSON.stringify(migrate(cloud.data));
+      if (JSON.stringify(merged) !== JSON.stringify(local)) plBackupLocal('first-link');
+      plApplyFromCloud(merged, sameAsCloud ? cloud.updatedAt : new Date().toISOString());
+      if (!sameAsCloud) plCloud.pending = true;
+    } else if (!local || plIsEmpty(local) || !localAt || cloud.updatedAt > localAt){
+      if (JSON.stringify(migrate(cloud.data)) !== JSON.stringify(local)){
+        if (local && !plIsEmpty(local)) plBackupLocal('cloud-newer');
+        plApplyFromCloud(cloud.data, cloud.updatedAt);
+      } else localStorage.setItem(PL_CHANGED_KEY, JSON.stringify(cloud.updatedAt));
+    } else if (localAt > cloud.updatedAt){
+      plCloud.pending = true; // this phone is newer
+    }
+    localStorage.setItem(uidKey, '1');
+    localStorage.setItem(PL_LAST_SYNC_KEY, JSON.stringify(new Date().toISOString()));
+    if (plCloud.error) plCloud.error = '';
+  } catch (e) {
+    console.error('pl cloud pull failed', e);
+    plCloud.error = 'pull';
+  }
+  if (plCloud.pending) plCloudSchedulePush();
+  render();
+}
+
+async function plCloudInit(){
+  if (state.isTrial) return;
+  try {
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/';
+    await plLoadScript(base + 'firebase-app-compat.min.js');
+    await plLoadScript(base + 'firebase-auth-compat.min.js');
+    await plLoadScript(base + 'firebase-firestore-compat.min.js');
+    if (typeof firebase === 'undefined') throw new Error('no firebase');
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(PL_FIREBASE_CONFIG);
+    plCloud.auth = firebase.auth(); plCloud.db = firebase.firestore();
+  } catch (e) { console.error('pl cloud init failed', e); plCloud.ready = true; plCloud.error = 'init'; render(); return; }
+  plCloud.auth.onAuthStateChanged(async user => {
+    const was = plCloud.user && plCloud.user.uid;
+    plCloud.user = user || null; plCloud.ready = true;
+    if (user && was !== user.uid) await plCloudPull(); else render();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !plCloud.user) return;
+    if (plCloud.pending) plCloudSchedulePush();
+    else if (Date.now() - plCloud.lastPull > 20000) plCloudPull();
+  });
+  window.addEventListener('online', () => { if (plCloud.user && plCloud.pending) plCloudSchedulePush(); });
+}
+
+function plAccountChip(){
+  if (state.isTrial || !plCloud.ready) return null;
+  if (!plCloud.user) return h('a', { class: 'acct off', href: 'home.html' }, 'לא מחובר לחשבון');
+  return h('button', { class: 'acct' + (plCloud.error ? ' warn' : ''), onclick: () => { state.sheet = { type: 'account' }; render(); } },
+    plCloud.error ? '☁ לא סונכרן' : '☁ שמור בחשבון');
+}
+function plAccountSheet(sheet, close){
+  const last = plReadLS(PL_LAST_SYNC_KEY, '');
+  const backup = plReadLS(PL_BACKUP_KEY, null);
+  sheet.appendChild(h('h3', {}, 'שמירה בחשבון'));
+  sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' },
+    'העגלה, ההזמנות שנשלחו, רשימת הרכב ופרטי הספקים נשמרים בחשבון ' + ((plCloud.user && plCloud.user.email) || '') + ', ועוברים לכל טלפון שמתחברים בו.'));
+  if (last) sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' }, 'סנכרון אחרון: ' + new Date(last).toLocaleString('he-IL')));
+  if (plCloud.error) sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px;color:#f5b041' }, 'הסנכרון האחרון לא הצליח. השינויים שמורים בטלפון וינסו לעלות שוב כשיש רשת.'));
+  sheet.appendChild(h('button', { class: 'btn primary', style: 'width:100%;margin-bottom:8px', onclick: async () => { close(); if (plCloud.pending) { await plCloudPush(); } await plCloudPull(); toast(plCloud.error ? 'הסנכרון נכשל' : 'סונכרן'); } }, 'סנכרן עכשיו'));
+  if (backup && backup.raw) sheet.appendChild(h('button', { class: 'btn', style: 'width:100%;margin-bottom:8px', onclick: () => {
+    if (!confirm('להחזיר את המחירון כפי שהיה בטלפון ב-' + new Date(backup.at).toLocaleString('he-IL') + '?')) return;
+    try { data = migrate(JSON.parse(backup.raw)); save(); close(); toast('המחירון שוחזר מהגיבוי'); } catch (e) { toast('הגיבוי פגום'); }
+  } }, 'שחזור מהגיבוי שלפני החיבור'));
+  sheet.appendChild(h('button', { class: 'btn', style: 'width:100%', onclick: close }, 'סגור'));
+}
+
 window.addEventListener('storage', e => { if (e.key === PL_KEY) { data = plLoad(); render(); } });
 render();
 loadCatalog().then(ok => { state.loading = false; state.catalogError = !ok; render(); });
+plCloudInit();
 </script>
 </body>
 </html>
