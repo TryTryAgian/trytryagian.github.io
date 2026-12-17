@@ -390,16 +390,136 @@ async function deleteSiteStorage(id) {
 }
 
 /* ---------------- cloud sync (Firebase) ---------------- */
+/* ---------------- one account, same data on every phone ----------------
+   - Plan pictures are kept in their own records (users/{uid}/siteImages), so a project with many
+     pictures still fits the 1MB limit of one cloud record.
+   - Deletions leave a small note in users/{uid}/deleted, so a phone that still has the item
+     drops it instead of putting it back, and the sheet sync doesn't bring a deleted job back.
+   - Shared settings (business name and phone, job-log sheet and its options) live in users/{uid}/settings. */
+function uploadedImgs() { return new Set(storeGet("img-up", []) || []); }
+function markImgsUploaded(keys) { if (!keys.length) return; const set = uploadedImgs(); keys.forEach((k) => set.add(k)); storeSet("img-up", [...set].slice(-3000)); }
+async function writeSiteCloud(uidv, site) {
+  const ref = fbDb.collection("users").doc(uidv);
+  const up = uploadedImgs(), done = [];
+  const plans = [];
+  for (const p of (site.plans || [])) {
+    if (p && p.imageDataUrl) {
+      const key = site.id + "__" + p.id;
+      if (!up.has(key)) { await ref.collection("siteImages").doc(key).set({ data: p.imageDataUrl }); done.push(key); }
+      plans.push({ ...p, imageDataUrl: "", imageRef: key });
+    } else plans.push(p);
+  }
+  markImgsUploaded(done);
+  await ref.collection("sites").doc(site.id).set({ ...site, plans });
+}
+async function fillSiteImages(uidv, site, localCopy) {
+  const ref = fbDb.collection("users").doc(uidv);
+  const got = [];
+  for (const p of (site.plans || [])) {
+    if (!p || p.imageDataUrl || !p.imageRef) continue;
+    const lp = localCopy && (localCopy.plans || []).find((x) => x && x.id === p.id && x.imageDataUrl);
+    if (lp) { p.imageDataUrl = lp.imageDataUrl; got.push(p.imageRef); continue; }
+    try { const d = await ref.collection("siteImages").doc(p.imageRef).get(); if (d.exists) { p.imageDataUrl = (d.data() || {}).data || ""; got.push(p.imageRef); } }
+    catch (e) { console.error("plan image load failed", e); }
+  }
+  markImgsUploaded(got);
+  return site;
+}
+
+function tombs() { return storeGet("tombstones", {}) || {}; }
+function tombKey(kind, id) { return kind + "__" + id; }
+function isTombed(kind, item) {
+  const t = item && item.id && tombs()[tombKey(kind, item.id)];
+  return !!t && (!item.updatedAt || String(t.at) >= String(item.updatedAt));
+}
+async function addTomb(kind, id, extra) {
+  if (!id) return;
+  const t = { kind, id, at: new Date().toISOString(), ...(extra || {}) };
+  const all = tombs(); all[tombKey(kind, id)] = t; storeSet("tombstones", all);
+  if (!state.cloudMode || !currentUser) return;
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("deleted").doc(tombKey(kind, id)).set(t); }
+  catch (e) { console.error("tombstone sync failed", e); }
+}
+async function clearTombs(kind, ids) {
+  const all = tombs(); const gone = [];
+  (ids || []).forEach((id) => { const k = tombKey(kind, id); if (all[k]) { delete all[k]; gone.push(k); } });
+  if (!gone.length) return;
+  storeSet("tombstones", all);
+  if (!state.cloudMode || !currentUser) return;
+  for (const k of gone) { try { await fbDb.collection("users").doc(currentUser.uid).collection("deleted").doc(k).delete(); } catch (e) { console.error(e); } }
+}
+async function syncTombsOnLogin(user) {
+  const ref = fbDb.collection("users").doc(user.uid).collection("deleted");
+  const snap = await ref.get(); const cloud = {};
+  snap.forEach((d) => { cloud[d.id] = d.data(); });
+  const local = tombs();
+  for (const [k, t] of Object.entries(local)) if (!cloud[k]) { await ref.doc(k).set(t); cloud[k] = t; }
+  storeSet("tombstones", cloud);
+}
+/* per item, newer wins; an item only this phone has goes up, unless another phone deleted it */
+async function mergeOnLogin(kind, ref, localList, writer) {
+  const snap = await ref.get(); const cloud = {};
+  snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
+  for (const id of Object.keys(cloud)) {
+    if (isTombed(kind, { id, ...cloud[id] })) { try { await ref.doc(id).delete(); } catch (e) { console.error(e); } delete cloud[id]; }
+  }
+  let uploaded = 0;
+  for (const local of (localList || [])) {
+    if (!local || !local.id || isTombed(kind, local)) continue;
+    const remote = cloud[local.id];
+    if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) {
+      if (writer) await writer(local); else await ref.doc(local.id).set(local);
+      cloud[local.id] = local; if (!remote) uploaded++;
+    }
+  }
+  return { cloud, uploaded };
+}
+
+const SHARED_SETTINGS = {
+  biz: { local: "biz-profile", fields: ["name", "phone"] },
+  gsync: { local: "gsync", fields: ["sheetId", "calendarOn", "defaultBillTo", "ignoredEvents"] },
+};
+async function pushSharedSetting(name) {
+  if (!state.cloudMode || !currentUser) return;
+  const def = SHARED_SETTINGS[name]; const v = storeGet(def.local, null) || {};
+  const out = { updatedAt: v.updatedAt || new Date().toISOString() };
+  def.fields.forEach((f) => { if (v[f] !== undefined) out[f] = v[f]; });
+  try { await fbDb.collection("users").doc(currentUser.uid).collection("settings").doc(name).set(out); }
+  catch (e) { console.error("settings sync failed", name, e); }
+}
+async function syncSharedSettingsOnLogin(user) {
+  for (const [name, def] of Object.entries(SHARED_SETTINGS)) {
+    const doc = await fbDb.collection("users").doc(user.uid).collection("settings").doc(name).get();
+    const cloud = doc.exists ? (doc.data() || {}) : null;
+    const local = storeGet(def.local, null);
+    const filled = (v) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length);
+    const localHas = local && def.fields.some((f) => filled(local[f]));
+    if (!cloud) { if (localHas) { if (!local.updatedAt) storeSet(def.local, { ...local, updatedAt: new Date().toISOString() }); await pushSharedSetting(name); } continue; }
+    if (local && local.updatedAt && local.updatedAt > (cloud.updatedAt || "")) { await pushSharedSetting(name); continue; }
+    const merged = { ...(local || {}) };
+    let keptLocal = false;
+    def.fields.forEach((f) => {
+      if (filled(cloud[f])) merged[f] = cloud[f];
+      else if (local && filled(local[f])) keptLocal = true; // an empty value never wipes a filled one
+    });
+    if (name === "gsync") merged.ignoredEvents = [...new Set([...((local && local.ignoredEvents) || []), ...(cloud.ignoredEvents || [])])].slice(-500);
+    merged.updatedAt = keptLocal ? new Date().toISOString() : (cloud.updatedAt || new Date().toISOString());
+    storeSet(def.local, merged);
+    if (keptLocal || (name === "gsync" && JSON.stringify(merged.ignoredEvents) !== JSON.stringify(cloud.ignoredEvents || []))) await pushSharedSetting(name);
+  }
+}
+
 async function syncSiteToCloud(site) {
   if (!state.cloudMode || !currentUser) return;
   try {
-    await fbDb.collection("users").doc(currentUser.uid).collection("sites").doc(site.id).set(site);
+    await writeSiteCloud(currentUser.uid, site);
   } catch (e) {
     console.error("cloud sync failed", e);
     state.errorMsg = "השינוי נשמר במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ").";
   }
 }
 async function deleteSiteFromCloud(id) {
+  await addTomb("site", id);
   if (!state.cloudMode || !currentUser) return;
   try {
     await fbDb.collection("users").doc(currentUser.uid).collection("sites").doc(id).delete();
@@ -410,21 +530,15 @@ async function onLogin(user) {
   state.loading = true;
   render();
   try {
-    const snapshot = await fbDb.collection("users").doc(user.uid).collection("sites").get();
-    const cloudSites = {};
-    snapshot.forEach((doc) => { cloudSites[doc.id] = doc.data(); });
-
-    // Any sites that exist only locally (created before logging in, or on another
-    // offline session) get uploaded so nothing is lost.
-    let uploadedCount = 0;
-    for (const localSite of state.sites) {
-      if (!cloudSites[localSite.id]) {
-        const full = state.siteCache[localSite.id] || localSite;
-        await fbDb.collection("users").doc(user.uid).collection("sites").doc(localSite.id).set(full);
-        cloudSites[localSite.id] = full;
-        uploadedCount++;
-      }
-    }
+    await syncTombsOnLogin(user);
+    // Sites: newer side wins per site; sites only this phone has go up (unless deleted on another phone).
+    const localFull = {};
+    state.sites.forEach((s) => { localFull[s.id] = storeGet(`site:${s.id}`, null) || state.siteCache[s.id] || s; }); // the saved full copy has the plans and pictures
+    const merged = await mergeOnLogin("site", fbDb.collection("users").doc(user.uid).collection("sites"), Object.values(localFull), (site) => writeSiteCloud(user.uid, site));
+    const cloudSites = merged.cloud;
+    const uploadedCount = merged.uploaded;
+    for (const id of Object.keys(cloudSites)) await fillSiteImages(user.uid, cloudSites[id], localFull[id]);
+    Object.keys(localFull).forEach((id) => { if (!cloudSites[id]) deleteSiteStorage(id); });
 
     state.siteCache = cloudSites;
     state.sites = Object.values(cloudSites);
@@ -438,6 +552,7 @@ async function onLogin(user) {
     await syncJobsOnLogin(user);
     await syncClientsOnLogin(user);
     await syncQuotesOnLogin(user);
+    await syncSharedSettingsOnLogin(user);
   } catch (e) {
     state.errorMsg = "ההתחברות הצליחה אבל סנכרון הנתונים נכשל (" + ((e && e.message) || e) + ").";
   }
@@ -548,7 +663,7 @@ function blankSite(base) {
   return {
     id: uid(), name: base.name || "", customer: base.customer || "", phone: base.phone || "",
     address: base.address || "", visitDate: base.visitDate || "", requirements: base.requirements || "",
-    firstImpressions: base.firstImpressions || "", createdAt: Date.now(),
+    firstImpressions: base.firstImpressions || "", createdAt: Date.now(), updatedAt: new Date().toISOString(),
     plans: [], tasks: [], equipment: [], stages: [], zones: [],
   };
 }
@@ -1470,12 +1585,13 @@ async function createSiteFromWizard(form) {
 
 /* ---------------- site detail ---------------- */
 async function persistUpdatedSite(updated) {
+  updated.updatedAt = new Date().toISOString();
   state.activeSite = updated;
   state.siteCache[updated.id] = updated;
   const res = await saveSiteStorage(updated);
   if (!res.ok) state.errorMsg = `שינוי זה נשמר בזיכרון להמשך העבודה, אבל השמירה הקבועה נכשלה (${res.error}) — כנראה תקלה זמנית באחסון.`;
   const newIndex = state.sites.map((s) => s.id === updated.id
-    ? { ...s, name: updated.name, customer: updated.customer, address: updated.address, tasks: updated.tasks, equipment: updated.equipment, stages: updated.stages }
+    ? { ...s, name: updated.name, customer: updated.customer, address: updated.address, tasks: updated.tasks, equipment: updated.equipment, stages: updated.stages, updatedAt: updated.updatedAt }
     : s);
   state.sites = newIndex;
   await saveIndexStorage(newIndex);
@@ -2479,7 +2595,7 @@ function backupModal() {
   sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 10px;" },
     "לשחזור: בחר קובץ גיבוי ששמרת בעבר, או הדבק את התוכן שלו כטקסט. שים לב — שחזור מחליף את כל האתרים המוצגים כרגע באפליקציה."));
 
-  const restoreFromPayload = (raw) => {
+  const restoreFromPayload = async (raw) => {
     let parsed;
     try { parsed = JSON.parse(raw); }
     catch { alert("הקובץ/הטקסט שנבחר אינו גיבוי תקין."); return; }
@@ -2489,6 +2605,10 @@ function backupModal() {
     }
     state.sites = parsed.index;
     state.siteCache = { ...parsed.records };
+    await clearTombs("site", parsed.index.map((x) => x.id));
+    if (Array.isArray(parsed.jobs)) await clearTombs("job", parsed.jobs.map((x) => x.id));
+    if (Array.isArray(parsed.clients)) await clearTombs("client", parsed.clients.map((x) => x.id));
+    if (Array.isArray(parsed.quotes)) await clearTombs("quote", parsed.quotes.map((x) => x.id));
     if (Array.isArray(parsed.jobs)) {
       state.jobs = parsed.jobs;
       saveJobsLocal();
@@ -2600,23 +2720,15 @@ async function syncJobToCloud(job) {
     state.errorMsg = "העבודה נשמרה במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ").";
   }
 }
-async function deleteJobFromCloud(id) {
+async function deleteJobFromCloud(id, job) {
+  await addTomb("job", id, job ? { calEventId: job.calEventId || "", calOwned: !!job.calOwned } : null);
   if (!state.cloudMode || !currentUser) return;
   try { await fbDb.collection("users").doc(currentUser.uid).collection("jobs").doc(id).delete(); }
   catch (e) { console.error("job cloud delete failed", e); }
 }
 async function syncJobsOnLogin(user) {
   try {
-    const snap = await fbDb.collection("users").doc(user.uid).collection("jobs").get();
-    const cloud = {};
-    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
-    for (const local of state.jobs) {
-      const remote = cloud[local.id];
-      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) {
-        await fbDb.collection("users").doc(user.uid).collection("jobs").doc(local.id).set(local);
-        cloud[local.id] = local;
-      }
-    }
+    const { cloud } = await mergeOnLogin("job", fbDb.collection("users").doc(user.uid).collection("jobs"), state.jobs);
     state.jobs = Object.values(cloud);
     saveJobsLocal();
   } catch (e) {
@@ -2638,10 +2750,11 @@ async function upsertJob(job) {
   return saved;
 }
 async function removeJob(id) {
-  rememberDeletedJob(state.jobs.find((j) => j.id === id));
+  const gone = state.jobs.find((j) => j.id === id);
+  rememberDeletedJob(gone);
   state.jobs = state.jobs.filter((j) => j.id !== id);
   saveJobsLocal();
-  await deleteJobFromCloud(id);
+  await deleteJobFromCloud(id, gone);
 }
 async function cycleJobStatus(job) {
   const next = JOB_STATUSES[(JOB_STATUSES.indexOf(job.status) + 1) % JOB_STATUSES.length];
@@ -3039,23 +3152,14 @@ async function syncClientToCloud(c) {
   catch (e) { console.error("client cloud sync failed", e); state.errorMsg = "הלקוח נשמר במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ")."; }
 }
 async function deleteClientFromCloud(id) {
+  await addTomb("client", id);
   if (!state.cloudMode || !currentUser) return;
   try { await fbDb.collection("users").doc(currentUser.uid).collection("clients").doc(id).delete(); }
   catch (e) { console.error("client cloud delete failed", e); }
 }
 async function syncClientsOnLogin(user) {
   try {
-    const ref = fbDb.collection("users").doc(user.uid).collection("clients");
-    const snap = await ref.get();
-    const cloud = {};
-    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
-    for (const local of state.clients) {
-      const remote = cloud[local.id];
-      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) {
-        await ref.doc(local.id).set(local);
-        cloud[local.id] = local;
-      }
-    }
+    const { cloud } = await mergeOnLogin("client", fbDb.collection("users").doc(user.uid).collection("clients"), state.clients);
     state.clients = Object.values(cloud);
     saveClientsLocal();
     migrateClientsFromJobs();
@@ -3590,7 +3694,7 @@ function privateSummarySheet() {
   const bizPhone = textInput({ value: biz.phone, placeholder: "טלפון", dir: "ltr", type: "tel" });
   bizPhone.style.textAlign = "right";
   const bizSave = h("button", { class: "btn-secondary", style: "width:100%;" }, "שמור פרטי עסק");
-  bizSave.addEventListener("click", () => { storeSet("biz-profile", { name: bizName.value.trim(), phone: bizPhone.value.trim() }); render(); });
+  bizSave.addEventListener("click", () => { storeSet("biz-profile", { name: bizName.value.trim(), phone: bizPhone.value.trim(), updatedAt: new Date().toISOString() }); pushSharedSetting("biz"); render(); });
   det.appendChild(fieldWrap("שם העסק", bizName)); det.appendChild(fieldWrap("טלפון", bizPhone)); det.appendChild(bizSave);
   sheet.appendChild(det);
 
@@ -3637,7 +3741,11 @@ const MONTH_TAB_RE = new RegExp(`^(${HE_MONTHS.join("|")}) (\\d{4})$`);
 let gToken = null, gTokenExp = 0, gTokenClient = null;
 
 function gsyncSettings() { return { sheetId: "", calendarOn: true, lastSync: "", ignoredEvents: [], ...(storeGet("gsync", {}) || {}) }; }
-function saveGsyncSettings(p) { storeSet("gsync", { ...gsyncSettings(), ...p }); }
+function saveGsyncSettings(p) {
+  const shared = Object.keys(p || {}).some((k) => SHARED_SETTINGS.gsync.fields.includes(k));
+  storeSet("gsync", { ...gsyncSettings(), ...p, ...(shared ? { updatedAt: new Date().toISOString() } : {}) });
+  if (shared) pushSharedSetting("gsync");
+}
 function sheetIdFromInput(v) {
   const m = String(v || "").match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/);
   if (m) return m[1];
@@ -3757,6 +3865,7 @@ async function syncJobsWithSheet(sheetId) {
 
   const deleted = new Map(deletedJobIds().map((x) => [x.id, x]));
   const byId = new Map(state.jobs.map((j) => [j.id, j]));
+  Object.values(tombs()).forEach((t) => { if (t && t.kind === "job" && !byId.has(t.id) && !deleted.has(t.id)) deleted.set(t.id, t); });
   const seenIds = new Set();
   const writes = [];           // {range, values}
   const removals = [];         // {sheetId, row (0-based)}
@@ -3889,6 +3998,12 @@ async function syncJobsWithCalendar() {
     x.calDone = true;
   }
   storeSet("jobs-deleted", del.filter((x) => !x.calDone));
+  const liveIds = new Set(state.jobs.map((j) => j.id));
+  for (const t of Object.values(tombs())) {
+    if (!t || t.kind !== "job" || !t.calOwned || liveIds.has(t.id)) continue;
+    const ev = byJob.get(t.id) || (t.calEventId ? events.find((e) => e.id === t.calEventId) : null);
+    if (ev) { try { await gapi(`${base}/${ev.id}`, { method: "DELETE" }); } catch (_) {} }
+  }
 
   for (const job of state.jobs) {
     const ev = byJob.get(job.id) || (job.calEventId ? events.find((e) => e.id === job.calEventId) : null);
@@ -4188,6 +4303,7 @@ async function syncQuoteToCloud(q) {
   catch (e) { console.error("quote cloud sync failed", e); state.errorMsg = "ההצעה נשמרה במכשיר, אבל הסנכרון לחשבון נכשל (" + ((e && e.message) || e) + ")."; }
 }
 async function deleteQuoteFromCloud(id) {
+  await addTomb("quote", id);
   if (!state.cloudMode || !currentUser) return;
   try { await fbDb.collection("users").doc(currentUser.uid).collection("quotes").doc(id).delete(); }
   catch (e) { console.error("quote cloud delete failed", e); }
@@ -4202,14 +4318,7 @@ async function savePricing(p) {
 }
 async function syncQuotesOnLogin(user) {
   try {
-    const coll = fbDb.collection("users").doc(user.uid).collection("quotes");
-    const snap = await coll.get();
-    const cloud = {};
-    snap.forEach((doc) => { cloud[doc.id] = doc.data(); });
-    for (const local of state.quotes) {
-      const remote = cloud[local.id];
-      if (!remote || (local.updatedAt || "") > (remote.updatedAt || "")) { await coll.doc(local.id).set(local); cloud[local.id] = local; }
-    }
+    const { cloud } = await mergeOnLogin("quote", fbDb.collection("users").doc(user.uid).collection("quotes"), state.quotes);
     state.quotes = Object.values(cloud);
     saveQuotesLocal();
     const settings = await fbDb.collection("users").doc(user.uid).collection("settings").get();
