@@ -344,7 +344,9 @@ def scrape_konimbo(html, url):
     JUNK_RE = re.compile(r"[A-Za-z0-9._\-]{2,24}\s*out_of_stock\s*(?:true|false)?\s*[\d.]*\s*(?:true|false)?", re.I)
 
     for a in soup.select('a[href*="/items/"]'):
-        href = a.get("href", "")
+        # Konimbo pads the link with spaces and a newline ("site.co.il  /items/..\n");
+        # left in, the browser can't open it
+        href = re.sub(r"\s+", "", a.get("href", ""))
         m = re.search(r"/items/(\d+)-", href)
         if not m:
             continue
@@ -398,9 +400,9 @@ def scrape_konimbo(html, url):
         if not name or len(name) < 2:
             continue
         products.append({
-            "name": g["name"],
+            "name": name,
             "sku": g["sku"] or pid,
-            "category": guess_category(g["name"]),
+            "category": guess_category(name),
             "unit": "יח'",
             "price": g["price"],
             "imageUrl": g["image"] or "",
