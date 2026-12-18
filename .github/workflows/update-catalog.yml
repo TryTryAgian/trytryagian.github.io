@@ -52,7 +52,8 @@ jobs:
         env:
           TEST_URL: ${{ github.event.inputs.test_url }}
           DISCOVER_URL: ${{ github.event.inputs.discover_url }}
-        run: python scripts/update_catalog.py
+        run: |
+          if [ "$TEST_URL" = "PROBE" ]; then python scripts/probe_suppliers.py; else python scripts/update_catalog.py; fi
 
       - name: Commit updated catalog (only on a normal full run, and only if it changed)
         if: ${{ github.event.inputs.test_url == '' && github.event.inputs.discover_url == '' }}
