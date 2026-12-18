@@ -915,6 +915,11 @@ def main():
     total = 0
     for s in output_suppliers:
         print(f"  {s['supplierName']}: {len(s['products'])} products")
+        prices = sorted(p["price"] for p in s["products"] if isinstance(p.get("price"), (int, float)) and p["price"] > 0)
+        if prices:
+            print(f"     priced {len(prices)}, min {prices[0]}, median {prices[len(prices)//2]}, max {prices[-1]}")
+            for p in s["products"][:3]:
+                print(f"     e.g. {p.get('name','')[:60]} | {p.get('price')} | {p.get('productUrl','')[:80]}")
         total += len(s["products"])
     print(f"Total products written: {total}")
     if total == 0:

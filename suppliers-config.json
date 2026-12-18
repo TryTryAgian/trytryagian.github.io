@@ -623,24 +623,6 @@
         "https://ledmarket.co.il/collections/%D7%90%D7%91%D7%99%D7%96%D7%A8%D7%99-%D7%AA%D7%90%D7%95%D7%A8%D7%94-%D7%90%D7%91%D7%99%D7%96%D7%A8%D7%99%D7%9D-%D7%95%D7%A4%D7%A8%D7%96%D7%95%D7%9C-%D7%9C%D7%92%D7%95%D7%A4%D7%99-%D7%AA%D7%90%D7%95%D7%A8%D7%94/products.json?limit=250",
         "https://ledmarket.co.il/collections/%D7%9E%D7%90%D7%95%D7%95%D7%A8%D7%A8%D7%99-%D7%AA%D7%A7%D7%A8%D7%94/products.json?limit=250"
       ]
-    },
-    {
-      "name": "גליל טולס",
-      "website": "https://www.galil-tools.com",
-      "handler": "generic",
-      "categories": [
-        "https://www.galil-tools.com/%D7%9B%D7%9C%D7%99-%D7%99%D7%93/",
-        "https://www.galil-tools.com/%D7%9E%D7%93%D7%99%D7%93%D7%94-%D7%95%D7%91%D7%93%D7%99%D7%A7%D7%94/"
-      ]
-    },
-    {
-      "name": "שריקי לייט",
-      "website": "https://www.shrikilight.co.il",
-      "handler": "generic",
-      "categories": [
-        "https://shrikilight.co.il/catalog.asp?t1=3",
-        "https://shrikilight.co.il/catalog.asp?t1=1&t2=7"
-      ]
     }
   ]
 }
