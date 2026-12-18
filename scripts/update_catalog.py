@@ -497,7 +497,7 @@ def shopify_page_url(url, page):
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
 
 
-def shopify_more_pages(url, first_count, session, max_pages=20):
+def shopify_more_pages(url, first_count, session, max_pages=20, delay=2):
     """A Shopify collection with more products than `limit` used to be silently
     cut at the first page. Keep asking for page 2, 3... while pages come back full."""
     m = re.search(r"[?&]limit=(\d+)", url)
@@ -505,7 +505,7 @@ def shopify_more_pages(url, first_count, session, max_pages=20):
     extra = []
     count, page = first_count, 2
     while count >= limit and page <= max_pages:
-        time.sleep(2)
+        time.sleep(delay)
         page_url = shopify_page_url(url, page)
         try:
             more = scrape_shopify(fetch(page_url, session), page_url)
@@ -518,7 +518,7 @@ def shopify_more_pages(url, first_count, session, max_pages=20):
     return extra
 
 
-def magento_more_pages(url, first_page, session, max_pages=30):
+def magento_more_pages(url, first_page, session, max_pages=30, delay=2):
     """Magento category pages show one page of products (ERCO: 40), so every
     bigger category was cut at 40 before. Walk ?p=2, 3... until a page adds no
     new products (Magento repeats the last page when p goes past the end)."""
@@ -531,7 +531,7 @@ def magento_more_pages(url, first_page, session, max_pages=30):
         parts = urlsplit(url)
         q = [(k, v) for k, v in parse_qsl(parts.query) if k != "p"] + [("p", str(page))]
         page_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
-        time.sleep(2)
+        time.sleep(delay)
         try:
             more = scrape_magento(fetch(page_url, session), page_url)
         except Exception as e:
@@ -548,7 +548,7 @@ def magento_more_pages(url, first_page, session, max_pages=30):
     return extra
 
 
-def konimbo_more_pages(url, first_page, session, max_pages=40):
+def konimbo_more_pages(url, first_page, session, max_pages=40, delay=1.5):
     """Konimbo category pages show one page of products (dror-tools: 40,
     etzhaoren: 12) and the rest sit behind ?page=2, 3... Walk them until a page
     adds no new products."""
@@ -561,7 +561,7 @@ def konimbo_more_pages(url, first_page, session, max_pages=40):
         parts = urlsplit(url)
         q = [(k, v) for k, v in parse_qsl(parts.query) if k != "page"] + [("page", str(page))]
         page_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
-        time.sleep(1.5)
+        time.sleep(delay)
         try:
             more = scrape_konimbo(fetch(page_url, session), page_url)
         except Exception as e:
@@ -835,10 +835,23 @@ def main():
         print(f"   Check that the file exists at the repo root and is valid JSON.", file=sys.stderr)
         sys.exit(1)
 
+    # SUPPLIERS_ONLY="name1,name2" runs just those suppliers and writes
+    # catalog-trial.json instead, so a trial of new suppliers never replaces the
+    # live catalog-data.json the apps read
+    only = [n.strip() for n in os.environ.get("SUPPLIERS_ONLY", "").split(",") if n.strip()]
+    out_file = "catalog-data.json"
+    if only:
+        suppliers_list = [s for s in suppliers_list if s["name"] in only]
+        out_file = "catalog-trial.json"
+        print(f"TRIAL RUN: only {[s['name'] for s in suppliers_list]} -> {out_file}")
+
     session = requests.Session()
     output_suppliers = []
 
     for sup in suppliers_list:
+        # seconds between requests to this supplier; set "delay" in the config when
+        # the site's robots.txt asks for a Crawl-delay (many Konimbo stores ask 10)
+        delay = float(sup.get("delay", 2))
         print(f"\n=== {sup['name']} ({sup['handler']}) ===")
         handler_fn = HANDLERS.get(sup["handler"], scrape_generic)
         all_products = {}
@@ -866,16 +879,16 @@ def main():
                 print(f"  !! handler error on {url}: {e}", file=sys.stderr)
                 prods = []
             if sup["handler"] == "shopify":
-                prods += shopify_more_pages(url, len(prods), session)
+                prods += shopify_more_pages(url, len(prods), session, delay=delay)
             elif sup["handler"] == "magento":
-                prods += magento_more_pages(url, prods, session)
+                prods += magento_more_pages(url, prods, session, delay=delay)
             elif sup["handler"] == "konimbo":
-                prods += konimbo_more_pages(url, prods, session)
+                prods += konimbo_more_pages(url, prods, session, delay=delay if "delay" in sup else 1.5)
             print(f"  -> {len(prods)} products found")
             for p in prods:
                 key = p["sku"] or p["name"]
                 all_products[key] = p
-            time.sleep(2)  # be polite to their server
+            time.sleep(delay)  # be polite to their server
 
         if sup["handler"] == "magento":
             magento_fill_options(list(all_products.values()), session)
@@ -893,7 +906,7 @@ def main():
         "suppliers": output_suppliers,
     }
 
-    with open("catalog-data.json", "w", encoding="utf-8") as f:
+    with open(out_file, "w", encoding="utf-8") as f:
         # compact: the catalog grew to thousands of products, and the indent
         # spaces alone were a big part of the file the phone downloads
         json.dump(output, f, ensure_ascii=False, separators=(",", ":"))

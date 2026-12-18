@@ -14,6 +14,10 @@ on:
         description: 'Find candidate category URLs for a new supplier (give just their homepage)'
         required: false
         default: ''
+      only_suppliers:
+        description: 'Trial: run only these suppliers (names, comma separated) into catalog-trial.json - the live catalog is not touched'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -52,10 +56,18 @@ jobs:
         env:
           TEST_URL: ${{ github.event.inputs.test_url }}
           DISCOVER_URL: ${{ github.event.inputs.discover_url }}
+          SUPPLIERS_ONLY: ${{ github.event.inputs.only_suppliers }}
         run: python scripts/update_catalog.py
 
+      - name: Keep the trial catalog as a download (trial runs only)
+        if: ${{ github.event.inputs.only_suppliers != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-trial
+          path: catalog-trial.json
+
       - name: Commit updated catalog (only on a normal full run, and only if it changed)
-        if: ${{ github.event.inputs.test_url == '' && github.event.inputs.discover_url == '' }}
+        if: ${{ github.event.inputs.test_url == '' && github.event.inputs.discover_url == '' && github.event.inputs.only_suppliers == '' }}
         run: |
           git config user.name "catalog-bot"
           git config user.email "actions@github.com"
