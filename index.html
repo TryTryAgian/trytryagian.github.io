@@ -630,14 +630,14 @@
 <!-- ============ ACCOUNT & SYNC MODAL ============ -->
 <div class="overlay" id="google-settings-overlay">
   <div class="modal">
-    <h2>חשבון וסנכרון</h2>
+    <h2>הגדרות ייבוא מ-Drive</h2>
 
-    <div id="account-signed-out-section">
+    <div id="account-signed-out-section" hidden>
       <p style="font-size:12.5px;color:var(--text-dim);margin:-8px 0 16px;line-height:1.6;">התחבר עם חשבון Google כדי לשמור את המלאי, ההזמנות והספקים בענן - כך כל מכשיר שמתחבר עם אותו חשבון יראה את אותו מידע, אוטומטית.</p>
       <button class="btn btn-accent" style="width:100%;justify-content:center;padding:13px;font-size:14.5px;" onclick="signInWithGoogle()">🔐 התחבר עם Google</button>
     </div>
 
-    <div id="account-signed-in-section" style="display:none;">
+    <div id="account-signed-in-section" hidden style="display:none;">
       <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:14px;">
         <img id="account-avatar" src="" alt="" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:none;">
         <div style="min-width:0;">
@@ -653,7 +653,7 @@
       </div>
     </div>
 
-    <details style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
+    <details open style="margin-top:4px;">
       <summary style="cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">הגדרות מתקדמות (ל-ייבוא קבצים מ-Drive לקטלוג)</summary>
       <p style="font-size:11px;color:var(--text-dim);margin:10px 0;line-height:1.6;">כדי לבחור קבצים מה-Drive למסך הקטלוג צריך גם מפתח API (Developer Key) מאותו פרויקט ב-Google Cloud. המפתח נשמר רק במכשיר שלך.</p>
       <div class="field"><label>Google API Key</label><input id="google-api-key-input" placeholder="AIza..."></div>
@@ -2096,6 +2096,8 @@ function updateAccountModalUI(){
   const outSection = document.getElementById('account-signed-out-section');
   const inSection = document.getElementById('account-signed-in-section');
   if(!outSection || !inSection) return;
+  // sign-in is on the home screen only; this window keeps just the Drive import settings
+  outSection.style.display = 'none'; inSection.style.display = 'none'; return;
   if(googleUserProfile){
     outSection.style.display = 'none';
     inSection.style.display = 'block';
@@ -3136,7 +3138,7 @@ function renderCloudAccountRow(){
       <button style="background:none;border:none;color:var(--text-muted);font-size:12px;text-decoration:underline;cursor:pointer;" onclick="openCloudModal()">חשבון</button>`;
   }else{
     el.innerHTML = `<div class="who signed-out"><span>🔓 הנתונים נשמרים במכשיר זה בלבד</span></div>
-      <button style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;" onclick="openCloudModal()">התחבר לחשבון</button>`;
+      <a style="color:var(--accent);font-size:12px;font-weight:700;text-decoration:underline;" href="home.html?back=index.html">התחבר במסך הבית</a>`;
   }
   return true;
 }
@@ -3161,23 +3163,19 @@ function cloudRenderModal(){
   if(!cloudAuth){ body.innerHTML = p('אין חיבור לענן כרגע. הנתונים נשמרים בטלפון וימשיכו לעבוד.'); return; }
   let last = ''; try{ last = JSON.parse(localStorage.getItem('einv:cloud-last-sync')) || ''; }catch(e){}
   if(cloudUser){
-    body.innerHTML = p(`מחובר כ־<b>${esc(cloudUser.email||'')}</b>. זה אותו חשבון של אפליקציית השטח, והמלאי, ההזמנות והספקים נשמרים בענן אוטומטית.`)
+    body.innerHTML = p(`מחובר כ־<b>${esc(cloudUser.email||'')}</b>. זה אותו חשבון של מסך הבית ושל כל האפליקציות, והמלאי, ההזמנות והספקים נשמרים בענן אוטומטית. התנתקות נעשית במסך הבית.`)
       + (last ? p(`סונכרן לאחרונה: ${esc(new Date(last).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}`) : '')
       + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="btn btn-sm" style="flex:1;justify-content:center;" onclick="cloudSyncNow()">🔄 סנכרן עכשיו</button>
-          <button class="btn btn-sm btn-danger" style="flex:1;justify-content:center;" onclick="cloudSignOut()">🚪 התנתק</button></div>`
+          <a class="btn btn-sm" style="flex:1;justify-content:center;text-decoration:none;" href="home.html">חשבון במסך הבית</a></div>`
       + `<details style="margin-top:10px;border-top:1px solid var(--border);padding-top:12px;"><summary style="cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">העברה מהסנכרון הישן ב-Drive</summary>`
       + p('אם המלאי שלך נשמר בעבר בקובץ ב-Google Drive, אפשר להביא ממנו את הגרסה הכי חדשה. לפני כן נשמר גיבוי של מה שיש בטלפון.')
       + `<button class="btn btn-sm" style="width:100%;justify-content:center;" onclick="cloudImportFromDrive()">ייבוא מ-Drive</button></details>`
       + (hasBackup ? `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="cloudRestoreBackup()">שחזור המלאי מהגיבוי האחרון</button>` : '')
       + `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="closeModal('cloud-overlay');openGoogleSettingsModal()">הגדרות ייבוא קטלוג מ-Drive</button>`;
   }else{
-    body.innerHTML = p('כניסה אחת לשתי האפליקציות: אותו אימייל וסיסמה כמו באפליקציית השטח. אחרי הכניסה המלאי נשמר בענן ומופיע בכל טלפון.')
-      + `<div class="field"><label>אימייל</label><input id="cloud-email" type="email" dir="ltr" autocomplete="username"></div>
-         <div class="field"><label>סיסמה</label><input id="cloud-pass" type="password" dir="ltr" autocomplete="current-password"></div>
-         <p id="cloud-err" style="color:var(--danger,#ef4444);font-size:12.5px;margin:0 0 10px;display:none;"></p>
-         <button class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;" onclick="cloudSignIn()">התחבר</button>
-         <button type="button" class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:8px;" onclick="cloudForgot()">שכחתי סיסמה</button>`
+    body.innerHTML = p('ההתחברות לכל האפליקציות נעשית במסך הבית. אחרי הכניסה שם המלאי נשמר בענן ומופיע בכל טלפון.')
+      + `<a class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;text-decoration:none;" href="home.html?back=index.html">התחבר במסך הבית</a>`
       + (hadDrive ? p('<br>המלאי שהיה מסונכרן ב-Drive נשאר בטלפון. אחרי הכניסה הוא עולה לענן, ואפשר גם לייבא מ-Drive את הגרסה הכי חדשה.') : '')
       + (hasBackup ? `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="cloudRestoreBackup()">שחזור המלאי מהגיבוי האחרון</button>` : '');
   }
@@ -3187,21 +3185,6 @@ const CLOUD_AUTH_ERRORS = {
   'auth/invalid-email':'כתובת האימייל לא תקינה.', 'auth/invalid-credential':'אימייל או סיסמה שגויים.',
   'auth/too-many-requests':'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.', 'auth/network-request-failed':'אין חיבור לאינטרנט.',
 };
-async function cloudSignIn(){
-  const err = document.getElementById('cloud-err');
-  err.style.display = 'none';
-  try{ await cloudAuth.signInWithEmailAndPassword(document.getElementById('cloud-email').value.trim(), document.getElementById('cloud-pass').value); showToast('מחובר'); }
-  catch(e){ err.textContent = CLOUD_AUTH_ERRORS[e.code] || ('שגיאה: '+(e.code||e.message)); err.style.display = 'block'; }
-}
-async function cloudForgot(){
-  const err = document.getElementById('cloud-err');
-  const email = document.getElementById('cloud-email').value.trim();
-  err.style.display = 'block';
-  if(!email){ err.textContent = 'הזן קודם את כתובת האימייל שלך למעלה.'; return; }
-  try{ await cloudAuth.sendPasswordResetEmail(email); err.textContent = 'נשלח מייל לאיפוס סיסמה ל-'+email+'. בדוק גם בספאם.'; }
-  catch(e){ err.textContent = CLOUD_AUTH_ERRORS[e.code] || ('שגיאה: '+(e.code||e.message)); }
-}
-async function cloudSignOut(){ await cloudAuth.signOut(); showToast('התנתקת. הנתונים נשארים בטלפון'); }
 async function cloudSyncNow(){
   if(!cloudUser) return;
   showToast('מסנכרן...');

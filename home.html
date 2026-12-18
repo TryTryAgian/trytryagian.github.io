@@ -54,6 +54,8 @@
   .offline{display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#FCA5A5;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px;}
   body.is-offline .offline{display:block;}
   [hidden]{display:none !important;}
+  .link{display:block;margin:10px auto 0;background:none;border:0;color:var(--text);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;}
+  .note{color:var(--green);font-size:13px;margin:4px 0 8px;}
 </style>
 </head>
 <body>
@@ -109,15 +111,18 @@
   <div class="card" id="account">
     <div class="row"><span class="dot" id="acc-dot"></span><span id="acc-text">בודק חיבור…</span></div>
     <div id="login-form" hidden style="margin-top:10px;">
-      <p class="muted" style="margin:0 0 8px;">כניסה אחת לשתי האפליקציות, עם אותו אימייל וסיסמה.</p>
+      <p class="muted" style="margin:0 0 8px;">כאן מתחברים לכל האפליקציות: שטח, מחירון ומלאי. אחרי הכניסה כולן מחוברות לבד.</p>
       <input class="input" id="email" type="email" placeholder="אימייל" autocomplete="username" dir="ltr" />
-      <input class="input" id="pass" type="password" placeholder="סיסמה" autocomplete="current-password" dir="ltr" />
+      <input class="input" id="pass" type="password" placeholder="סיסמה (לפחות 6 תווים)" autocomplete="current-password" dir="ltr" />
       <div class="err" id="login-err" hidden></div>
       <button class="btn" id="login-btn" style="width:100%;">התחבר</button>
-      <button id="forgot-btn" type="button" style="display:block;margin:10px auto 0;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;">שכחתי סיסמה</button>
+      <button class="btn ghost" id="signup-btn" type="button" style="width:100%;margin-top:8px;">אין לי חשבון, צור חשבון חדש</button>
+      <button class="link" id="forgot-btn" type="button">שכחתי סיסמה</button>
     </div>
     <div id="logged-in" hidden style="margin-top:10px;">
+      <button class="btn" id="back-btn" type="button" hidden style="width:100%;margin-bottom:8px;"></button>
       <button class="btn ghost" id="logout-btn">התנתק</button>
+      <p class="muted" style="margin:8px 0 0;">התנתקות כאן מנתקת את כל האפליקציות בטלפון הזה. הנתונים נשארים בטלפון.</p>
     </div>
   </div>
 
@@ -173,8 +178,30 @@ const AUTH_ERRORS = {
   "auth/wrong-password": "סיסמה שגויה.", "auth/user-not-found": "לא נמצא חשבון עם האימייל הזה.",
   "auth/invalid-email": "כתובת האימייל לא תקינה.", "auth/invalid-credential": "אימייל או סיסמה שגויים.",
   "auth/too-many-requests": "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.",
+  "auth/email-already-in-use": "כבר יש חשבון עם האימייל הזה. התחבר אליו, או לחץ על שכחתי סיסמה.",
+  "auth/weak-password": "הסיסמה צריכה לפחות 6 תווים.",
+  "auth/missing-password": "הקלד סיסמה.",
+  "auth/network-request-failed": "אין חיבור לאינטרנט. נסה שוב כשיש רשת.",
 };
+/* the other apps send you here to sign in: home.html?back=pricelist.html — only our own pages */
+const BACK_PAGES = { "electric-checklist-app.html": "אפליקציית השטח", "pricelist.html": "המחירון", "index.html": "המלאי" };
+function backTarget() {
+  const b = new URLSearchParams(location.search).get("back") || "";
+  const m = b.match(/^([a-z-]+\.html)(#[a-z-]*)?$/);
+  return m && BACK_PAGES[m[1]] ? { url: b, name: BACK_PAGES[m[1]] } : null;
+}
+function authMsg(text, ok) {
+  const el = $("login-err");
+  el.textContent = text; el.className = ok ? "note" : "err"; el.hidden = !text;
+}
 async function initAccount() {
+  const back = backTarget();
+  if (back) {
+    $("account").scrollIntoView({ block: "start" });
+    $("back-btn").textContent = "חזרה ל" + back.name;
+    $("back-btn").hidden = false;
+    $("back-btn").onclick = () => location.replace(back.url);
+  }
   if (!navigator.onLine) { $("acc-text").textContent = "אין חיבור. החשבון ייבדק כשהאינטרנט יחזור."; return; }
   try {
     const base = "https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/";
@@ -183,22 +210,34 @@ async function initAccount() {
     firebase.initializeApp(FIREBASE_CONFIG);
   } catch (e) { $("acc-text").textContent = "לא הצלחתי לבדוק את החשבון כרגע."; return; }
   const auth = firebase.auth();
+  let justSignedIn = false;
   auth.onAuthStateChanged((user) => {
     $("acc-dot").classList.toggle("on", !!user);
-    $("acc-text").textContent = user ? "מחובר: " + user.email + ". העבודות, הלקוחות והמלאי נשמרים בענן." : "לא מחובר. הנתונים נשמרים רק בטלפון הזה.";
+    $("acc-text").textContent = user ? "מחובר: " + user.email + ". העבודות, הלקוחות, המחירון והמלאי נשמרים בענן." : "לא מחובר. הנתונים נשמרים רק בטלפון הזה.";
     $("login-form").hidden = !!user;
     $("logged-in").hidden = !user;
+    if (!user && back) $("email").focus();
+    // came here from another app to sign in: go straight back once signed in
+    if (user && back && justSignedIn) location.replace(back.url);
   });
-  $("login-btn").onclick = async () => {
-    $("login-err").hidden = true;
-    try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value); }
-    catch (e) { $("login-err").textContent = AUTH_ERRORS[e.code] || ("שגיאה: " + e.code); $("login-err").hidden = false; }
-  };
+  const fields = () => ({ email: $("email").value.trim(), pass: $("pass").value });
+  async function run(btn, fn) {
+    authMsg("");
+    const { email, pass } = fields();
+    if (!email || !pass) { authMsg("הקלד אימייל וסיסמה."); return; }
+    btn.disabled = true;
+    try { justSignedIn = true; await fn(email, pass); }
+    catch (e) { justSignedIn = false; authMsg(AUTH_ERRORS[e.code] || ("שגיאה: " + e.code)); }
+    btn.disabled = false;
+  }
+  $("login-btn").onclick = () => run($("login-btn"), (e, p) => auth.signInWithEmailAndPassword(e, p));
+  $("signup-btn").onclick = () => run($("signup-btn"), (e, p) => auth.createUserWithEmailAndPassword(e, p));
+  $("pass").addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("login-btn").click(); });
   $("forgot-btn").onclick = async () => {
-    const email = $("email").value.trim(), err = $("login-err");
-    if (!email) { err.textContent = "הזן קודם את כתובת האימייל שלך למעלה."; err.hidden = false; return; }
-    try { await auth.sendPasswordResetEmail(email); err.textContent = "נשלח מייל לאיפוס סיסמה ל-" + email + ". בדוק גם בספאם."; err.hidden = false; }
-    catch (e) { err.textContent = AUTH_ERRORS[e.code] || ("שגיאה: " + e.code); err.hidden = false; }
+    const email = $("email").value.trim();
+    if (!email) { authMsg("הקלד קודם את האימייל שלך למעלה, ואז לחץ שוב."); return; }
+    try { await auth.sendPasswordResetEmail(email); authMsg("שלחתי מייל לאיפוס סיסמה ל-" + email + ". אם הוא לא מגיע, בדוק בספאם.", true); }
+    catch (e) { authMsg(AUTH_ERRORS[e.code] || ("שגיאה: " + e.code)); }
   };
   $("logout-btn").onclick = () => auth.signOut();
 }

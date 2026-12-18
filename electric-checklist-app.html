@@ -317,18 +317,6 @@ async function tryInitFirebase() {
     return false;
   }
 }
-function translateAuthError(code) {
-  const map = {
-    "auth/wrong-password": "סיסמה שגויה.",
-    "auth/user-not-found": "לא נמצא חשבון עם האימייל הזה.",
-    "auth/email-already-in-use": "כבר קיים חשבון עם האימייל הזה — נסה להתחבר במקום להירשם.",
-    "auth/weak-password": "הסיסמה חייבת להכיל לפחות 6 תווים.",
-    "auth/invalid-email": "כתובת האימייל לא תקינה.",
-    "auth/too-many-requests": "יותר מדי ניסיונות — נסה שוב בעוד כמה דקות.",
-    "auth/invalid-credential": "אימייל או סיסמה שגויים.",
-  };
-  return map[code] || ("שגיאה: " + code);
-}
 </script>
 <script>
 /* ---------------- storage helpers ---------------- */
@@ -1169,93 +1157,9 @@ function quickTags(tags, onTap) {
   return wrap;
 }
 
-/* ---------------- auth screen ---------------- */
-function renderAuthScreen() {
-  const screen = h("div", { class: "screen" });
-  const header = h("div", { class: "header" });
-  header.appendChild(h("div", { class: "wizard-head-row" },
-    h("button", { class: "icon-btn", onclick: () => { state.view = "home"; render(); } }, icon("x", { size: 22 })),
-    h("h1", { class: "screen-title" }, "חשבון וסנכרון")));
-  screen.appendChild(header);
-
-  const body = h("div", { class: "wizard-body" });
-
-  if (!isFirebaseConfigured()) {
-    body.appendChild(h("div", { class: "review-card" },
-      icon("alertTriangle", { size: 20 }),
-      h("p", { style: "font-size:13px;line-height:1.7;margin:10px 0 0;" },
-        "סנכרון בין מכשירים עדיין לא הוגדר באפליקציה הזו. צריך לחבר פרויקט Firebase (בחינם) — ההוראות המלאות נמצאות בהערה שבתחילת קובץ ה-HTML, בתוך התג הראשון של Firebase.")));
-    screen.appendChild(body);
-    return screen;
-  }
-
-  body.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 16px;" },
-    "התחבר או צור חשבון כדי לראות את האתרים שלך מכל מכשיר."));
-
-  const emailInput = textInput({ placeholder: "אימייל", dir: "ltr" });
-  emailInput.style.textAlign = "left";
-  const passInput = textInput({ placeholder: "סיסמה (לפחות 6 תווים)", dir: "ltr", type: "password" });
-  passInput.style.textAlign = "left";
-
-  body.appendChild(fieldWrap("אימייל", emailInput));
-  body.appendChild(fieldWrap("סיסמה", passInput));
-
-  const msgBox = h("p", { style: "font-size:13px;line-height:1.5;margin:0 0 12px;min-height:1px;" });
-  body.appendChild(msgBox);
-
-  const setMsg = (text, isError) => {
-    msgBox.textContent = text || "";
-    msgBox.style.color = isError ? "var(--red-soft)" : "var(--green)";
-  };
-
-  const loginBtn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:10px;" }, "התחבר");
-  loginBtn.addEventListener("click", async () => {
-    setMsg("", false);
-    const email = emailInput.value.trim();
-    const pass = passInput.value;
-    if (!email || !pass) { setMsg("יש למלא אימייל וסיסמה.", true); return; }
-    loginBtn.disabled = true;
-    try {
-      await fbAuth.signInWithEmailAndPassword(email, pass);
-    } catch (e) {
-      setMsg(translateAuthError(e.code), true);
-    }
-    loginBtn.disabled = false;
-  });
-  body.appendChild(loginBtn);
-
-  const signupBtn = h("button", { class: "btn-secondary", style: "width:100%;margin-bottom:16px;" }, "אין לי חשבון — צור חשבון חדש");
-  signupBtn.addEventListener("click", async () => {
-    setMsg("", false);
-    const email = emailInput.value.trim();
-    const pass = passInput.value;
-    if (!email || !pass) { setMsg("יש למלא אימייל וסיסמה.", true); return; }
-    signupBtn.disabled = true;
-    try {
-      await fbAuth.createUserWithEmailAndPassword(email, pass);
-    } catch (e) {
-      setMsg(translateAuthError(e.code), true);
-    }
-    signupBtn.disabled = false;
-  });
-  body.appendChild(signupBtn);
-
-  const forgotBtn = h("button", { class: "link-btn", style: "display:block;margin:0 auto;" }, "שכחתי סיסמה");
-  forgotBtn.addEventListener("click", async () => {
-    const email = emailInput.value.trim();
-    if (!email) { setMsg("הזן קודם את כתובת האימייל שלך למעלה.", true); return; }
-    try {
-      await fbAuth.sendPasswordResetEmail(email);
-      setMsg("נשלח מייל לאיפוס סיסמה.", false);
-    } catch (e) {
-      setMsg(translateAuthError(e.code), true);
-    }
-  });
-  body.appendChild(forgotBtn);
-
-  screen.appendChild(body);
-  return screen;
-}
+/* ---------------- sign-in lives on the home screen only ---------------- */
+const SIGN_IN_URL = "home.html?back=electric-checklist-app.html";
+function goSignIn() { location.href = SIGN_IN_URL; }
 
 /* ---------------- render root ---------------- */
 function render() {
@@ -1271,7 +1175,6 @@ function render() {
   if (state.loading) { root.appendChild(renderLoading()); return; }
   if (state.view === "home") root.appendChild(renderHome());
   else if (state.view === "new") root.appendChild(renderWizard());
-  else if (state.view === "auth") root.appendChild(renderAuthScreen());
   else if (state.view === "detail" && state.activeSite) root.appendChild(renderDetail());
   else if (state.view === "client" && state.clientView) root.appendChild(renderClientFile());
   else if (state.view === "quote" && state.quoteEdit) root.appendChild(renderQuoteEditor());
@@ -1306,14 +1209,10 @@ function renderHome() {
   if (currentUser) {
     accountRow.appendChild(h("div", { style: "display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);min-width:0;" },
       icon("user", { size: 13 }), h("span", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" }, currentUser.email)));
-    const logoutBtn = h("button", { class: "link-btn", style: "flex-shrink:0;" }, "התנתק");
-    logoutBtn.addEventListener("click", () => { fbAuth.signOut(); });
-    accountRow.appendChild(logoutBtn);
+    accountRow.appendChild(h("a", { class: "link-btn", style: "flex-shrink:0;", href: "home.html" }, "חשבון"));
   } else {
     accountRow.appendChild(h("span", { class: "muted", style: "font-size:12px;" }, "נתונים נשמרים במכשיר זה בלבד"));
-    const loginBtn = h("button", { class: "link-btn" }, "התחבר לחשבון");
-    loginBtn.addEventListener("click", () => { state.view = "auth"; render(); });
-    accountRow.appendChild(loginBtn);
+    if (isFirebaseConfigured()) accountRow.appendChild(h("a", { class: "link-btn", href: SIGN_IN_URL }, "התחבר במסך הבית"));
   }
   header.appendChild(accountRow);
   header.lastChild.style.marginBottom = "12px";
@@ -3713,7 +3612,7 @@ function applyStartHash() {
   if (key === "job-new") { state.homeTab = "jobs"; openJobSheet(null); }
   if (key === "client-new") { state.homeTab = "clients"; openClientSheet(null); }
   if (key === "quote-new" && typeof openQuote === "function") { state.homeTab = "quotes"; openQuote(null); }
-  if (key === "login" && isFirebaseConfigured()) state.view = "auth";
+  if (key === "login" && isFirebaseConfigured()) { goSignIn(); return; }
   try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
   render();
 }

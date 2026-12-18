@@ -1243,7 +1243,7 @@ async function plCloudInit(){
 
 function plAccountChip(){
   if (state.isTrial || !plCloud.ready) return null;
-  if (!plCloud.user) return h('a', { class: 'acct off', href: 'home.html' }, 'לא מחובר לחשבון');
+  if (!plCloud.user) return h('a', { class: 'acct off', href: 'home.html?back=pricelist.html' }, 'לא מחובר: התחבר במסך הבית');
   return h('button', { class: 'acct' + (plCloud.error ? ' warn' : ''), onclick: () => { state.sheet = { type: 'account' }; render(); } },
     plCloud.error ? '☁ לא סונכרן' : '☁ שמור בחשבון');
 }
