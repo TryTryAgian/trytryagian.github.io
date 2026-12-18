@@ -3176,7 +3176,8 @@ function cloudRenderModal(){
       + `<div class="field"><label>אימייל</label><input id="cloud-email" type="email" dir="ltr" autocomplete="username"></div>
          <div class="field"><label>סיסמה</label><input id="cloud-pass" type="password" dir="ltr" autocomplete="current-password"></div>
          <p id="cloud-err" style="color:var(--danger,#ef4444);font-size:12.5px;margin:0 0 10px;display:none;"></p>
-         <button class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;" onclick="cloudSignIn()">התחבר</button>`
+         <button class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;" onclick="cloudSignIn()">התחבר</button>
+         <button type="button" class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:8px;" onclick="cloudForgot()">שכחתי סיסמה</button>`
       + (hadDrive ? p('<br>המלאי שהיה מסונכרן ב-Drive נשאר בטלפון. אחרי הכניסה הוא עולה לענן, ואפשר גם לייבא מ-Drive את הגרסה הכי חדשה.') : '')
       + (hasBackup ? `<button class="btn btn-sm btn-ghost" style="width:100%;justify-content:center;margin-top:10px;" onclick="cloudRestoreBackup()">שחזור המלאי מהגיבוי האחרון</button>` : '');
   }
@@ -3191,6 +3192,14 @@ async function cloudSignIn(){
   err.style.display = 'none';
   try{ await cloudAuth.signInWithEmailAndPassword(document.getElementById('cloud-email').value.trim(), document.getElementById('cloud-pass').value); showToast('מחובר'); }
   catch(e){ err.textContent = CLOUD_AUTH_ERRORS[e.code] || ('שגיאה: '+(e.code||e.message)); err.style.display = 'block'; }
+}
+async function cloudForgot(){
+  const err = document.getElementById('cloud-err');
+  const email = document.getElementById('cloud-email').value.trim();
+  err.style.display = 'block';
+  if(!email){ err.textContent = 'הזן קודם את כתובת האימייל שלך למעלה.'; return; }
+  try{ await cloudAuth.sendPasswordResetEmail(email); err.textContent = 'נשלח מייל לאיפוס סיסמה ל-'+email+'. בדוק גם בספאם.'; }
+  catch(e){ err.textContent = CLOUD_AUTH_ERRORS[e.code] || ('שגיאה: '+(e.code||e.message)); }
 }
 async function cloudSignOut(){ await cloudAuth.signOut(); showToast('התנתקת. הנתונים נשארים בטלפון'); }
 async function cloudSyncNow(){

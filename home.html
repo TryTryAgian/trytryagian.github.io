@@ -114,6 +114,7 @@
       <input class="input" id="pass" type="password" placeholder="סיסמה" autocomplete="current-password" dir="ltr" />
       <div class="err" id="login-err" hidden></div>
       <button class="btn" id="login-btn" style="width:100%;">התחבר</button>
+      <button id="forgot-btn" type="button" style="display:block;margin:10px auto 0;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;">שכחתי סיסמה</button>
     </div>
     <div id="logged-in" hidden style="margin-top:10px;">
       <button class="btn ghost" id="logout-btn">התנתק</button>
@@ -192,6 +193,12 @@ async function initAccount() {
     $("login-err").hidden = true;
     try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value); }
     catch (e) { $("login-err").textContent = AUTH_ERRORS[e.code] || ("שגיאה: " + e.code); $("login-err").hidden = false; }
+  };
+  $("forgot-btn").onclick = async () => {
+    const email = $("email").value.trim(), err = $("login-err");
+    if (!email) { err.textContent = "הזן קודם את כתובת האימייל שלך למעלה."; err.hidden = false; return; }
+    try { await auth.sendPasswordResetEmail(email); err.textContent = "נשלח מייל לאיפוס סיסמה ל-" + email + ". בדוק גם בספאם."; err.hidden = false; }
+    catch (e) { err.textContent = AUTH_ERRORS[e.code] || ("שגיאה: " + e.code); err.hidden = false; }
   };
   $("logout-btn").onclick = () => auth.signOut();
 }
