@@ -60,6 +60,8 @@
   .btn.full{width:100%;}
   .btn:active{transform:scale(.97);}
   .badge{display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+  .card.topdeal{border:1.5px solid rgba(61,220,132,.55); box-shadow:0 0 0 3px rgba(61,220,132,.08);}
+  .toplabel{margin:0 0 8px; font-size:12px; font-weight:800; color:var(--green);}
   .badge.best{background:rgba(61,220,132,.15); color:var(--green); border:1px solid rgba(61,220,132,.4);}
   .badge.sup{background:var(--surface2); color:var(--muted); border:1px solid var(--border2);}
   .badge.miss{background:rgba(239,68,68,.12); color:var(--red-soft); border:1px solid rgba(239,68,68,.4);}
@@ -356,7 +358,9 @@ function similarAtOthers(p, limit){
 
 /* words electricians and shops use for the same thing */
 const SYNONYMS = {
-  'מפסק': ['ממסר', 'מאז'], 'ממסר': ['מפסק'], 'מאז': ['חצי אוטומט', 'מפסק אוטומטי'],
+  'מפסק': ['ממסר', 'מאז'], 'ממסר': ['מפסק'], 'מאז': ['חצי אוטומט', 'מפסק אוטומטי', 'מאמת', 'חא'],
+  'מאמת': ['מאז', 'חצי אוטומט', 'מפסק אוטומטי', 'חא'], 'חא': ['מאז', 'מאמת', 'חצי אוטומט'],
+  'פחת': ['ממסר פחת', 'rccb'], 'לוח': ['ארון', 'תיבה'], 'צינור': ['שרשורי', 'מריכף'], 'ספוט': ['שקוע', 'ספוטים'],
   'בודק': ['טסטר', 'גלאי'], 'טסטר': ['בודק'], 'גלאי': ['בודק'],
   'מברגה': ['מקדחה'], 'מקדחה': ['מברגה'], 'פטישון': ['פטיש חציבה', 'קונגו'],
   'כבל': ['חוט'], 'חוט': ['כבל'], 'מאריך': ['תוף', 'גלגלת'], 'גלגלת': ['תוף'], 'תוף': ['גלגלת'],
@@ -390,7 +394,8 @@ function search(query, opts){
         else { all = false; }
       }
       if (qt.length && !all && score < 5) continue;
-      if (score > 0) res.push({ p, score });
+      // strong match: every word appears as typed (or the model code matched)
+      if (score > 0) res.push({ p, score, strong: all });
     }
   }
   // filters
@@ -400,7 +405,12 @@ function search(query, opts){
   if (max) res = res.filter(x => x.p.price <= max);
   if (opts.cheapest) res = res.filter(x => { const o = offersFor(x.p); return !o.length || o[0].key === x.p.key || o[0].price >= x.p.price; });
   const pr = x => x.p.price || 1e9;
-  if (opts.sort === 'price_asc') res.sort((a, b) => pr(a) - pr(b));
+  // "best price" (the default): like a web search, the products that really match
+  // come first, cheapest first whatever the supplier; looser matches (synonyms,
+  // singular/plural) after them, and products without a price at the end
+  const tier = x => (x.strong === false ? 1 : 0);
+  if (opts.sort === 'best') res.sort((a, b) => tier(a) - tier(b) || pr(a) - pr(b) || b.score - a.score);
+  else if (opts.sort === 'price_asc') res.sort((a, b) => pr(a) - pr(b));
   else if (opts.sort === 'price_desc') res.sort((a, b) => (b.p.price || -1) - (a.p.price || -1));
   else res.sort((a, b) => b.score - a.score || pr(a) - pr(b));
   if (opts.allOptions) return res.map(x => x.p);
@@ -417,12 +427,16 @@ function search(query, opts){
   seen.forEach((i, f) => {
     const k = data.varPick && data.varPick[f];
     if (k && score.has(k)) { out[i] = catalog.byKey[k]; return; }
-    if (opts.sort === 'price_asc' || opts.sort === 'price_desc') return;   // price sort shows the option that fits the order
+    if (opts.sort === 'price_asc' || opts.sort === 'price_desc' || opts.sort === 'best') return;   // price sort shows the option that fits the order
     const d = defaultOption(f);
     if (d && d.key !== out[i].key && score.has(d.key) && score.get(d.key) >= score.get(out[i].key)) out[i] = d;
   });
   const pp = p => p.price || 1e9;
-  if (opts.sort === 'price_asc') out.sort((a, b) => pp(a) - pp(b));
+  if (opts.sort === 'best'){
+    const tierOf = new Map(res.map(x => [x.p.key, x.strong === false ? 1 : 0]));
+    out.sort((a, b) => (tierOf.get(a.key) || 0) - (tierOf.get(b.key) || 0) || pp(a) - pp(b));
+  }
+  else if (opts.sort === 'price_asc') out.sort((a, b) => pp(a) - pp(b));
   else if (opts.sort === 'price_desc') out.sort((a, b) => (b.price || -1) - (a.price || -1));
   return out;
 }
@@ -433,7 +447,7 @@ const params = new URLSearchParams(location.search);
 const state = {
   tab: params.get('site') ? 'missing' : 'prices',
   query: params.get('q') || '', supplier: '', favOnly: false,
-  cat: '', showN: 40, filtersOpen: false, filters: { sort: 'rel', min: '', max: '', priced: false, cheapest: false },
+  cat: '', showN: 40, filtersOpen: false, filters: { sort: 'best', min: '', max: '', priced: false, cheapest: false },
   siteFilter: params.get('site') || '',
   sheet: null, loading: true, catalogError: false, offlineCatalog: false,
   isTrial: !!window.PL_TRIAL,
@@ -670,7 +684,8 @@ function productCard(p, ctx){
   const offers = offersFor(p);
   const cheaper = offers.length && offers[0].key !== p.key && p.price ? offers[0] : null;
   const fav = data.favorites.includes(p.key);
-  return h('div', { class: 'card' },
+  return h('div', { class: 'card' + (ctx.top ? ' topdeal' : '') },
+    ctx.top ? h('p', { class: 'toplabel' }, 'המחיר הכי טוב שמצאתי') : null,
     h('div', { class: 'row', style: 'align-items:flex-start' },
       p.img ? h('img', { class: 'thumb zoomable', src: p.img, loading: 'lazy', alt: '', title: 'הגדלה', onclick: e => { e.stopPropagation(); if (e.target.getAttribute('src')) zoomImage(p.img, p.name); }, onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : h('div', { class: 'thumb ph' }),
       h('div', { class: 'grow' },
@@ -695,6 +710,15 @@ function productCard(p, ctx){
       p.url ? h('a', { class: 'btn small', href: p.url, target: '_blank', rel: 'noopener' }, 'באתר') : null)
   );
 }
+/* the same search on the web, for products none of the suppliers here sells */
+function webSearchLinks(q){
+  const enc = encodeURIComponent(String(q).trim());
+  return h('div', { class: 'card websearch' },
+    h('p', { class: 'note', style: 'margin:0 0 8px' }, 'לא מצאת או רוצה להשוות עוד? אותו חיפוש באינטרנט:'),
+    h('div', { class: 'row', style: 'gap:8px' },
+      h('a', { class: 'btn small grow', href: 'https://www.google.com/search?tbm=shop&hl=iw&gl=il&q=' + enc, target: '_blank', rel: 'noopener' }, 'גוגל שופינג ↗'),
+      h('a', { class: 'btn small grow', href: 'https://www.zap.co.il/search.aspx?keyword=' + enc, target: '_blank', rel: 'noopener' }, 'זאפ ↗')));
+}
 /* a choice between a product's options (e.g. a breaker's current), each with its own price */
 function optionPicker(p, onChange){
   const fam = familyOf(p);
@@ -712,7 +736,7 @@ function toggleFav(key){
 
 function activeFilterCount(){
   const f = state.filters;
-  return (f.sort !== 'rel' ? 1 : 0) + (f.min ? 1 : 0) + (f.max ? 1 : 0) + (f.priced ? 1 : 0) + (f.cheapest ? 1 : 0) + (state.supplier ? 1 : 0);
+  return (f.sort !== 'best' ? 1 : 0) + (f.min ? 1 : 0) + (f.max ? 1 : 0) + (f.priced ? 1 : 0) + (f.cheapest ? 1 : 0) + (state.supplier ? 1 : 0);
 }
 function searchOpts(extra){
   return Object.assign({ supplier: state.supplier, favorites: state.favOnly }, state.filters, extra || {});
@@ -757,12 +781,16 @@ function viewPrices(){
     if (!list.length){
       results.appendChild(h('div', { class: 'empty' },
         state.favOnly && !hasQuery ? 'עוד לא סימנת מוצרים במחירון שלך. סמן ☆ ליד מוצר שאתה קונה הרבה.' :
-        activeFilterCount() ? 'לא נמצא עם הסינון הזה. נסה להוריד חלק מהסינון.' : 'לא נמצא. נסה מילה אחרת או דגם.'));
+        activeFilterCount() ? 'לא נמצא עם הסינון הזה. נסה להוריד חלק מהסינון.' : 'לא נמצא אצל הספקים במחירון. נסה מילה אחרת או דגם.'));
+      if (hasQuery) results.appendChild(webSearchLinks(state.query));
       return;
     }
-    results.appendChild(h('p', { class: 'note', style: 'margin:0 2px' }, list.length.toLocaleString('he-IL') + ' מוצרים' + (state.cat ? ' ב' + CAT_BY_ID[state.cat][1] : '')));
-    list.slice(0, state.showN).forEach(p => results.appendChild(productCard(p)));
+    results.appendChild(h('p', { class: 'note', style: 'margin:0 2px' }, list.length.toLocaleString('he-IL') + ' מוצרים' + (state.cat ? ' ב' + CAT_BY_ID[state.cat][1] : '') +
+      (hasQuery && state.filters.sort === 'best' ? ' · מהמחיר הכי טוב, מכל הספקים' : '')));
+    const top = hasQuery && state.filters.sort === 'best' && list[0] && list[0].price ? list[0] : null;
+    list.slice(0, state.showN).forEach((p, i) => results.appendChild(productCard(p, i === 0 && top ? { top: true } : undefined)));
     if (list.length > state.showN) results.appendChild(h('button', { class: 'btn full', onclick: () => { state.showN += 40; renderResults(); } }, 'הצג עוד (' + (list.length - state.showN).toLocaleString('he-IL') + ' נוספים)'));
+    if (hasQuery) results.appendChild(webSearchLinks(state.query));
   }
   renderResults();
   setTimeout(() => { if (state.tab === 'prices' && !state.sheet && document.activeElement === document.body && state.query) input.focus(); }, 0);
@@ -774,7 +802,7 @@ function filterPanel(){
   const sortBtn = (v, label) => h('button', { class: 'chip' + (f.sort === v ? ' on' : ''), onclick: () => set('sort', v) }, label);
   return h('div', { class: 'card filters' },
     h('p', { class: 'flabel' }, 'מיון'),
-    h('div', { class: 'chips', style: 'flex-wrap:wrap' }, sortBtn('rel', 'הכי מתאים'), sortBtn('price_asc', 'מחיר: מהזול'), sortBtn('price_desc', 'מחיר: מהיקר')),
+    h('div', { class: 'chips', style: 'flex-wrap:wrap' }, sortBtn('best', 'המחיר הכי טוב'), sortBtn('rel', 'הכי מתאים'), sortBtn('price_asc', 'מחיר: מהזול'), sortBtn('price_desc', 'מחיר: מהיקר')),
     h('p', { class: 'flabel' }, 'טווח מחיר (₪)'),
     h('div', { class: 'row' },
       h('input', { class: 'input', type: 'number', inputmode: 'decimal', placeholder: 'מ-', value: f.min, onchange: e => set('min', e.target.value) }),
@@ -782,7 +810,7 @@ function filterPanel(){
     h('div', { class: 'chips', style: 'flex-wrap:wrap;margin-top:10px' },
       h('button', { class: 'chip' + (f.priced ? ' on' : ''), onclick: () => set('priced', !f.priced) }, 'רק עם מחיר'),
       h('button', { class: 'chip' + (f.cheapest ? ' on' : ''), onclick: () => set('cheapest', !f.cheapest) }, 'רק הספק הכי זול לכל מוצר')),
-    activeFilterCount() ? h('button', { class: 'btn small', style: 'margin-top:10px', onclick: () => { state.filters = { sort: 'rel', min: '', max: '', priced: false, cheapest: false }; state.supplier = ''; render(); } }, 'נקה סינון') : null);
+    activeFilterCount() ? h('button', { class: 'btn small', style: 'margin-top:10px', onclick: () => { state.filters = { sort: 'best', min: '', max: '', priced: false, cheapest: false }; state.supplier = ''; render(); } }, 'נקה סינון') : null);
 }
 
 function viewCart(){
