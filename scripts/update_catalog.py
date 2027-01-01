@@ -135,7 +135,7 @@ def fetch(url, session):
         if deadline and time.time() > deadline:
             raise BudgetExceeded(f"time budget used up before {url}")
         try:
-            resp = session.get(url, headers=HEADERS, timeout=25)
+            resp = session.get(url, headers={**HEADERS, **getattr(session, "extra_headers", {})}, timeout=25)
         except (requests.ConnectionError, requests.Timeout) as e:
             last_err = e
             resp = None
@@ -594,7 +594,8 @@ def scrape_woocommerce(raw_text, url):
     try:
         data = json.loads(raw_text)
     except Exception as e:
-        print(f"  !! not valid JSON (is this really a /wp-json/wc/store/v1/products URL?): {e}", file=sys.stderr)
+        snippet = re.sub(r"\s+", " ", raw_text[:400])
+        print(f"  !! not valid JSON (is this really a /wp-json/wc/store/v1/products URL?): {e} | the site sent: {snippet}", file=sys.stderr)
         return []
     if not isinstance(data, list):
         print(f"  !! unexpected reply (not a product list): {str(data)[:200]}", file=sys.stderr)
@@ -1213,6 +1214,9 @@ def scrape_supplier(sup, previous):
     handler_fn = HANDLERS.get(sup["handler"], scrape_generic)
     session = requests.Session()
     session.deadline = time.time() + SUPPLIER_TIME_BUDGET
+    if sup["handler"] == "woocommerce":
+        # the Store API answers JSON; say so, only for this handler (the others are proven with the plain headers)
+        session.extra_headers = {"Accept": "application/json"}
     all_products = {}
     failures = 0
     out_of_time = False
