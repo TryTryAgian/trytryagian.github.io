@@ -123,8 +123,7 @@
 window.PL_TEST_COPY = true; window.PL_TRIAL = true; window.PL_CATALOG_DIR = 'catalog-test/';
 if (/[?&]debug=1/.test(location.search)) (function(){
   var log = window.__plLog = [];
-  function show(){ var el = document.getElementById('pl-debug'); if (!el){ el = document.createElement('pre'); el.id = 'pl-debug'; el.style.cssText = 'position:fixed;bottom:80px;left:0;right:0;max-height:40vh;overflow:auto;background:#000;color:#0f0;font:11px monospace;z-index:999999;margin:0;padding:4px;direction:ltr;white-space:pre-wrap'; document.body.appendChild(el); } el.textContent = log.join('
-'); }
+  function show(){ var el = document.getElementById('pl-debug'); if (!el){ el = document.createElement('pre'); el.id = 'pl-debug'; el.style.cssText = 'position:fixed;bottom:80px;left:0;right:0;max-height:40vh;overflow:auto;background:#000;color:#0f0;font:11px monospace;z-index:999999;margin:0;padding:4px;direction:ltr;white-space:pre-wrap'; document.body.appendChild(el); } el.textContent = log.join(String.fromCharCode(10)); }
   ['error', 'warn'].forEach(function(k){ var o = console[k]; console[k] = function(){ log.push(k + ': ' + [].map.call(arguments, function(a){ return a && a.stack ? a.stack : String(a); }).join(' ')); setTimeout(show, 0); return o.apply(console, arguments); }; });
   window.addEventListener('error', function(e){ log.push('onerror: ' + e.message + ' @' + e.lineno); setTimeout(show, 0); });
   window.addEventListener('unhandledrejection', function(e){ log.push('rejection: ' + (e.reason && e.reason.stack || e.reason)); setTimeout(show, 0); });
@@ -147,6 +146,7 @@ if (/[?&]debug=1/.test(location.search)) (function(){
 <div id="app"></div>
 <div id="print-area"></div>
 <script>
+if (!window.PL_TEST_COPY) { document.body.innerHTML = '<p style="color:#fff;padding:20px">שגיאה בגרסת הניסיון. לא נטען כדי לא לגעת בנתונים האמיתיים.</p>'; throw new Error('test copy setup failed'); }
 /* =====================================================================
    מחירון והזמנות (price list + supplier orders + fixed van equipment)
    - Catalog: catalog-data.json in this folder (weekly scraper, many suppliers).
