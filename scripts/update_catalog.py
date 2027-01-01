@@ -1098,6 +1098,9 @@ def main():
         # spaces alone were a big part of the file the phone downloads
         json.dump(output, f, ensure_ascii=False, separators=(",", ":"))
 
+    if not only:
+        write_split_catalog(output, SPLIT_DIR)
+
     print("\n=== summary ===")
     total = 0
     for (s, note) in results:
@@ -1112,6 +1115,44 @@ def main():
     print(f"Total products written: {total}")
     if total == 0:
         print("WARNING: zero products scraped across all suppliers.", file=sys.stderr)
+
+
+# ---------------- the catalog split by supplier (for the price list app) ----------------
+# The price list app reads catalog/index.json (small: one line per supplier with a
+# version), then each supplier's own file. A phone downloads again only the
+# suppliers whose file changed, and can show the first suppliers while the rest
+# load. catalog-data.json (everything in one file) is still written as before,
+# for the apps that read it.
+SPLIT_DIR = "catalog"
+
+
+def _split_file_name(supplier_name):
+    import hashlib
+    return "s-" + hashlib.sha1(supplier_name.encode("utf-8")).hexdigest()[:10] + ".json"
+
+
+def write_split_catalog(output, out_dir):
+    import hashlib
+    os.makedirs(out_dir, exist_ok=True)
+    index = {"updatedAt": output["updatedAt"], "suppliers": []}
+    keep = {"index.json"}
+    for s in output["suppliers"]:
+        name = _split_file_name(s["supplierName"])
+        body = json.dumps(s, ensure_ascii=False, separators=(",", ":"))
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            f.write(body)
+        keep.add(name)
+        index["suppliers"].append({
+            "name": s["supplierName"], "website": s.get("supplierWebsite", ""),
+            "file": name, "count": len(s.get("products", [])),
+            "v": hashlib.sha1(body.encode("utf-8")).hexdigest()[:12],
+        })
+    with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
+    for old in os.listdir(out_dir):
+        if old not in keep and old.startswith("s-") and old.endswith(".json"):
+            os.remove(os.path.join(out_dir, old))
+    print(f"split catalog written to {out_dir}/ ({len(index['suppliers'])} supplier files)")
 
 
 # ---------------- running one supplier ----------------

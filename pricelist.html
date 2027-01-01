@@ -87,6 +87,11 @@
   .qty{display:flex; align-items:center; gap:4px;}
   .qty button{width:36px; height:36px; border-radius:8px; border:1px solid var(--border2); background:var(--surface2); color:var(--text); font-size:18px;}
   .qty input{width:52px; text-align:center; padding:7px 4px; font-size:15px;}
+  .qty.big button{width:44px; height:44px; font-size:20px;}
+  .card.lowstock{border-color:rgba(239,68,68,.45);}
+  .chips.seg .chip{flex:1; min-height:44px; font-size:14px;}
+  .locrow{display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border);}
+  .locrow:last-child{border-bottom:none;}
   .total{display:flex; justify-content:space-between; font-weight:700; font-size:14px; padding-top:8px; border-top:1px solid var(--border); margin-top:8px;}
   .tabbar{position:fixed; bottom:0; left:0; right:0; background:rgba(27,32,40,.98); border-top:1px solid var(--border); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20;}
   .tab{flex:1; background:none; border:none; color:var(--muted); padding:9px 2px 8px; font-size:12px; font-weight:600; min-height:58px; display:flex; flex-direction:column; align-items:center; gap:3px; position:relative;}
@@ -124,10 +129,15 @@
      echk:site:{id}, to list equipment marked "missing" (חסר).
    ===================================================================== */
 const PL_VERSION = '2026-12-15.1';
-const PL_KEY = 'echk:pl:data';
+const PL_KEY = window.PL_TEST_COPY ? 'echk:pl-test:data' : 'echk:pl:data';
+/* the stock (the old inventory app's data) lives under this prefix: einv:items, einv:locations...
+   The test copy works on its own copy, so trying it never changes the real stock. */
+const INV_PREFIX = window.PL_TEST_COPY ? 'einv-test:' : 'einv:';
+const RECV_LOC_KEY = window.PL_TEST_COPY ? 'echk:pl-test:recv-loc' : 'echk:pl:recv-loc';
 const PL_DATA_VERSION = 1;
 const CATALOG_URLS = ['./catalog-data.json', 'catalog-data.json'];
-const CATALOG_CACHE = 'echk-pl-catalog', CATALOG_CACHE_KEY = 'catalog-data.json';
+const CATALOG_CACHE = window.PL_TEST_COPY ? 'echk-pl-catalog-test' : 'echk-pl-catalog', CATALOG_CACHE_KEY = 'catalog-data.json';
+const CATALOG_DIR = window.PL_CATALOG_DIR || 'catalog/', CATALOG_INDEX_URL = CATALOG_DIR + 'index.json';
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -220,9 +230,12 @@ const CATEGORIES = [
 ];
 const CAT_OTHER = ['other', 'שונות', '📦'];
 const CAT_BY_ID = Object.fromEntries([...CATEGORIES, CAT_OTHER].map(c => [c[0], c]));
+/* one regex per group (same result as checking each word in turn, about 5 times faster:
+   this was most of the time the phone spent preparing the price list) */
+const CAT_RE = CATEGORIES.map(c => [c[0], new RegExp(' (?:' + c[3].map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')')]);
 function groupOf(name){
   const t = ' ' + normText(name) + ' ';
-  for (const c of CATEGORIES) if (c[3].some(k => t.includes(' ' + k))) return c[0];
+  for (const [id, re] of CAT_RE) if (re.test(t)) return id;
   return 'other';
 }
 function productKey(supplier, p){ return supplier + '|' + (p.sku || p.name); }
@@ -241,67 +254,158 @@ function defaultOption(fam){
   const picked = data.varPick && data.varPick[fam];
   return list.find(x => x.key === picked) || list.find(x => x.price && !x.out) || list.find(x => x.price) || list[0];
 }
-function buildCatalog(raw){
-  const products = [];
-  famList = {};
-  (raw.suppliers || []).forEach(s => {
-    (s.products || []).forEach(p => {
-      if (!p || !p.name) return;
-      const price = typeof p.price === 'number' && p.price > 0 ? p.price : null;
-      const base = {
-        key: productKey(s.supplierName, p), supplier: s.supplierName, website: s.supplierWebsite || '',
-        name: p.name, sku: p.sku || '', unit: p.unit || "יח'", price, img: p.imageUrl || '', url: p.productUrl || '',
-        cat: p.category || '', group: groupOf(p.name)
-      };
-      const vs = Array.isArray(p.variants) ? p.variants.filter(v => v && v.t) : [];
-      if (vs.length < 2){ products.push(finishItem(base)); return; }
-      // a product with options at the supplier (current, poles, colour, size...): one item per option,
-      // tied together as a family so the card can offer a choice between them
-      const skus = vs.map(v => v.s || '');
-      const uniq = skus.every((x, i) => x && skus.indexOf(x) === i);
-      const fam = [];
-      vs.forEach((v, i) => {
-        const vp = typeof v.p === 'number' && v.p > 0 ? v.p : null;
-        const sku = v.s || base.sku;
-        const it = finishItem(Object.assign({}, base, {
-          key: s.supplierName + '|' + (uniq ? v.s : (base.sku || p.name) + '~' + (v.id || i)),
-          name: v.n || (String(v.t).length > 24 ? v.t : p.name + ' — ' + v.t), sku, price: vp, img: v.i || base.img,
-          url: v.u || (v.id && base.url ? base.url + '?variant=' + v.id : base.url),
-          fam: base.key, opt: v.t, out: v.a === 0
-        }));
-        products.push(it); fam.push(it);
-      });
-      famList[base.key] = fam;
+/* the products of one supplier, as items the app searches */
+function supplierItems(s){
+  const products = [], fams = {};
+  (s.products || []).forEach(p => {
+    if (!p || !p.name) return;
+    const price = typeof p.price === 'number' && p.price > 0 ? p.price : null;
+    const base = {
+      key: productKey(s.supplierName, p), supplier: s.supplierName, website: s.supplierWebsite || '',
+      name: p.name, sku: p.sku || '', unit: p.unit || "יח'", price, img: p.imageUrl || '', url: p.productUrl || '',
+      cat: p.category || '', group: groupOf(p.name)
+    };
+    const vs = Array.isArray(p.variants) ? p.variants.filter(v => v && v.t) : [];
+    if (vs.length < 2){ products.push(finishItem(base)); return; }
+    // a product with options at the supplier (current, poles, colour, size...): one item per option,
+    // tied together as a family so the card can offer a choice between them
+    const skus = vs.map(v => v.s || '');
+    const uniq = skus.every((x, i) => x && skus.indexOf(x) === i);
+    const fam = [];
+    vs.forEach((v, i) => {
+      const vp = typeof v.p === 'number' && v.p > 0 ? v.p : null;
+      const sku = v.s || base.sku;
+      const it = finishItem(Object.assign({}, base, {
+        key: s.supplierName + '|' + (uniq ? v.s : (base.sku || p.name) + '~' + (v.id || i)),
+        name: v.n || (String(v.t).length > 24 ? v.t : p.name + ' — ' + v.t), sku, price: vp, img: v.i || base.img,
+        url: v.u || (v.id && base.url ? base.url + '?variant=' + v.id : base.url),
+        fam: base.key, opt: v.t, out: v.a === 0
+      }));
+      products.push(it); fam.push(it);
     });
+    fams[base.key] = fam;
   });
-  // Same product at several suppliers: match by manufacturer code (SKU/model) when
-  // it is a real model code (has letters and digits), or by a model code that
-  // appears in the product name. Each group gets its cheapest price.
+  return { products, fams };
+}
+/* Same product at several suppliers: match by manufacturer code (SKU/model) when
+   it is a real model code (has letters and digits), or by a model code that
+   appears in the product name. Each group gets its cheapest price. */
+function linkSameProducts(products){
   const groups = {};
   products.forEach(p => {
-    const codes = new Set();
-    if (isModelCode(p.nsku)) codes.add(p.nsku);
-    (p.name.toUpperCase().match(/[A-Z0-9][A-Z0-9\-./]{3,}/g) || []).forEach(c => { const n = normSku(c); if (isModelCode(n)) codes.add(n); });
-    p.codes = [...codes];
-    p.codes.forEach(c => { (groups[c] = groups[c] || []).push(p); });
+    if (!p.allCodes){
+      const codes = new Set();
+      if (isModelCode(p.nsku)) codes.add(p.nsku);
+      (p.name.toUpperCase().match(/[A-Z0-9][A-Z0-9\-./]{3,}/g) || []).forEach(c => { const n = normSku(c); if (isModelCode(n)) codes.add(n); });
+      p.allCodes = [...codes];
+    }
+    p.allCodes.forEach(c => { (groups[c] = groups[c] || []).push(p); });
   });
   // a code shared by many products is a spec or a series, not one model
   for (const c of Object.keys(groups)) if (new Set(groups[c].map(x => x.supplier)).size < 2 || groups[c].length > 6) delete groups[c];
-  products.forEach(p => { p.codes = p.codes.filter(c => groups[c]); });
+  products.forEach(p => { p.codes = p.allCodes.filter(c => groups[c]); });
   products.forEach(p => {
     const same = new Map();
     p.codes.forEach(c => (groups[c] || []).forEach(q => { if (q.supplier !== p.supplier) same.set(q.key, q); }));
     p.same = [...same.values()];
   });
+}
+/* the price list is built from parts, one per supplier: it can be searched as soon as the
+   first suppliers are in, and each new supplier is added without rebuilding the others */
+let catalogParts = [];   // [{ name, website, count, products, fams }] in the index's order
+function assembleCatalog(updatedAt, allSuppliers){
+  const products = [];
+  famList = {};
+  catalogParts.forEach(part => { if (part.products){ products.push(...part.products); Object.assign(famList, part.fams); } });
+  linkSameProducts(products);
   catalog = {
-    updatedAt: raw.updatedAt || '',
-    suppliers: (raw.suppliers || []).map(s => ({ name: s.supplierName, website: s.supplierWebsite || '', count: (s.products || []).length })),
+    updatedAt: updatedAt || '',
+    suppliers: allSuppliers.map(s => ({ name: s.name, website: s.website || '', count: s.count, loaded: !!(catalogParts.find(x => x.name === s.name) || {}).products })),
     products, byKey: Object.fromEntries(products.map(p => [p.key, p]))
   };
   // older saved keys of a product that now has options point to its default option
   Object.keys(famList).forEach(k => { if (!catalog.byKey[k]) catalog.byKey[k] = defaultOption(k); });
 }
-async function loadCatalog(){
+function buildCatalog(raw){
+  catalogParts = (raw.suppliers || []).map(s => Object.assign({ name: s.supplierName, website: s.supplierWebsite || '', count: (s.products || []).length }, supplierItems(s)));
+  assembleCatalog(raw.updatedAt, catalogParts);
+}
+
+/* ---- loading: catalog/index.json lists each supplier's file with a version; a file is
+   downloaded again only when its version changed, otherwise it comes from the phone's cache ---- */
+async function cacheOpen(){ try { return window.caches ? await caches.open(CATALOG_CACHE) : null; } catch (e) { return null; } }
+async function fetchIndex(cache){
+  try {
+    const r = await fetch(CATALOG_INDEX_URL, { cache: 'no-cache' });
+    if (r.ok){
+      const idx = await r.clone().json();
+      if (idx && Array.isArray(idx.suppliers)){ if (cache) try { await cache.put(CATALOG_INDEX_URL, r); } catch (e) {} return { idx, offline: false }; }
+    }
+  } catch (e) { console.warn('catalog index fetch failed', e); }
+  try {
+    const hit = cache && await cache.match(CATALOG_INDEX_URL);
+    if (hit) return { idx: await hit.json(), offline: true };
+  } catch (e) {}
+  return null;
+}
+async function fetchSupplierFile(cache, s){
+  const url = CATALOG_DIR + s.file + '?v=' + encodeURIComponent(s.v || '');
+  try {
+    const hit = cache && await cache.match(url);
+    if (hit) return await hit.json();
+  } catch (e) {}
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  const body = await r.clone().json();
+  if (cache){
+    try {
+      await cache.put(url, r);
+      // drop this supplier's older versions
+      for (const req of await cache.keys()) if (req.url.includes('/' + s.file + '?') && !req.url.endsWith('?v=' + encodeURIComponent(s.v || ''))) await cache.delete(req);
+    } catch (e) {}
+  }
+  return body;
+}
+const nextFrame = () => new Promise(ok => setTimeout(ok, 0));
+async function loadSplitCatalog(){
+  const cache = await cacheOpen();
+  const got = await fetchIndex(cache);
+  if (!got) return false;
+  const idx = got.idx;
+  state.offlineCatalog = got.offline;
+  const list = idx.suppliers.filter(s => s && s.file);
+  catalogParts = list.map(s => ({ name: s.name, website: s.website || '', count: s.count || 0, products: null, fams: null }));
+  state.catalogProgress = { done: 0, total: list.length, failed: 0 };
+  assembleCatalog(idx.updatedAt, catalogParts);
+  // the supplier he is looking at first, then the rest in the index's order, a few at a time
+  const order = list.slice().sort((a, b) => (b.name === state.supplier) - (a.name === state.supplier));
+  let i = 0, pending = null;
+  const refresh = () => {
+    clearTimeout(pending);
+    pending = setTimeout(() => { assembleCatalog(idx.updatedAt, catalogParts); onCatalogProgress(); }, 60);
+  };
+  async function worker(){
+    while (i < order.length){
+      const s = order[i++];
+      try {
+        const raw = await fetchSupplierFile(cache, s);
+        await nextFrame();   // let the page answer taps between suppliers
+        const part = catalogParts.find(x => x.name === s.name);
+        Object.assign(part, supplierItems(raw), { count: (raw.products || []).length });
+      } catch (e) { console.warn('supplier file failed', s.name, e); state.catalogProgress.failed++; }
+      state.catalogProgress.done++;
+      state.loading = false;
+      refresh();
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  clearTimeout(pending);
+  assembleCatalog(idx.updatedAt, catalogParts);
+  if (state.catalogProgress.failed === list.length) return false;
+  return true;
+}
+/* the whole catalog in one file (catalog-data.json): used when the split files are not there */
+async function loadSingleCatalog(){
   for (const u of CATALOG_URLS){
     try {
       const r = await fetch(u, { cache: 'no-cache' });
@@ -330,6 +434,22 @@ async function loadCatalog(){
   if (cached) { buildCatalog(cached); state.offlineCatalog = true; return true; }
   return false;
 }
+async function loadCatalog(){
+  if (await loadSplitCatalog()) return true;
+  return loadSingleCatalog();
+}
+/* a supplier finished loading: refresh what is on screen without taking the cursor out of the search box */
+function onCatalogProgress(){
+  if (state.sheet){ if (state.sheet.type === 'pick' && typeof state.refreshSheet === 'function') state.refreshSheet(); return; }
+  if (state.tab === 'prices' && typeof state.refreshPrices === 'function') return state.refreshPrices();
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { state.needRender = true; return; }   // don't take away what he is typing
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => {
+  const a = document.activeElement;
+  if (state.needRender && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { state.needRender = false; render(); }
+}, 0));
 
 /* cheapest offer for a product: itself or the same item at another supplier */
 function offersFor(p){
@@ -449,7 +569,7 @@ const state = {
   query: params.get('q') || '', supplier: '', favOnly: false,
   cat: '', showN: 40, filtersOpen: false, filters: { sort: 'best', min: '', max: '', priced: false, cheapest: false },
   siteFilter: params.get('site') || '',
-  sheet: null, loading: true, catalogError: false, offlineCatalog: false,
+  sheet: null, loading: true, catalogError: false, offlineCatalog: false, catalogProgress: null,
   isTrial: !!window.PL_TRIAL,
 };
 
@@ -557,7 +677,7 @@ function addVan(name){
 
 /* ---------------- old inventory app: one-time import of supplier phones ---------------- */
 function importOldSuppliers(){
-  const old = readJSON('einv:suppliers', []);
+  const old = invRead('suppliers', []);
   let n = 0;
   (Array.isArray(old) ? old : []).forEach(s => {
     if (!s || !s.name) return;
@@ -591,22 +711,45 @@ function zoomImage(src, name){
 window.addEventListener('popstate', () => closeZoom(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(false); });
 
-/* ---------------- receiving an order into the inventory app ----------------
-   The inventory app (index.html) keeps its stock in this browser under einv:items / einv:locations,
-   and sends them to his cloud account when it opens. Receiving here adds the quantities there
-   directly and marks the list as changed now, so the inventory app keeps this copy and sends it up. */
-function invRead(key, fb){ return readJSON('einv:' + key, fb); }
+/* ---------------- the stock (inventory) ----------------
+   The stock is the same data the old inventory app (index.html) keeps: einv:items / einv:locations
+   in this browser and users/{uid}/inventory in the account. This page now shows and changes it
+   itself (the "מלאי" tab) and sends changes to the account, in the same format, so the old app
+   keeps working on the same stock and nothing is copied or converted. */
+function invRead(key, fb){ return readJSON(INV_PREFIX + key, fb); }
 function invWrite(key, val){
-  localStorage.setItem('einv:' + key, JSON.stringify(val));
+  localStorage.setItem(INV_PREFIX + key, JSON.stringify(val));
   const now = JSON.stringify(new Date().toISOString());
-  localStorage.setItem('einv:cloud-changed:' + key, now);
-  localStorage.setItem('einv:local-last-change', now);
+  localStorage.setItem(INV_PREFIX + 'cloud-changed:' + key, now);
+  localStorage.setItem(INV_PREFIX + 'local-last-change', now);
+  if (typeof invCloudQueue === 'function') invCloudQueue(key);
+}
+function invIsLow(it){ return Number(it.minQty) > 0 && invItemQty(it) <= Number(it.minQty); }
+function invSuggestQty(it){ const m = Number(it.minQty) || 0, t = invItemQty(it); return m > 0 ? Math.max(m * 2 - t, 1) : 1; }
+function invLocQty(it, locId){ const l = (it.locations || []).find(x => x.locationId === locId); return l ? Number(l.qty) || 0 : 0; }
+function invSetLocQty(it, locId, qty){
+  it.locations = Array.isArray(it.locations) ? it.locations : [];
+  let l = it.locations.find(x => x.locationId === locId);
+  if (!l){ l = { locationId: locId, qty: 0 }; it.locations.push(l); }
+  l.qty = Math.max(0, Math.round((Number(qty) || 0) * 100) / 100);
+}
+function invSaveItem(it){
+  const items = invItems();
+  const i = items.findIndex(x => x.id === it.id);
+  if (i >= 0) items[i] = it; else items.push(it);
+  invWrite('items', items);
+}
+function invNewItem(fields){
+  return Object.assign({ id: 'inv-' + Date.now().toString(36) + uid(), name: '', category: 'material', sku: '', unit: "יח'",
+    minQty: 0, price: null, supplierId: null, notes: '', imageUrl: '', productUrl: '', locations: [] }, fields || {});
 }
 function invLocations(){
   let locs = invRead('locations', null);
   if (!Array.isArray(locs) || !locs.length){
-    locs = [{ id: 'loc-' + uid(), name: 'מחסן' }, { id: 'loc-' + uid(), name: 'תיק עבודה' }];
-    invWrite('locations', locs);
+    // first use on this phone: default places, kept without a change time, so the account's own
+    // list of places (if it has one) still wins when it arrives
+    locs = [{ id: 'loc-' + uid(), name: 'מחסן' }, { id: 'loc-' + uid(), name: 'רכב' }, { id: 'loc-' + uid(), name: 'תיק עבודה' }];
+    localStorage.setItem(INV_PREFIX + 'locations', JSON.stringify(locs));
   }
   return locs;
 }
@@ -746,19 +889,25 @@ function viewPrices(){
   const input = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש מוצר, דגם או מק"ט — בכל הספקים', value: state.query, oninput: e => { state.query = e.target.value; state.showN = 40; renderResults(); } });
   page.appendChild(input);
   const nf = activeFilterCount();
-  page.appendChild(h('div', { class: 'chips' },
+  const chipsBox = h('div', {});
+  const chips = () => h('div', { class: 'chips' },
     h('button', { class: 'chip' + (state.filtersOpen || nf ? ' on' : ''), onclick: () => { state.filtersOpen = !state.filtersOpen; render(); } }, '⚙ סינון' + (nf ? ' (' + nf + ')' : '')),
     h('button', { class: 'chip' + (state.favOnly ? ' on' : ''), onclick: () => { state.favOnly = !state.favOnly; state.showN = 40; render(); } }, '★ המחירון שלי'),
     h('button', { class: 'chip' + (!state.supplier ? ' on' : ''), onclick: () => { state.supplier = ''; state.showN = 40; render(); } }, 'כל הספקים'),
-    catalog.suppliers.filter(s => s.count > 0).map(s => h('button', { class: 'chip' + (state.supplier === s.name ? ' on' : ''), onclick: () => { state.supplier = s.name; state.showN = 40; render(); } }, s.name + ' (' + s.count.toLocaleString('he-IL') + ')'))
-  ));
+    catalog.suppliers.filter(s => s.count > 0).map(s => h('button', { class: 'chip' + (state.supplier === s.name ? ' on' : ''), onclick: () => { state.supplier = s.name; state.showN = 40; render(); } }, s.name + ' (' + (s.loaded === false ? '…' : s.count.toLocaleString('he-IL')) + ')'))
+  );
+  chipsBox.appendChild(chips());
+  page.appendChild(chipsBox);
   if (state.filtersOpen) page.appendChild(filterPanel());
   const results = h('div', { id: 'results', style: 'display:flex;flex-direction:column;gap:10px' });
   page.appendChild(results);
   function renderResults(){
     results.innerHTML = '';
     if (state.loading) return results.appendChild(h('div', { class: 'empty' }, 'טוען את המחירון…'));
-    if (state.catalogError) return results.appendChild(h('div', { class: 'empty' }, 'לא הצלחתי לטעון את המחירון (catalog-data.json). בדוק חיבור לאינטרנט ונסה שוב.'));
+    const pr = state.catalogProgress;
+    if (pr && pr.done < pr.total) results.appendChild(h('p', { class: 'note', style: 'margin:0 2px' }, 'טוען ספקים: ' + pr.done + ' מתוך ' + pr.total + '. התוצאות מתעדכנות מעצמן.'));
+    else if (pr && pr.failed) results.appendChild(h('p', { class: 'note', style: 'margin:0 2px' }, pr.failed + ' ספקים לא נטענו (אין חיבור?). החיפוש מראה את השאר.'));
+    if (state.catalogError) return results.appendChild(h('div', { class: 'empty' }, 'לא הצלחתי לטעון את המחירון. בדוק חיבור לאינטרנט ונסה שוב.'));
     const hasQuery = !!(tokens(state.query).length || normSku(state.query));
     // every matching product (no category yet), so each category tab can show its count
     const all = search(state.query, searchOpts({ browse: true }));
@@ -793,6 +942,7 @@ function viewPrices(){
     if (hasQuery) results.appendChild(webSearchLinks(state.query));
   }
   renderResults();
+  state.refreshPrices = () => { chipsBox.innerHTML = ''; chipsBox.appendChild(chips()); renderResults(); };
   setTimeout(() => { if (state.tab === 'prices' && !state.sheet && document.activeElement === document.body && state.query) input.focus(); }, 0);
   return page;
 }
@@ -868,6 +1018,8 @@ function viewCart(){
 }
 
 function suggestFor(text){
+  const stock = invItems().find(it => it.name === text && it.catalogKey && catalog.byKey[it.catalogKey]);
+  if (stock) return catalog.byKey[stock.catalogKey];
   const linked = data.links[normText(text)];
   if (linked && catalog.byKey[linked]) return catalog.byKey[linked];
   const res = search(text);
@@ -880,11 +1032,12 @@ function viewMissing(){
   const page = h('div', { class: 'page' });
   const missing = loadMissingFromProjects().filter(m => !state.siteFilter || m.siteId === state.siteFilter);
   const vanMissing = data.van.filter(v => !v.present);
+  const stockLow = invItems().filter(invIsLow);
   if (state.siteFilter){
     page.appendChild(h('div', { class: 'row' }, h('span', { class: 'note grow' }, 'מציג חסרים מפרויקט אחד'), h('button', { class: 'btn small', onclick: () => { state.siteFilter = ''; history.replaceState(null, '', location.pathname); render(); } }, 'הצג הכל')));
   }
-  if (!missing.length && !vanMissing.length){
-    page.appendChild(h('div', { class: 'empty' }, 'אין ציוד חסר כרגע.', h('br'), h('span', { class: 'note' }, 'ציוד שתסמן "חסר" בפרויקט באפליקציית השטח, או פריט שתסמן חסר ברכב, יופיע כאן עם הספק הזול.')));
+  if (!missing.length && !vanMissing.length && !stockLow.length){
+    page.appendChild(h('div', { class: 'empty' }, 'אין ציוד חסר כרגע.', h('br'), h('span', { class: 'note' }, 'ציוד שתסמן "חסר" בפרויקט באפליקציית השטח, פריט שתסמן חסר ברכב, או פריט במלאי שירד למינימום, יופיע כאן עם הספק הזול.')));
     return page;
   }
   const bySite = {};
@@ -907,11 +1060,85 @@ function viewMissing(){
   };
   Object.entries(bySite).forEach(([siteId, g]) => block(g.name, g.items, m => missingCard(m.text, m.qty, { kind: 'site', siteId, siteName: g.name, eqId: m.eqId })));
   if (vanMissing.length) block('ציוד חסר ברכב', vanMissing, v => missingCard(v.name, '', { kind: 'van', siteName: 'רכב', eqId: 'van-' + v.id }));
+  if (stockLow.length) block('מלאי מתחת למינימום', stockLow, it => missingCard(it.name, String(invSuggestQty(it)), { kind: 'stock', siteName: 'מלאי', eqId: 'stock-' + it.id }));
   return page;
 }
 
+/* the "מלאי" tab: the stock by location (what the old inventory app showed), and the fixed
+   list of what always has to be in the van */
 function viewVan(){
   const page = h('div', { class: 'page' });
+  const mode = state.vanMode || 'stock';
+  page.appendChild(h('div', { class: 'chips seg' },
+    h('button', { class: 'chip' + (mode === 'stock' ? ' on' : ''), onclick: () => { state.vanMode = 'stock'; render(); } }, '🧰 מלאי לפי מיקום'),
+    h('button', { class: 'chip' + (mode === 'fixed' ? ' on' : ''), onclick: () => { state.vanMode = 'fixed'; render(); } }, '🚐 ציוד קבוע ברכב')));
+  if (mode === 'fixed') return viewVanFixed(page);
+  return viewStock(page);
+}
+function viewStock(page){
+  const locs = invLocations();
+  const items = invItems();
+  if (state.stockLoc && !locs.some(l => l.id === state.stockLoc)) state.stockLoc = '';
+  const lowAll = items.filter(invIsLow);
+  page.appendChild(h('p', { class: 'note', style: 'margin:0' }, 'המלאי שלך לפי מיקום (מחסן, רכב, תיק עבודה...). ' +
+    'בחר מיקום כדי לעדכן כמויות ב־+ וב־−. פריט שיורד למינימום שקבעת מופיע בלשונית "חסרים" עם הספק הזול.'));
+  const input = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש במלאי', value: state.stockQ || '', oninput: e => { state.stockQ = e.target.value; list(); } });
+  page.appendChild(input);
+  page.appendChild(h('div', { class: 'chips' },
+    h('button', { class: 'chip' + (!state.stockLoc ? ' on' : ''), onclick: () => { state.stockLoc = ''; render(); } }, 'הכל (' + items.length + ')'),
+    locs.map(l => h('button', { class: 'chip' + (state.stockLoc === l.id ? ' on' : ''), onclick: () => { state.stockLoc = l.id; render(); } },
+      l.name + ' (' + items.filter(it => invLocQty(it, l.id) > 0).length + ')')),
+    h('button', { class: 'chip' + (state.stockLow ? ' on' : ''), onclick: () => { state.stockLow = !state.stockLow; render(); } }, '⚠ מתחת למינימום' + (lowAll.length ? ' (' + lowAll.length + ')' : '')),
+    h('button', { class: 'chip', onclick: () => { state.sheet = { type: 'invLocs' }; render(); } }, '⚙ מיקומים')));
+  page.appendChild(h('div', { class: 'row' },
+    h('button', { class: 'btn primary grow', onclick: () => { state.sheet = { type: 'invItem', draft: invNewItem(state.stockLoc ? { locations: [{ locationId: state.stockLoc, qty: 1 }] } : {}), isNew: true }; render(); } }, '+ פריט חדש במלאי')));
+  const box = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+  page.appendChild(box);
+  function list(){
+    box.innerHTML = '';
+    const q = tokens(state.stockQ || '');
+    let rows = invItems();
+    // a location shows what is there; with a search it shows every match, to add one to this location
+    if (state.stockLoc && !q.length) rows = rows.filter(it => invLocQty(it, state.stockLoc) > 0);
+    if (state.stockLow) rows = rows.filter(invIsLow);
+    if (q.length) rows = rows.filter(it => { const t = normText((it.name || '') + ' ' + (it.sku || '')); return q.every(w => t.includes(w)); });
+    rows.sort((a, b) => (invIsLow(b) - invIsLow(a)) || (a.name || '').localeCompare(b.name || '', 'he'));
+    if (!items.length){
+      box.appendChild(h('div', { class: 'empty' }, 'אין עדיין פריטים במלאי בטלפון הזה.', h('br'),
+        h('span', { class: 'note' }, plCloud.user ? 'אם יש לך מלאי בחשבון הוא יופיע כאן אחרי הסנכרון.' : 'אחרי התחברות במסך הבית המלאי מהחשבון יופיע כאן.')));
+      return;
+    }
+    if (!rows.length){ box.appendChild(h('div', { class: 'empty' }, state.stockLoc && !q.length ? 'אין פריטים במיקום הזה. חפש פריט כדי להוסיף אותו לכאן.' : 'לא נמצא במלאי.')); return; }
+    rows.slice(0, state.stockN || 80).forEach(it => box.appendChild(stockCard(it)));
+    if (rows.length > (state.stockN || 80)) box.appendChild(h('button', { class: 'btn full', onclick: () => { state.stockN = (state.stockN || 80) + 80; list(); } }, 'הצג עוד (' + (rows.length - (state.stockN || 80)) + ')'));
+  }
+  function stockCard(it){
+    const total = invItemQty(it), low = invIsLow(it);
+    const where = (it.locations || []).filter(l => Number(l.qty) > 0).map(l => { const loc = locs.find(x => x.id === l.locationId); return (loc ? loc.name : 'מיקום שנמחק') + ' ' + (Number(l.qty) || 0); }).join(' · ');
+    const here = state.stockLoc ? invLocQty(it, state.stockLoc) : null;
+    const change = d => {
+      const fresh = invItems().find(x => x.id === it.id) || it;
+      invSetLocQty(fresh, state.stockLoc, invLocQty(fresh, state.stockLoc) + d);
+      invSaveItem(fresh); Object.assign(it, fresh);
+      const c = stockCard(it); card.replaceWith(c); card = c;
+    };
+    let card = h('div', { class: 'card' + (low ? ' lowstock' : '') },
+      h('div', { class: 'row', style: 'align-items:flex-start' },
+        it.imageUrl ? h('img', { class: 'thumb', src: it.imageUrl, loading: 'lazy', alt: '', onerror: e => { e.target.className = 'thumb ph'; e.target.removeAttribute('src'); } }) : null,
+        h('div', { class: 'grow', style: 'cursor:pointer', onclick: () => { state.sheet = { type: 'invItem', draft: JSON.parse(JSON.stringify(it)) }; render(); } },
+          h('p', { class: 'pname' }, it.name || '(בלי שם)'),
+          h('p', { class: 'pmeta' }, 'סה"כ ' + total + ' ' + (it.unit || ''), it.minQty > 0 ? ' · מינימום ' + it.minQty : '', where ? ' · ' + where : ''),
+          low ? h('span', { class: 'badge miss' }, 'מתחת למינימום') : null),
+        here !== null ? h('div', { class: 'qty big', style: 'flex:none' },
+          h('button', { 'aria-label': 'פחות', onclick: () => { if (invLocQty(it, state.stockLoc) > 0) change(-1); } }, '−'),
+          h('span', { class: 'mono', style: 'min-width:34px;text-align:center;font-weight:700' }, String(here)),
+          h('button', { 'aria-label': 'עוד', onclick: () => change(1) }, '+')) : null));
+    return card;
+  }
+  list();
+  return page;
+}
+function viewVanFixed(page){
   page.appendChild(h('p', { class: 'note', style: 'margin:0' }, 'רשימה קבועה של מה שתמיד צריך להיות ברכב. לחץ על פריט כדי לסמן אם הוא קיים או חסר. מה שחסר מופיע בלשונית "חסרים" עם הספק הזול.'));
   const input = h('input', { class: 'input grow', placeholder: 'הוסף ציוד לרכב (למשל: בודק מתח)' });
   page.appendChild(h('div', { class: 'row' }, input, h('button', { class: 'btn primary', onclick: () => { addVan(input.value); } }, 'הוסף')));
@@ -933,7 +1160,7 @@ function viewVan(){
 function viewSuppliers(){
   const page = h('div', { class: 'page' });
   page.appendChild(h('p', { class: 'note', style: 'margin:0' }, 'טלפון לכל ספק כדי לשלוח הזמנה ישר אליו בוואטסאפ. המחירון מתעדכן אוטומטית פעם בשבוע מאתרי הספקים' + (catalog.updatedAt ? ' (עודכן ' + catalog.updatedAt + ')' : '') + '.'));
-  if (readJSON('einv:suppliers', null)) page.appendChild(h('button', { class: 'btn full', onclick: () => { const n = importOldSuppliers(); render(); toast(n ? 'יובאו ' + n + ' טלפונים מאפליקציית המלאי' : 'לא נמצאו טלפונים חדשים באפליקציית המלאי'); } }, 'ייבא טלפונים מאפליקציית המלאי הישנה'));
+  if (invRead('suppliers', null)) page.appendChild(h('button', { class: 'btn full', onclick: () => { const n = importOldSuppliers(); render(); toast(n ? 'יובאו ' + n + ' טלפונים מאפליקציית המלאי' : 'לא נמצאו טלפונים חדשים באפליקציית המלאי'); } }, 'ייבא טלפונים מאפליקציית המלאי הישנה'));
   const names = new Set(catalog.suppliers.map(s => s.name).concat(Object.keys(data.suppliers)));
   [...names].forEach(name => {
     const s = catalog.suppliers.find(x => x.name === name);
@@ -999,6 +1226,7 @@ function viewSheet(){
     const box = h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:10px' });
     sheet.appendChild(input); sheet.appendChild(box);
     const onPick = p => {
+      if (typeof s.onPick === 'function') return s.onPick(p);
       data.links[normText(s.text)] = p.key; save();
       state.sheet = null; addToCart(p, parseFloat(s.qty) || 1, s.source);
     };
@@ -1009,6 +1237,7 @@ function viewSheet(){
       res.forEach(p => box.appendChild(productCard(p, { onPick, pickLabel: 'בחר את זה' })));
     }
     list();
+    state.refreshSheet = list;
     sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:10px', onclick: close }, 'ביטול'));
   }
   if (s.type === 'receive'){
@@ -1016,7 +1245,7 @@ function viewSheet(){
     if (!o) { sheet.appendChild(h('p', {}, 'ההזמנה לא נמצאה.')); return bg; }
     const items = invItems();
     const locs = invLocations();
-    if (!s.loc) s.loc = (readJSON('echk:pl:recv-loc', '') && locs.some(l => l.id === readJSON('echk:pl:recv-loc', ''))) ? readJSON('echk:pl:recv-loc', '') : locs[0].id;
+    if (!s.loc) s.loc = (readJSON(RECV_LOC_KEY, '') && locs.some(l => l.id === readJSON(RECV_LOC_KEY, ''))) ? readJSON(RECV_LOC_KEY, '') : locs[0].id;
     if (!s.sel){
       s.sel = {};
       o.items.forEach((l, i) => { const left = Math.max(0, l.qty - lineReceived(o, l)); if (left > 0) s.sel[i] = { on: true, qty: left, target: invMatch(l, items) || 'new' }; });
@@ -1048,7 +1277,7 @@ function viewSheet(){
       h('button', { class: 'btn primary grow', onclick: () => {
         const picks = chosen();
         if (!picks.length) return toast('לא סומן אף פריט');
-        localStorage.setItem('echk:pl:recv-loc', JSON.stringify(s.loc));
+        localStorage.setItem(RECV_LOC_KEY, JSON.stringify(s.loc));
         const r = receiveLines(o, picks, s.loc);
         state.sheet = null; render();
         if (r) toast(r.added + ' פריטים נכנסו למלאי' + (r.created ? ', ' + r.created + ' מהם חדשים' : '') + (orderState(o) === 'partial' ? '. השאר נשאר פתוח' : ''));
@@ -1069,18 +1298,119 @@ function viewSheet(){
       h('button', { class: 'btn primary grow', onclick: () => { data.suppliers[s.name] = { ...c, phone: phone.value.trim(), email: email.value.trim() }; save(); close(); toast('נשמר'); } }, 'שמור'),
       h('button', { class: 'btn grow', onclick: close }, 'ביטול')));
   }
+  if (s.type === 'invItem'){
+    const d = s.draft, locs = invLocations();
+    const field = (label, el) => h('label', { style: 'display:block;margin-bottom:8px' }, h('span', { class: 'note' }, label), el);
+    const name = h('input', { class: 'input', value: d.name || '', placeholder: 'למשל: מפסק פחת 40A', oninput: e => { d.name = e.target.value; } });
+    const sku = h('input', { class: 'input', value: d.sku || '', placeholder: 'מק"ט (לא חובה)', oninput: e => { d.sku = e.target.value; } });
+    const unit = h('input', { class: 'input', value: d.unit || "יח'", oninput: e => { d.unit = e.target.value; } });
+    const min = h('input', { class: 'input', inputmode: 'decimal', value: String(d.minQty || 0), oninput: e => { d.minQty = Math.max(0, Number(e.target.value) || 0); } });
+    const kind = h('select', { class: 'input', onchange: e => { d.category = e.target.value; } },
+      h('option', { value: 'material', selected: d.category !== 'tool' }, 'חומר (מתכלה)'), h('option', { value: 'tool', selected: d.category === 'tool' }, 'כלי עבודה'));
+    const notes = h('input', { class: 'input', value: d.notes || '', placeholder: 'הערות (לא חובה)', oninput: e => { d.notes = e.target.value; } });
+    sheet.appendChild(h('h3', {}, s.isNew ? 'פריט חדש במלאי' : 'עריכת פריט במלאי'));
+    sheet.appendChild(field('שם', name));
+    sheet.appendChild(h('div', { class: 'row', style: 'gap:8px' }, h('div', { class: 'grow' }, field('מק"ט', sku)), h('div', { style: 'width:96px' }, field('יחידה', unit))));
+    sheet.appendChild(h('div', { class: 'row', style: 'gap:8px' }, h('div', { class: 'grow' }, field('סוג', kind)), h('div', { style: 'width:96px' }, field('מינימום', min))));
+    sheet.appendChild(h('p', { class: 'note', style: 'margin:-2px 0 8px' }, 'כשהכמות יורדת למינימום, הפריט עובר ל"חסרים" עם הצעה מהספק הזול. 0 = בלי התראה.'));
+    // the product in the price list this stock item is (for the best price and for ordering)
+    const linked = d.catalogKey && catalog.byKey[d.catalogKey];
+    sheet.appendChild(h('div', { class: 'card', style: 'margin-bottom:10px' },
+      linked ? h('p', { class: 'pmeta' }, 'במחירון: ', h('span', { class: 'badge sup' }, linked.supplier), ' ', linked.name, ' ', linked.price ? h('span', { class: 'price', style: 'font-size:13px' }, fmtPrice(linked.price)) : null)
+             : h('p', { class: 'pmeta' }, 'לא מקושר למוצר במחירון.'),
+      h('button', { class: 'btn small', style: 'margin-top:6px', onclick: () => {
+        const back = state.sheet;
+        state.sheet = { type: 'pick', text: d.name || '', qty: '', source: null, onPick: p => {
+          d.catalogKey = p.key;
+          if (!d.name) d.name = p.name;
+          if (!d.sku) d.sku = p.sku || '';
+          if (!d.imageUrl) d.imageUrl = p.img || '';
+          if (!d.productUrl) d.productUrl = p.url || '';
+          if (p.price) d.price = p.price;
+          if (p.cat === 'tool') d.category = 'tool';
+          if (p.unit && (!d.unit || d.unit === "יח'")) d.unit = p.unit;
+          state.sheet = back; render();
+        } };
+        render();
+      } }, linked ? 'קשר למוצר אחר' : 'חפש במחירון וקשר')));
+    sheet.appendChild(h('p', { class: 'section-title' }, 'כמות בכל מיקום'));
+    const totalEl = h('span', { class: 'mono' });
+    const showTotal = () => { totalEl.textContent = 'סה"כ ' + invItemQty(d) + ' ' + (d.unit || ''); };
+    sheet.appendChild(h('div', { class: 'card', style: 'margin-bottom:10px' }, locs.map(l => {
+      const inp = h('input', { class: 'input', inputmode: 'decimal', value: String(invLocQty(d, l.id)), onchange: e => { invSetLocQty(d, l.id, e.target.value); e.target.value = String(invLocQty(d, l.id)); showTotal(); } });
+      const step = n => { invSetLocQty(d, l.id, invLocQty(d, l.id) + n); inp.value = String(invLocQty(d, l.id)); showTotal(); };
+      return h('div', { class: 'locrow' }, h('span', { class: 'grow' }, l.name),
+        h('div', { class: 'qty big' }, h('button', { onclick: () => step(-1) }, '−'), inp, h('button', { onclick: () => step(1) }, '+')));
+    }), h('p', { class: 'note', style: 'margin:6px 0 0' }, totalEl)));
+    showTotal();
+    if (!s.isNew && locs.length > 1){
+      // moving stock from one place to another (the van restocked from the warehouse)
+      const mv = s.move = s.move || { from: (locs.find(l => invLocQty(d, l.id) > 0) || locs[0]).id, to: '', qty: 1 };
+      if (!mv.to || mv.to === mv.from) mv.to = (locs.find(l => l.id !== mv.from) || {}).id;
+      sheet.appendChild(h('details', { style: 'margin-bottom:10px' }, h('summary', { class: 'note', style: 'cursor:pointer' }, 'העברה בין מיקומים'),
+        h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:8px' },
+          h('select', { class: 'input', style: 'flex:1;min-width:110px', onchange: e => { mv.from = e.target.value; } }, locs.map(l => h('option', { value: l.id, selected: l.id === mv.from }, 'מ: ' + l.name + ' (' + invLocQty(d, l.id) + ')'))),
+          h('select', { class: 'input', style: 'flex:1;min-width:110px', onchange: e => { mv.to = e.target.value; } }, locs.map(l => h('option', { value: l.id, selected: l.id === mv.to }, 'אל: ' + l.name))),
+          h('input', { class: 'input', style: 'width:70px', inputmode: 'decimal', value: String(mv.qty), onchange: e => { mv.qty = Math.max(0, Number(e.target.value) || 0); } }),
+          h('button', { class: 'btn small', onclick: () => {
+            const have = invLocQty(d, mv.from), n = Math.min(mv.qty, have);
+            if (mv.from === mv.to) return toast('בחר שני מיקומים שונים');
+            if (!(n > 0)) return toast('אין כמות להעביר מהמיקום הזה');
+            invSetLocQty(d, mv.from, have - n); invSetLocQty(d, mv.to, invLocQty(d, mv.to) + n);
+            toast('הועברו ' + n + ' (יישמר כשתלחץ שמור)'); render();
+          } }, 'העבר'))));
+    }
+    sheet.appendChild(field('הערות', notes));
+    sheet.appendChild(h('div', { class: 'row', style: 'margin-top:6px' },
+      h('button', { class: 'btn primary grow', onclick: () => {
+        d.name = (d.name || '').trim();
+        if (!d.name) return toast('צריך שם לפריט');
+        d.locations = (d.locations || []).filter(l => locs.some(x => x.id === l.locationId) || Number(l.qty) > 0);
+        invSaveItem(d); state.sheet = null; render(); toast(s.isNew ? 'נוסף למלאי' : 'נשמר');
+      } }, 'שמור'),
+      h('button', { class: 'btn grow', onclick: close }, 'ביטול')));
+    if (!s.isNew) sheet.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+      d.catalogKey && catalog.byKey[d.catalogKey] ? h('button', { class: 'btn small grow', onclick: () => { const p = catalog.byKey[d.catalogKey]; const o = offersFor(p); state.sheet = null; addToCart(o.length ? o[0] : p, invSuggestQty(d), { kind: 'stock', siteName: 'מלאי', eqId: 'stock-' + d.id }); } }, 'הזמן ' + invSuggestQty(d) + ' מהספק הזול') : null,
+      h('button', { class: 'btn small ' + (s.confirmDel ? 'danger' : 'ghost'), onclick: () => {
+        if (!s.confirmDel){ s.confirmDel = true; return render(); }
+        invWrite('items', invItems().filter(x => x.id !== d.id)); state.sheet = null; render(); toast('הפריט נמחק מהמלאי');
+      } }, s.confirmDel ? 'בטוח? למחוק' : 'מחק פריט')));
+  }
+  if (s.type === 'invLocs'){
+    const locs = invLocations(), items = invItems();
+    sheet.appendChild(h('h3', {}, 'מיקומי אחסון'));
+    sheet.appendChild(h('p', { class: 'note', style: 'margin:0 0 8px' }, 'למשל מחסן, רכב, תיק עבודה. אפשר למחוק רק מיקום ריק.'));
+    const box = h('div', { class: 'card', style: 'margin-bottom:10px' });
+    locs.forEach(l => {
+      const n = items.filter(it => invLocQty(it, l.id) > 0).length;
+      const inp = h('input', { class: 'input grow', value: l.name, onchange: e => { const v = e.target.value.trim(); if (!v) { e.target.value = l.name; return; } l.name = v; invWrite('locations', locs); toast('נשמר'); } });
+      box.appendChild(h('div', { class: 'locrow' }, inp, h('span', { class: 'note', style: 'white-space:nowrap' }, n + ' פריטים'),
+        h('button', { class: 'btn small ghost', onclick: () => {
+          if (n) return toast('יש פריטים במיקום הזה. העבר אותם קודם');
+          if (locs.length < 2) return toast('צריך לפחות מיקום אחד');
+          invWrite('locations', locs.filter(x => x.id !== l.id)); if (state.stockLoc === l.id) state.stockLoc = ''; render();
+        } }, '✕')));
+    });
+    sheet.appendChild(box);
+    const add = h('input', { class: 'input grow', placeholder: 'מיקום חדש (למשל: רכב)' });
+    const doAdd = () => { const v = add.value.trim(); if (!v) return; if (locs.some(l => l.name === v)) return toast('כבר קיים'); locs.push({ id: 'loc-' + uid(), name: v }); invWrite('locations', locs); render(); };
+    add.addEventListener('keydown', e => { if (e.key === 'Enter') doAdd(); });
+    sheet.appendChild(h('div', { class: 'row' }, add, h('button', { class: 'btn primary', onclick: doAdd }, 'הוסף')));
+    sheet.appendChild(h('button', { class: 'btn full', style: 'margin-top:10px', onclick: close }, 'סגור'));
+  }
   return bg;
 }
 
 /* ---------------- render ---------------- */
 function render(){
+  state.refreshPrices = null; state.refreshSheet = null;
   const app = document.getElementById('app');
   const scrollY = window.scrollY;
   const keepTab = app.dataset.tab === state.tab;
   app.innerHTML = '';
   app.dataset.tab = state.tab;
-  if (state.isTrial) app.appendChild(h('div', { class: 'trial' }, 'גרסת ניסיון — הנתונים נשמרים רק במכשיר הזה'));
-  const titles = { prices: 'מחירון', cart: 'הזמנה לספקים', missing: 'חסרים', van: 'ציוד ברכב', suppliers: 'ספקים' };
+  if (state.isTrial && !window.PL_TEST_COPY) app.appendChild(h('div', { class: 'trial' }, 'גרסת ניסיון — הנתונים נשמרים רק במכשיר הזה'));
+  const titles = { prices: 'מחירון', cart: 'הזמנה לספקים', missing: 'חסרים', van: 'מלאי ורכב', suppliers: 'ספקים' };
   app.appendChild(h('div', { class: 'header' },
     h('div', { class: 'brand', style: 'margin-bottom:0' },
       h('div', { class: 'brand-icon' }, '₪'),
@@ -1090,11 +1420,11 @@ function render(){
   const views = { prices: viewPrices, cart: viewCart, missing: viewMissing, van: viewVan, suppliers: viewSuppliers };
   app.appendChild(views[state.tab]());
   const cartCount = data.cart.length;
-  const missCount = loadMissingFromProjects().length + data.van.filter(v => !v.present).length;
+  const missCount = loadMissingFromProjects().length + data.van.filter(v => !v.present).length + invItems().filter(invIsLow).length;
   const tab = (key, ic, label, cnt) => h('button', { class: 'tab' + (state.tab === key ? ' on' : ''), onclick: () => { state.tab = key; state.sheet = null; render(); window.scrollTo(0, 0); } },
     h('span', { class: 'ic' }, ic), label, cnt ? h('span', { class: 'cnt' }, cnt) : null);
   app.appendChild(h('nav', { class: 'tabbar' },
-    tab('prices', '🔎', 'מחירון'), tab('missing', '⚠', 'חסרים', missCount), tab('cart', '🛒', 'הזמנה', cartCount), tab('van', '🚐', 'רכב'), tab('suppliers', '☎', 'ספקים')));
+    tab('prices', '🔎', 'מחירון'), tab('missing', '⚠', 'חסרים', missCount), tab('cart', '🛒', 'הזמנה', cartCount), tab('van', '🧰', 'מלאי'), tab('suppliers', '☎', 'ספקים')));
   const sh = viewSheet(); if (sh) app.appendChild(sh);
   if (keepTab) window.scrollTo(0, scrollY);
 }
@@ -1245,6 +1575,103 @@ async function plCloudPull(){
   render();
 }
 
+
+/* ----- the stock in the account (users/{uid}/inventory), the same records the old inventory app uses -----
+   Each list (items, locations, suppliers) is one record, split into parts when large, with the time it
+   last changed. Newer side wins per list; before anything on this phone is replaced a full copy is kept
+   in einv:backup-before-cloud (the old app's "restore" button brings it back). The first time this phone
+   meets the account, items only this phone has are added to the account's, never dropped. */
+const INV_SYNC_KEYS = ['items', 'locations', 'suppliers'];
+const INV_ALL_KEYS = ['items', 'suppliers', 'orders', 'locations', 'catalog'];
+const invCloud = { pending: new Set(), timer: null, busy: false, pulling: false };
+function invCol(){ return plCloud.db.collection('users').doc(plCloud.user.uid).collection('inventory'); }
+function invChangedAt(key){ return plReadLS(INV_PREFIX + 'cloud-changed:' + key, ''); }
+function invMarkChanged(key, iso){ localStorage.setItem(INV_PREFIX + 'cloud-changed:' + key, JSON.stringify(iso || new Date().toISOString())); }
+async function invCloudReadKey(key){
+  const meta = await invCol().doc(key).get();
+  if (!meta.exists) return null;
+  const m = meta.data() || {};
+  let json = m.json || '';
+  if (m.parts){
+    const parts = await Promise.all(Array.from({ length: m.parts }, (_, i) => invCol().doc(key + '__' + i).get()));
+    json = parts.map(p => p.exists ? ((p.data() || {}).json || '') : '').join('');
+  }
+  return { updatedAt: m.updatedAt || '', json };
+}
+async function invCloudWriteKey(key, json, updatedAt){
+  if (json.length <= PL_CLOUD_PART_CHARS){ await invCol().doc(key).set({ json, parts: 0, updatedAt }); return; }
+  const n = Math.ceil(json.length / PL_CLOUD_PART_CHARS);
+  for (let i = 0; i < n; i++) await invCol().doc(key + '__' + i).set({ json: json.slice(i * PL_CLOUD_PART_CHARS, (i + 1) * PL_CLOUD_PART_CHARS) });
+  await invCol().doc(key).set({ json: '', parts: n, updatedAt });
+}
+function invBackupLocal(reason){
+  const snap = { at: new Date().toISOString(), reason };
+  INV_ALL_KEYS.forEach(k => { snap[k] = localStorage.getItem(INV_PREFIX + k); });
+  try { localStorage.setItem(INV_PREFIX + 'backup-before-cloud', JSON.stringify(snap)); return true; } catch (e) { console.error('inv backup failed', e); return false; }
+}
+/* called by invWrite on every local change of the stock */
+function invCloudQueue(key){
+  if (invCloud.pulling || state.isTrial || window.PL_TEST_COPY) return;
+  if (!plCloud.user) return;
+  invCloud.pending.add(key);
+  clearTimeout(invCloud.timer); invCloud.timer = setTimeout(invCloudPush, 2500);
+}
+async function invCloudPush(){
+  if (!plCloud.user || invCloud.busy || !invCloud.pending.size) return;
+  invCloud.busy = true;
+  const keys = [...invCloud.pending]; invCloud.pending.clear();
+  try {
+    for (const key of keys){
+      const json = localStorage.getItem(INV_PREFIX + key);
+      if (json == null) continue;
+      await invCloudWriteKey(key, json, invChangedAt(key) || new Date().toISOString());
+    }
+    localStorage.setItem(INV_PREFIX + 'cloud-last-sync', JSON.stringify(new Date().toISOString()));
+  } catch (e) {
+    console.error('inv cloud push failed', e);
+    keys.forEach(k => invCloud.pending.add(k));
+  } finally { invCloud.busy = false; }
+  if (invCloud.pending.size && navigator.onLine !== false) invCloud.timer = setTimeout(invCloudPush, 15000);
+}
+async function invCloudPull(){
+  if (!plCloud.user || state.isTrial || window.PL_TEST_COPY) return;
+  const linkedKey = INV_PREFIX + 'cloud-linked:' + plCloud.user.uid;   // shared with the old inventory app
+  const firstLink = !localStorage.getItem(linkedKey);
+  invCloud.pulling = true;
+  let changed = false, backedUp = false;
+  try {
+    for (const key of INV_SYNC_KEYS){
+      const cloud = await invCloudReadKey(key);
+      const localRaw = localStorage.getItem(INV_PREFIX + key);
+      const localAt = invChangedAt(key);
+      if (!cloud){ if (localRaw != null && key !== 'suppliers') invCloud.pending.add(key); continue; }
+      if (localRaw === cloud.json){ invMarkChanged(key, cloud.updatedAt); continue; }
+      let take = null, push = false;
+      if (firstLink){
+        let c = null, l = null; try { c = JSON.parse(cloud.json); l = JSON.parse(localRaw); } catch (e) {}
+        take = key === 'items' ? plUnionById(c, l) : c;
+        if (take && Array.isArray(l) && JSON.stringify(take) !== JSON.stringify(c)) push = true;   // items only this phone had go up
+      } else if (!localAt || cloud.updatedAt > localAt){
+        try { take = JSON.parse(cloud.json); } catch (e) { take = null; }
+      } else {
+        invCloud.pending.add(key);   // this phone is newer
+      }
+      if (take != null){
+        if (!backedUp && localRaw != null) backedUp = invBackupLocal(firstLink ? 'first-link' : 'cloud-newer');
+        localStorage.setItem(INV_PREFIX + key, JSON.stringify(take));
+        if (push){ invMarkChanged(key); invCloud.pending.add(key); } else invMarkChanged(key, cloud.updatedAt);
+        changed = true;
+      }
+    }
+    localStorage.setItem(linkedKey, '1');
+    localStorage.setItem(INV_PREFIX + 'cloud-last-sync', JSON.stringify(new Date().toISOString()));
+  } catch (e) {
+    console.error('inv cloud pull failed', e);
+  } finally { invCloud.pulling = false; }
+  if (invCloud.pending.size){ clearTimeout(invCloud.timer); invCloud.timer = setTimeout(invCloudPush, 2500); }
+  if (changed) render();
+}
+
 async function plCloudInit(){
   if (state.isTrial) return;
   try {
@@ -1259,14 +1686,15 @@ async function plCloudInit(){
   plCloud.auth.onAuthStateChanged(async user => {
     const was = plCloud.user && plCloud.user.uid;
     plCloud.user = user || null; plCloud.ready = true;
-    if (user && was !== user.uid) await plCloudPull(); else render();
+    if (user && was !== user.uid) { await plCloudPull(); await invCloudPull(); } else render();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !plCloud.user) return;
+    if (invCloud.pending.size) invCloudPush();
     if (plCloud.pending) plCloudSchedulePush();
-    else if (Date.now() - plCloud.lastPull > 20000) plCloudPull();
+    else if (Date.now() - plCloud.lastPull > 20000) plCloudPull().then(invCloudPull);
   });
-  window.addEventListener('online', () => { if (plCloud.user && plCloud.pending) plCloudSchedulePush(); });
+  window.addEventListener('online', () => { if (plCloud.user && plCloud.pending) plCloudSchedulePush(); if (plCloud.user && invCloud.pending.size) invCloudPush(); });
 }
 
 function plAccountChip(){
@@ -1280,10 +1708,10 @@ function plAccountSheet(sheet, close){
   const backup = plReadLS(PL_BACKUP_KEY, null);
   sheet.appendChild(h('h3', {}, 'שמירה בחשבון'));
   sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' },
-    'העגלה, ההזמנות שנשלחו, רשימת הרכב ופרטי הספקים נשמרים בחשבון ' + ((plCloud.user && plCloud.user.email) || '') + ', ועוברים לכל טלפון שמתחברים בו.'));
+    'העגלה, ההזמנות שנשלחו, המלאי, רשימת הרכב ופרטי הספקים נשמרים בחשבון ' + ((plCloud.user && plCloud.user.email) || '') + ', ועוברים לכל טלפון שמתחברים בו.'));
   if (last) sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px' }, 'סנכרון אחרון: ' + new Date(last).toLocaleString('he-IL')));
   if (plCloud.error) sheet.appendChild(h('p', { class: 'pmeta', style: 'margin-bottom:10px;color:#f5b041' }, 'הסנכרון האחרון לא הצליח. השינויים שמורים בטלפון וינסו לעלות שוב כשיש רשת.'));
-  sheet.appendChild(h('button', { class: 'btn primary', style: 'width:100%;margin-bottom:8px', onclick: async () => { close(); if (plCloud.pending) { await plCloudPush(); } await plCloudPull(); toast(plCloud.error ? 'הסנכרון נכשל' : 'סונכרן'); } }, 'סנכרן עכשיו'));
+  sheet.appendChild(h('button', { class: 'btn primary', style: 'width:100%;margin-bottom:8px', onclick: async () => { close(); if (plCloud.pending) { await plCloudPush(); } if (invCloud.pending.size) await invCloudPush(); await plCloudPull(); await invCloudPull(); toast(plCloud.error ? 'הסנכרון נכשל' : 'סונכרן'); } }, 'סנכרן עכשיו'));
   if (backup && backup.raw) sheet.appendChild(h('button', { class: 'btn', style: 'width:100%;margin-bottom:8px', onclick: () => {
     if (!confirm('להחזיר את המחירון כפי שהיה בטלפון ב-' + new Date(backup.at).toLocaleString('he-IL') + '?')) return;
     try { data = migrate(JSON.parse(backup.raw)); save(); close(); toast('המחירון שוחזר מהגיבוי'); } catch (e) { toast('הגיבוי פגום'); }
@@ -1291,9 +1719,12 @@ function plAccountSheet(sheet, close){
   sheet.appendChild(h('button', { class: 'btn', style: 'width:100%', onclick: close }, 'סגור'));
 }
 
-window.addEventListener('storage', e => { if (e.key === PL_KEY) { data = plLoad(); render(); } });
+window.addEventListener('storage', e => {
+  if (e.key === PL_KEY) { data = plLoad(); render(); }
+  else if (e.key && e.key.startsWith(INV_PREFIX) && /^(items|locations)$/.test(e.key.slice(INV_PREFIX.length)) && state.tab !== 'prices') render();
+});
 render();
-loadCatalog().then(ok => { state.loading = false; state.catalogError = !ok; render(); });
+loadCatalog().then(ok => { state.loading = false; state.catalogError = !ok; if (ok) onCatalogProgress(); else render(); });
 plCloudInit();
 </script>
 </body>
