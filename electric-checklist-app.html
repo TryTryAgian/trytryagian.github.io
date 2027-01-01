@@ -236,6 +236,9 @@
   .bottom-bar{position:fixed; bottom:0; left:0; right:0; z-index:20; max-width:480px; margin:0 auto; display:flex; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(20,23,28,.96); border-top:1px solid var(--border);}
   .pick-item{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:right; min-height:48px; padding:10px 12px; margin-bottom:6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; cursor:pointer;}
   .share-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .receipt-chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;border:1px solid rgba(245,165,36,.5);color:var(--amber);background:rgba(245,165,36,.1);cursor:pointer;white-space:nowrap;}
+  .receipt-chip.done{border-color:var(--border2);color:var(--muted);background:none;cursor:default;}
+  .backup-banner{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid rgba(61,169,252,.4);background:rgba(61,169,252,.08);border-radius:10px;font-size:12.5px;line-height:1.5;}
   #print-area{display:none;}
   @media print {
     body.printing #root{display:none !important;}
@@ -466,6 +469,7 @@ async function mergeOnLogin(kind, ref, localList, writer) {
 const SHARED_SETTINGS = {
   biz: { local: "biz-profile", fields: ["name", "phone"] },
   gsync: { local: "gsync", fields: ["sheetId", "calendarOn", "defaultBillTo", "ignoredEvents"] },
+  backup: { local: "drive-backup", fields: ["lastAt", "folderId", "off"] },
 };
 async function pushSharedSetting(name) {
   if (!state.cloudMode || !currentUser) return;
@@ -547,6 +551,7 @@ async function onLogin(user) {
   state.loading = false;
   state.view = "home";
   render();
+  setTimeout(maybeWeeklyBackup, 3000);
 }
 
 /* ---------------- dom helper ---------------- */
@@ -1253,6 +1258,7 @@ function renderHome() {
     if (state.summary && state.summary.open) screen.appendChild(summarySheet());
     if (state.privSummary) screen.appendChild(privateSummarySheet());
     if (state.gsync && state.gsync.open) screen.appendChild(gsyncSheet());
+    if (state.receiptSheet) screen.appendChild(receiptSheet());
     if (state.backup.open) screen.appendChild(backupModal());
     return screen;
   }
@@ -2450,7 +2456,7 @@ async function buildExportPayload() {
     const { data } = await loadSiteStorage(s.id);
     if (data) records[s.id] = data;
   }
-  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs, clients: state.clients, quotes: state.quotes, pricing: state.pricing }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), index: state.sites, records, jobs: state.jobs, clients: state.clients, quotes: state.quotes, pricing: state.pricing, bizProfile: storeGet("biz-profile", null) }, null, 2);
 }
 
 function backupModal() {
@@ -2488,6 +2494,7 @@ function backupModal() {
     downloadBtn.appendChild(document.createTextNode(" הורד קובץ גיבוי"));
   });
   sheet.appendChild(downloadBtn);
+  sheet.appendChild(driveBackupSection());
 
   sheet.appendChild(h("div", { style: "border-top:1px solid var(--border);margin:6px 0 14px;" }));
 
@@ -2705,6 +2712,8 @@ function renderJobsPane(listWrap) {
       class: "template-btn", style: "margin-bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;",
       onclick: () => { state.gsync = { ...(state.gsync || {}), open: true }; render(); },
     }, icon("calendar", { size: 15 }), gst.sheetId ? " סנכרון ליומן עבודות וליומן Google" : " חיבור ליומן עבודות (Google Sheets)"));
+    const bb = driveBackupBanner();
+    if (bb) listWrap.appendChild(bb);
   }
 
   if (list.length === 0) {
@@ -2738,7 +2747,7 @@ function jobCard(j, showYear) {
   card.appendChild(h("div", { class: "job-bottom" },
     h("span", { class: "job-billto" }, icon("user", { size: 12 }), h("span", {}, j.billTo ? j.billTo : (j.clientName || "לקוח פרטי")),
       (j.photos && j.photos.length) ? h("span", { class: "job-photos" }, icon("camera", { size: 12 }), String(j.photos.length)) : null),
-    statusPill(j, true)));
+    h("span", { style: "display:flex;align-items:center;gap:6px;" }, receiptBadge(j), statusPill(j, true))));
   return card;
 }
 
@@ -2915,6 +2924,18 @@ function jobSheet() {
     sheet.appendChild(sumBtn);
   }
 
+  if (!js.isNew && d.status === "paid" && !isSalariedJob(d)) {
+    const recBtn = h("button", { class: "btn-secondary", style: "width:100%;min-height:44px;margin-top:8px;" }, icon("fileText", { size: 15 }), receiptIssued(d) ? (d.receipt.number ? ` קבלה ${d.receipt.number} הוצאה` : " הקבלה הוצאה") : " טיוטת קבלה למורנינג");
+    recBtn.addEventListener("click", async () => {
+      if (js.mode === "private") { d.clientType = js.directType || "private"; if (js.typeChosen) d.clientTypeChosen = true; }
+      const saved = await upsertJob(d);
+      await saveClientPhoneFromJob(saved, js.clientPhone);
+      state.jobSheet = null;
+      openReceiptSheet(saved);
+    });
+    sheet.appendChild(recBtn);
+  }
+
   if (!js.isNew) {
     const delBtn = h("button", { class: "delete-link" }, icon("trash", { size: 14 }), js.confirmDelete ? " לחץ שוב כדי למחוק" : " מחק עבודה");
     delBtn.addEventListener("click", async () => {
@@ -2930,6 +2951,183 @@ function jobSheet() {
   container.appendChild(overlay);
   container.appendChild(sheet);
   return container;
+}
+
+/* ---------------- receipt draft for Morning (טיוטת קבלה למורנינג) ----------------
+   A job marked "שולם" gets a receipt draft: who paid, how, when, how much and for what.
+   The draft only lives in this app. Nothing is sent to Morning and no receipt is issued from here:
+   you copy the details, open Morning and issue the receipt there yourself, then mark it here as issued.
+   Salaried work (paid by payslip, e.g. Nordau 2) never gets a receipt: a job is salaried when it is
+   marked so, or when its place / client holds one of the words in the salaried list. */
+const RECEIPT_METHODS = [["transfer", "העברה בנקאית"], ["bit", "ביט"], ["paybox", "פייבוקס"], ["cash", "מזומן"], ["check", "צ'ק"], ["card", "כרטיס אשראי"]];
+const MORNING_URL = "https://app.greeninvoice.co.il/";
+const RECEIPT_DEFAULT_SALARIED = ["נורדאו"];
+function receiptSettings() { const v = storeGet("receipt-settings", null) || {}; return { ...v, salariedWords: Array.isArray(v.salariedWords) ? v.salariedWords : RECEIPT_DEFAULT_SALARIED }; }
+function isSalariedJob(j) {
+  if (!j) return false;
+  if (j.salaried) return true;
+  const text = normName(`${j.place || ""} ${j.billTo || ""} ${j.clientName || ""}`);
+  return (receiptSettings().salariedWords || []).some((w) => normName(w) && text.includes(normName(w)));
+}
+function receiptIssued(j) { return !!(j && j.receipt && j.receipt.status === "issued"); }
+function needsReceipt(j) { return !!j && j.status === "paid" && !isSalariedJob(j) && !receiptIssued(j); }
+function receiptPayer(j) { return (j.billTo || "").trim() || (j.clientName || "").trim(); }
+function receiptPayerPhone(j) { const c = clientById(j.clientId); return (c && c.phone) || ""; }
+function jobReceiptLine(j) { return [j.place, j.work].filter((x) => (x || "").trim()).join(" - ").replace(/\s*\n\s*/g, ", "); }
+// other paid jobs of the same payer in the same month that still wait for a receipt (a contractor often pays one sum for the month)
+function receiptSiblings(j) {
+  const p = normName(receiptPayer(j));
+  if (!p) return [];
+  return state.jobs.filter((x) => x.id !== j.id && needsReceipt(x) && monthKeyOf(x.date) === monthKeyOf(j.date) && normName(receiptPayer(x)) === p)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+}
+function buildReceiptDraft(j) {
+  const old = j.receipt && j.receipt.status === "draft" ? j.receipt : null;
+  if (old) return { ...old, jobIds: (old.jobIds || [j.id]).filter((id) => id === j.id || state.jobs.some((x) => x.id === id && needsReceipt(x))) };
+  return { status: "draft", payer: receiptPayer(j), phone: receiptPayerPhone(j), date: todayISO(), method: "transfer", amount: j.amount === "" ? "" : Number(j.amount) || 0, description: jobReceiptLine(j), note: "", jobIds: [j.id], number: "" };
+}
+function receiptJobs(d) { return (d.jobIds || []).map((id) => state.jobs.find((x) => x.id === id)).filter(Boolean); }
+function receiptText(d) {
+  const m = RECEIPT_METHODS.find((x) => x[0] === d.method);
+  return [
+    "קבלה",
+    `לקוח: ${d.payer || ""}`,
+    d.phone ? `טלפון: ${d.phone}` : "",
+    `תאריך התשלום: ${isoToSheetDate(d.date)}`,
+    `אמצעי תשלום: ${m ? m[1] : ""}`,
+    `סכום: ${(Number(d.amount) || 0).toLocaleString("he-IL")} ₪`,
+    `תיאור: ${d.description || ""}`,
+    d.note ? `הערה: ${d.note}` : "",
+  ].filter(Boolean).join("\n");
+}
+function openReceiptSheet(job) {
+  const j = state.jobs.find((x) => x.id === job.id) || job;
+  state.receiptSheet = { jobId: j.id, draft: buildReceiptDraft(j), copied: false, issuing: false, busy: false, msg: "" };
+  render();
+}
+async function saveReceiptDraft(rs) {
+  const j = state.jobs.find((x) => x.id === rs.jobId);
+  if (!j) return;
+  await upsertJob({ ...j, receipt: { ...rs.draft, status: "draft", updatedAt: new Date().toISOString() } });
+}
+async function markReceiptIssued(rs) {
+  const d = rs.draft, now = new Date().toISOString();
+  const rec = { ...d, status: "issued", number: (d.number || "").trim(), issuedAt: now, updatedAt: now };
+  for (const j of receiptJobs(d)) {
+    await upsertJob({ ...j, receipt: j.id === rs.jobId ? rec : { status: "issued", number: rec.number, issuedAt: now, partOf: rs.jobId, updatedAt: now } });
+  }
+}
+
+function receiptBadge(j) {
+  if (j.status !== "paid" || isSalariedJob(j)) return null;
+  if (receiptIssued(j)) return h("span", { class: "receipt-chip done" }, icon("fileText", { size: 11 }), j.receipt.number ? ` קבלה ${j.receipt.number}` : " קבלה הוצאה");
+  return h("span", { class: "receipt-chip", role: "button", onclick: (e) => { e.stopPropagation(); openReceiptSheet(j); } }, icon("fileText", { size: 11 }), " טיוטת קבלה");
+}
+
+function receiptSheet() {
+  const rs = state.receiptSheet;
+  const job = state.jobs.find((x) => x.id === rs.jobId);
+  const close = () => { state.receiptSheet = null; render(); };
+  const overlay = h("div", { class: "overlay", onclick: close });
+  const sheet = h("div", { class: "sheet" });
+  sheet.appendChild(h("div", { class: "sheet-head" }, h("h2", {}, "טיוטת קבלה למורנינג"),
+    h("button", { class: "icon-btn", onclick: close }, icon("x", { size: 20 }))));
+  if (!job) { sheet.appendChild(h("p", { class: "muted" }, "העבודה לא נמצאה.")); const f = document.createDocumentFragment(); f.appendChild(overlay); f.appendChild(sheet); return f; }
+  const d = rs.draft;
+  sheet.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 12px;" },
+    "זו טיוטה בלבד. מכאן שום דבר לא נשלח למורנינג ולא מופקת קבלה: אתה מעתיק את הפרטים, מפיק את הקבלה במורנינג, ואז מסמן כאן שהיא הוצאה."));
+
+  const payerI = textInput({ value: d.payer, placeholder: "שם הלקוח או הקבלן" });
+  payerI.addEventListener("input", (e) => { d.payer = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("שם המשלם", payerI));
+  const phoneI = textInput({ value: d.phone, placeholder: "לא חובה", dir: "ltr", type: "tel" });
+  phoneI.addEventListener("input", (e) => { d.phone = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("טלפון", phoneI));
+  const dateI = textInput({ value: d.date, type: "date", dir: "ltr" });
+  dateI.addEventListener("change", (e) => { d.date = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("תאריך התשלום", dateI));
+
+  const mWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, "אמצעי תשלום"));
+  const mRow = h("div", { class: "chip-row" });
+  RECEIPT_METHODS.forEach(([k, label]) => mRow.appendChild(h("button", { class: "choice-chip" + (d.method === k ? " active" : ""), onclick: () => { d.method = k; rs.copied = false; render(); } }, label)));
+  mWrap.appendChild(mRow);
+  sheet.appendChild(mWrap);
+
+  const sibs = receiptSiblings(job);
+  if (sibs.length) {
+    const sWrap = h("div", { class: "field" }, h("span", { class: "field-label" }, `עוד עבודות של ${receiptPayer(job)} החודש ששולמו ואין להן קבלה · הקש לצרף לאותה קבלה`));
+    sibs.forEach((x) => {
+      const on = (d.jobIds || []).includes(x.id);
+      sWrap.appendChild(h("button", {
+        class: "pick-item", style: on ? "border-color:var(--amber);" : "",
+        onclick: () => {
+          const ids = new Set(d.jobIds || [job.id]);
+          if (on) ids.delete(x.id); else ids.add(x.id);
+          d.jobIds = [job.id, ...state.jobs.filter((y) => y.id !== job.id && ids.has(y.id)).sort((a, b) => (a.date || "").localeCompare(b.date || "")).map((y) => y.id)];
+          const picked = receiptJobs(d);
+          d.amount = picked.reduce((s, y) => s + (Number(y.amount) || 0), 0);
+          d.description = picked.map((y) => (picked.length > 1 ? `${shortDate(y.date)} ` : "") + jobReceiptLine(y)).join("\n");
+          rs.copied = false; render();
+        },
+      }, h("span", {}, (on ? "✓ " : "+ ") + `${shortDate(x.date)} · ${x.place || x.work || ""}`), h("span", { class: "mono" }, money(x.amount))));
+    });
+    sheet.appendChild(sWrap);
+  }
+
+  const amountI = textInput({ value: d.amount === "" ? "" : String(d.amount), type: "number", dir: "ltr" });
+  amountI.addEventListener("input", (e) => { d.amount = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("סכום (₪)", amountI));
+  const descI = h("textarea", { class: "input textarea", rows: 3 });
+  descI.value = d.description || "";
+  descI.addEventListener("input", (e) => { d.description = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("תיאור בקבלה", descI));
+  const noteI = textInput({ value: d.note, placeholder: "לא חובה, למשל מספר אסמכתא של ההעברה" });
+  noteI.addEventListener("input", (e) => { d.note = e.target.value; rs.copied = false; });
+  sheet.appendChild(fieldWrap("הערה", noteI));
+
+  const errMsg = h("p", { style: "font-size:12px;color:var(--red-soft);margin:0 0 10px;min-height:1px;" }, rs.msg || "");
+  sheet.appendChild(errMsg);
+  const check = () => {
+    if (!(d.payer || "").trim()) { errMsg.textContent = "כתוב את שם המשלם."; return false; }
+    if (!(Number(d.amount) > 0)) { errMsg.textContent = "כתוב סכום."; return false; }
+    if (!d.date) { errMsg.textContent = "בחר תאריך תשלום."; return false; }
+    return true;
+  };
+
+  sheet.appendChild(h("pre", { class: "summary-preview" }, receiptText(d)));
+  const copyBtn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, icon("copy", { size: 16 }), rs.copied ? " הועתק. עכשיו פתח את מורנינג" : " העתק את הפרטים");
+  copyBtn.addEventListener("click", async () => {
+    if (!check()) return;
+    await saveReceiptDraft(rs);
+    rs.copied = await copyText(receiptText(d));
+    if (!rs.copied) rs.msg = "ההעתקה לא עבדה בטלפון הזה. אפשר לסמן את הטקסט למעלה ולהעתיק ידנית.";
+    render();
+  });
+  sheet.appendChild(copyBtn);
+  sheet.appendChild(h("a", { class: "btn-secondary share-btn", style: "width:100%;margin-bottom:8px;", href: MORNING_URL, target: "_blank", rel: "noopener" }, "פתח את מורנינג (חשבונית ירוקה)"));
+  const saveBtn = h("button", { class: "btn-secondary", style: "width:100%;min-height:44px;margin-bottom:14px;" }, "שמור טיוטה וסגור");
+  saveBtn.addEventListener("click", async () => { if (!check()) return; await saveReceiptDraft(rs); state.receiptSheet = null; render(); });
+  sheet.appendChild(saveBtn);
+
+  sheet.appendChild(h("div", { style: "border-top:1px solid var(--border);margin:4px 0 12px;" }));
+  if (!rs.issuing) {
+    sheet.appendChild(h("button", { class: "btn-secondary", style: "width:100%;min-height:44px;", onclick: () => { if (!check()) return; rs.issuing = true; render(); } }, "הוצאתי את הקבלה במורנינג"));
+  } else {
+    const numI = textInput({ value: d.number || "", placeholder: "מספר הקבלה במורנינג (לא חובה)", dir: "ltr", type: "text" });
+    numI.addEventListener("input", (e) => { d.number = e.target.value; });
+    sheet.appendChild(fieldWrap("מספר הקבלה", numI));
+    const n = receiptJobs(d).length;
+    const okBtn = h("button", { class: "btn-primary", style: "width:100%;" }, n > 1 ? `סמן ${n} עבודות כבעלות קבלה` : "סמן שהקבלה הוצאה");
+    okBtn.addEventListener("click", async () => { okBtn.disabled = true; await markReceiptIssued(rs); state.receiptSheet = null; render(); });
+    sheet.appendChild(okBtn);
+  }
+  const salBtn = h("button", { class: "delete-link", style: "color:var(--muted);" }, "זו עבודה כשכיר (בתלוש), בלי קבלה");
+  salBtn.addEventListener("click", async () => { await upsertJob({ ...job, salaried: true, receipt: null }); state.receiptSheet = null; render(); });
+  sheet.appendChild(salBtn);
+
+  const frag = document.createDocumentFragment();
+  frag.appendChild(overlay); frag.appendChild(sheet);
+  return frag;
 }
 
 /* monthly contractor summary */
@@ -3292,6 +3490,7 @@ function renderClientFile() {
   if (state.summary && state.summary.open) screen.appendChild(summarySheet());
   if (state.clientSheet) screen.appendChild(clientSheet());
   if (state.privSummary) screen.appendChild(privateSummarySheet());
+  if (state.receiptSheet) screen.appendChild(receiptSheet());
   return screen;
 }
 
@@ -3634,7 +3833,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    by themselves, since the calendar also holds private things). A link stored on the event prevents doubles.
    Google sign-in uses the same Google Cloud client as the inventory app; the token stays on this device. */
 const GOOGLE_CLIENT_ID_FIELD = "848655443338-88fdgs39dsjoi9ks0ac8t04m2end44b3.apps.googleusercontent.com";
-const GSCOPES = "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/calendar.events";
+const GSCOPES = "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.file";
 const SHEET_HEADERS = ["תאריך", "אתר / לקוח", "עבודה שבוצעה", "סכום (₪)", "סטטוס", "למי מחייבים", "מזהה באפליקציה", "עודכן"];
 const MONTH_TAB_RE = new RegExp(`^(${HE_MONTHS.join("|")}) (\\d{4})$`);
 let gToken = null, gTokenExp = 0, gTokenClient = null;
@@ -3663,10 +3862,12 @@ function googleReady() {
   if (!gToken) { const saved = storeGet("gtoken", null); if (saved && saved.exp > Date.now() + 60000) { gToken = saved.token; gTokenExp = saved.exp; } }
   return !!(gToken && Date.now() < gTokenExp - 60000);
 }
-async function googleToken(interactive) {
-  if (googleReady()) return gToken;
+// needDrive: the token must also allow saving backup files in Drive (older saved tokens don't)
+async function googleToken(interactive, needDrive) {
+  const hasDrive = () => { const t = storeGet("gtoken", null); return !!(t && typeof t.scope === "string" && t.scope.split(/\s+/).includes("https://www.googleapis.com/auth/drive.file")); };
+  if (googleReady() && (!needDrive || hasDrive())) return gToken;
   const saved = storeGet("gtoken", null);
-  if (saved && saved.exp > Date.now() + 60000) { gToken = saved.token; gTokenExp = saved.exp; return gToken; }
+  if (saved && saved.exp > Date.now() + 60000 && (!needDrive || hasDrive())) { gToken = saved.token; gTokenExp = saved.exp; return gToken; }
   if (!interactive) throw new Error("need-google-login");
   await loadScriptOnce("https://accounts.google.com/gsi/client");
   return await new Promise((resolve, reject) => {
@@ -3676,7 +3877,7 @@ async function googleToken(interactive) {
       if (resp.error) { reject(new Error(resp.error)); return; }
       gToken = resp.access_token;
       gTokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
-      storeSet("gtoken", { token: gToken, exp: gTokenExp });
+      storeSet("gtoken", { token: gToken, exp: gTokenExp, scope: resp.scope || "" });
       resolve(gToken);
     };
     gTokenClient.error_callback = (err) => reject(new Error((err && err.type) || "popup closed"));
@@ -3962,6 +4163,7 @@ async function runGoogleSync(interactive) {
     }
     saveGsyncSettings({ lastSync: new Date().toISOString() });
     gs.msg = msg.trim();
+    setTimeout(maybeWeeklyBackup, 1500);
   } catch (e) {
     gs.msg = e.message === "need-google-login" ? "צריך להתחבר ל-Google כדי לסנכרן." : "הסנכרון נכשל: " + (e.message || e);
   }
@@ -4022,6 +4224,140 @@ function gsyncSheet() {
   const frag = document.createDocumentFragment();
   frag.appendChild(overlay); frag.appendChild(sheet);
   return frag;
+}
+
+/* ---------------- weekly backup to Google Drive (גיבוי שבועי לגוגל דרייב) ----------------
+   Runs inside the app, not on a server: the data lives in your account and only the app, signed in as you,
+   can read it. Once a week, when you open the app and Google is already connected on this phone, the app
+   quietly saves a full backup file (same file as "הורד קובץ גיבוי") into the Drive folder
+   "גיבוי אפליקציית השטח". If Google isn't connected right now, the jobs screen shows one button to do it.
+   The app only reaches files it created itself (drive.file), never the rest of your Drive.
+   The last backup date is kept in the account, so two phones don't both back up the same week.
+   To restore: download the file from Drive and use "בחר קובץ גיבוי מהמכשיר". */
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const BACKUP_FOLDER_NAME = "גיבוי אפליקציית השטח";
+const BACKUP_EVERY_DAYS = 7;
+let driveBackupRunning = false;
+
+function driveBackupSettings() { return { lastAt: "", folderId: "", off: false, lastName: "", lastError: "", ...(storeGet("drive-backup", {}) || {}) }; }
+function saveDriveBackupSettings(p) {
+  const shared = Object.keys(p || {}).some((k) => SHARED_SETTINGS.backup.fields.includes(k));
+  storeSet("drive-backup", { ...driveBackupSettings(), ...p, ...(shared ? { updatedAt: new Date().toISOString() } : {}) });
+  if (shared) pushSharedSetting("backup");
+}
+function driveBackupDue(now) {
+  const st = driveBackupSettings();
+  if (st.off) return false;
+  if (!st.lastAt) return true;
+  return (now || Date.now()) - new Date(st.lastAt).getTime() >= BACKUP_EVERY_DAYS * 86400000;
+}
+function googleHasDrive() {
+  const t = storeGet("gtoken", null);
+  return !!(googleReady() && t && typeof t.scope === "string" && t.scope.split(/\s+/).includes(DRIVE_SCOPE));
+}
+function driveErrorText(e) {
+  const m = (e && e.message) || String(e);
+  if (m === "need-google-login") return "צריך להתחבר ל-Google.";
+  if (/has not been used|is disabled|accessNotConfigured/i.test(m)) return "צריך להפעיל את Google Drive API בפרויקט של האפליקציה ב-Google Cloud (פעם אחת).";
+  if (/insufficient|scope|403/i.test(m)) return "Google לא נתן הרשאה לשמור קבצים בדרייב. נסה שוב וסמן את ההרשאה לדרייב.";
+  return m;
+}
+async function driveFolderId() {
+  const st = driveBackupSettings();
+  if (st.folderId) {
+    try { const f = await gapi(`https://www.googleapis.com/drive/v3/files/${st.folderId}?fields=id,trashed`); if (f && !f.trashed) return f.id; } catch (e) { if (e.message === "need-google-login") throw e; }
+  }
+  const q = `name='${BACKUP_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+  const found = await gapi(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&spaces=drive`);
+  let id = found && found.files && found.files[0] && found.files[0].id;
+  if (!id) id = (await gapi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", body: { name: BACKUP_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" } })).id;
+  saveDriveBackupSettings({ folderId: id });
+  return id;
+}
+async function driveUpload(folderId, name, text) {
+  const token = await googleToken(false);
+  const meta = { name, parents: [folderId], mimeType: "application/json" };
+  const bytes = new Blob([text], { type: "application/json" });
+  let res;
+  if (bytes.size < 4.5 * 1024 * 1024) {
+    const boundary = "echk" + uid() + uid();
+    const body = new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`, bytes, `\r\n--${boundary}--`]);
+    res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": `multipart/related; boundary=${boundary}` }, body });
+  } else {
+    const start = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(meta) });
+    if (!start.ok) res = start;
+    else {
+      const url = start.headers.get("Location");
+      if (!url) throw new Error("Google did not return an upload address");
+      res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: bytes });
+    }
+  }
+  if (res.status === 401) { gToken = null; storeSet("gtoken", null); throw new Error("need-google-login"); }
+  if (!res.ok) { let msg = res.status + ""; try { const j = await res.json(); msg = (j.error && j.error.message) || msg; } catch (_) {} throw new Error(msg); }
+  return await res.json();
+}
+// interactive = the user tapped, so a Google sign-in window may open
+async function runDriveBackup(interactive) {
+  if (driveBackupRunning) return { ok: false, error: "גיבוי כבר רץ." };
+  driveBackupRunning = true;
+  try {
+    if (!googleHasDrive()) { if (!interactive) throw new Error("need-google-login"); await googleToken(true, true); }
+    const folderId = await driveFolderId();
+    const payload = await buildExportPayload();
+    const d = new Date();
+    const name = `גיבוי-אפליקציית-שטח-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;
+    const file = await driveUpload(folderId, name, payload);
+    saveDriveBackupSettings({ lastAt: d.toISOString(), lastName: (file && file.name) || name, lastError: "", off: false });
+    return { ok: true, name };
+  } catch (e) {
+    const err = driveErrorText(e);
+    saveDriveBackupSettings({ lastError: err });
+    return { ok: false, error: err, needLogin: e && e.message === "need-google-login" };
+  } finally { driveBackupRunning = false; }
+}
+// called after sign-in and after a Google sync: backs up by itself only when Google is connected with Drive access
+async function maybeWeeklyBackup() {
+  if (!driveBackupDue() || !googleHasDrive()) return;
+  const r = await runDriveBackup(false);
+  if (!r.ok) console.warn("weekly drive backup skipped", r.error);
+  render();
+}
+function driveBackupBanner() {
+  if (!driveBackupDue()) return null;
+  const st = driveBackupSettings();
+  const bs = state.driveBackup || (state.driveBackup = {});
+  const btn = h("button", { class: "btn-secondary", style: "min-height:40px;" }, bs.busy ? "מגבה..." : "גבה עכשיו");
+  btn.disabled = !!bs.busy;
+  btn.addEventListener("click", async () => {
+    bs.busy = true; render();
+    const r = await runDriveBackup(true);
+    bs.busy = false; bs.msg = r.ok ? `הגיבוי נשמר בדרייב, בתיקייה "${BACKUP_FOLDER_NAME}".` : "הגיבוי לא נשמר: " + r.error;
+    render();
+  });
+  const text = st.lastAt ? `הגיבוי השבועי לדרייב מחכה (האחרון: ${new Date(st.lastAt).toLocaleDateString("he-IL")})` : "גיבוי שבועי לגוגל דרייב: הקש פעם אחת כדי להתחיל";
+  return h("div", { class: "backup-banner" }, h("span", { style: "flex:1;min-width:0;" }, text, bs.msg ? h("span", { style: "display:block;font-size:11.5px;color:var(--muted);margin-top:3px;" }, bs.msg) : null), btn);
+}
+function driveBackupSection() {
+  const st = driveBackupSettings();
+  const bs = state.driveBackup || (state.driveBackup = {});
+  const wrap = h("div", { style: "border-top:1px solid var(--border);margin:6px 0 14px;padding-top:12px;" });
+  wrap.appendChild(h("h3", { class: "section-label", style: "margin-top:0;" }, "גיבוי שבועי לגוגל דרייב"));
+  wrap.appendChild(h("p", { class: "muted", style: "font-size:12px;line-height:1.6;margin:0 0 10px;" },
+    `פעם בשבוע האפליקציה שומרת קובץ גיבוי מלא בתיקייה "${BACKUP_FOLDER_NAME}" בדרייב שלך. זה קורה לבד כשאתה פותח את האפליקציה ו-Google מחובר, ואם לא, מופיע כפתור "גבה עכשיו" במסך העבודות.`));
+  wrap.appendChild(h("p", { style: "font-size:12.5px;margin:0 0 10px;" }, st.off ? "הגיבוי השבועי כבוי." : st.lastAt ? `גיבוי אחרון: ${new Date(st.lastAt).toLocaleString("he-IL", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })}` : "עוד לא נשמר גיבוי בדרייב."));
+  if (st.lastError && !bs.msg) wrap.appendChild(h("p", { style: "font-size:12px;color:var(--red-soft);margin:0 0 10px;" }, "ניסיון אחרון נכשל: " + st.lastError));
+  const btn = h("button", { class: "btn-primary", style: "width:100%;margin-bottom:8px;" }, bs.busy ? "מגבה..." : "גבה לדרייב עכשיו");
+  btn.disabled = !!bs.busy;
+  btn.addEventListener("click", async () => {
+    bs.busy = true; render();
+    const r = await runDriveBackup(true);
+    bs.busy = false; bs.msg = r.ok ? `נשמר: ${r.name}` : "הגיבוי לא נשמר: " + r.error;
+    render();
+  });
+  wrap.appendChild(btn);
+  if (bs.msg) wrap.appendChild(h("p", { style: "font-size:12.5px;line-height:1.6;margin:4px 0 8px;" }, bs.msg));
+  wrap.appendChild(h("button", { class: "link-btn", style: "font-size:12px;", onclick: () => { saveDriveBackupSettings({ off: !st.off }); render(); } }, st.off ? "הפעל שוב גיבוי שבועי" : "כבה את הגיבוי השבועי"));
+  return wrap;
 }
 
 /* ---------------- price quotes (הצעות מחיר + המלצת מחיר) ----------------
@@ -4825,6 +5161,7 @@ function shareSheet() {
   } else {
     state.loading = false;
     render();
+    setTimeout(maybeWeeklyBackup, 3000);
   }
 })();
 </script>
