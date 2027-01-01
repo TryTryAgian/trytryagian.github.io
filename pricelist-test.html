@@ -121,6 +121,14 @@
    Works on its own copy of this phone's data (taken the first time it opens), never on the real
    data, and sends nothing to the account. */
 window.PL_TEST_COPY = true; window.PL_TRIAL = true; window.PL_CATALOG_DIR = 'catalog-test/';
+if (/[?&]debug=1/.test(location.search)) (function(){
+  var log = window.__plLog = [];
+  function show(){ var el = document.getElementById('pl-debug'); if (!el){ el = document.createElement('pre'); el.id = 'pl-debug'; el.style.cssText = 'position:fixed;bottom:80px;left:0;right:0;max-height:40vh;overflow:auto;background:#000;color:#0f0;font:11px monospace;z-index:999999;margin:0;padding:4px;direction:ltr;white-space:pre-wrap'; document.body.appendChild(el); } el.textContent = log.join('
+'); }
+  ['error', 'warn'].forEach(function(k){ var o = console[k]; console[k] = function(){ log.push(k + ': ' + [].map.call(arguments, function(a){ return a && a.stack ? a.stack : String(a); }).join(' ')); setTimeout(show, 0); return o.apply(console, arguments); }; });
+  window.addEventListener('error', function(e){ log.push('onerror: ' + e.message + ' @' + e.lineno); setTimeout(show, 0); });
+  window.addEventListener('unhandledrejection', function(e){ log.push('rejection: ' + (e.reason && e.reason.stack || e.reason)); setTimeout(show, 0); });
+})();
 (function(){
   var FLAG = 'echk:pl-test:seeded';
   function copy(from, to){ var v = localStorage.getItem(from); if (v != null) localStorage.setItem(to, v); else localStorage.removeItem(to); }
@@ -1138,8 +1146,10 @@ function viewStock(page){
     const here = state.stockLoc ? invLocQty(it, state.stockLoc) : null;
     const change = d => {
       const fresh = invItems().find(x => x.id === it.id) || it;
+      const wasLow = invIsLow(fresh);
       invSetLocQty(fresh, state.stockLoc, invLocQty(fresh, state.stockLoc) + d);
       invSaveItem(fresh); Object.assign(it, fresh);
+      if (invIsLow(fresh) !== wasLow && document.activeElement !== input) return render();
       const c = stockCard(it); card.replaceWith(c); card = c;
     };
     let card = h('div', { class: 'card' + (low ? ' lowstock' : '') },
