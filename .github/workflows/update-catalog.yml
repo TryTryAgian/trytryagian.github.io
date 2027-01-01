@@ -25,6 +25,8 @@ permissions:
 jobs:
   update-catalog:
     runs-on: ubuntu-latest
+    # GitHub stops a job at 6 hours; each supplier has a 4.5-hour budget and they run side by side
+    timeout-minutes: 345
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4

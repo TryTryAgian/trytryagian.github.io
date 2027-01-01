@@ -22,12 +22,19 @@ same way "magento" works for any Magento store, not just ERCO specifically:
                 feed (no HTML parsing needed, most reliable handler here).
                 Point category URLs at "<collection-url>/products.json"
                 instead of the normal page URL.
+  - "woocommerce": WordPress + WooCommerce stores - uses the public Store API
+                feed /wp-json/wc/store/v1/products (e.g. selaram.co.il).
   - "generic" : best-effort fallback for any other site - tries to read
                 embedded JSON-LD Product schema (many modern e-commerce
                 platforms include this for Google/SEO purposes). Use this
                 handler as a starting point for a brand-new supplier; if a
                 site has no JSON-LD, a dedicated platform handler needs to
                 be added (same as "logate" and "konimbo" were added here).
+
+PROTECTION: a supplier that comes back empty or much smaller than in the live
+catalog-data.json (under 80%), or whose pages partly failed to load, keeps the
+products it missed from that previous list, so one bad week never wipes a supplier.
+Busy answers (503 etc.) are retried twice, and suppliers run side by side.
 
 Run manually:  python scripts/update_catalog.py
 Run automatically by: .github/workflows/update-catalog.yml
@@ -52,7 +59,9 @@ import json
 import os
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 # Force stdout to flush every line (like stderr already does by default). Without this,
 # progress lines can get buffered and appear "late" relative to error lines in the GitHub
@@ -107,8 +116,43 @@ def parse_price_text(text):
         return None
 
 
+class BudgetExceeded(Exception):
+    """This supplier used up its share of the run's time (see SUPPLIER_TIME_BUDGET).
+    Whatever was read so far is kept, and the rest comes from the previous catalog."""
+
+
+# A busy server answers these ("try again later"). On Dec 27 2026 ERCO answered
+# 503 to about half the requests, the pages were skipped, and its list fell from
+# 3,604 products to 2,212 although nothing was removed from the site.
+RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRY_WAITS = [20, 60]  # seconds before the 2nd and 3rd try
+
+
 def fetch(url, session):
-    resp = session.get(url, headers=HEADERS, timeout=25)
+    deadline = getattr(session, "deadline", None)
+    last_err = None
+    for attempt in range(len(RETRY_WAITS) + 1):
+        if deadline and time.time() > deadline:
+            raise BudgetExceeded(f"time budget used up before {url}")
+        try:
+            resp = session.get(url, headers={**HEADERS, **getattr(session, "extra_headers", {})}, timeout=25)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            last_err = e
+            resp = None
+        if resp is not None and resp.status_code not in RETRY_STATUS:
+            break
+        if resp is not None:
+            last_err = requests.HTTPError(f"{resp.status_code} for url: {url}", response=resp)
+        session.busy_count = getattr(session, "busy_count", 0) + 1
+        if attempt == len(RETRY_WAITS):
+            raise last_err
+        wait = RETRY_WAITS[attempt]
+        ra = resp.headers.get("Retry-After", "") if resp is not None else ""
+        if ra.isdigit():
+            wait = min(max(wait, int(ra)), 120)
+        time.sleep(wait)
+    if attempt:
+        session.recovered_count = getattr(session, "recovered_count", 0) + 1
     resp.raise_for_status()
     # Some sites (especially older/legacy platforms) don't declare their character
     # encoding correctly in the response headers, causing requests to guess wrong
@@ -260,8 +304,13 @@ def magento_fill_options(products, session, max_pages=1200):
     for p in marked[:max_pages]:
         try:
             opts = magento_options_from_page(fetch(p["productUrl"], session))
+        except BudgetExceeded:
+            for q in marked[marked.index(p):]:
+                q["_opt_failed"] = True
+            break
         except Exception as e:
             print(f"  !! options page failed {p['productUrl']}: {e}", file=sys.stderr)
+            p["_opt_failed"] = True
             opts = []
         if len(opts) > 1:
             p["variants"] = opts
@@ -511,13 +560,163 @@ def shopify_more_pages(url, first_count, session, max_pages=20, delay=2):
         page_url = shopify_page_url(url, page)
         try:
             more = scrape_shopify(fetch(page_url, session), page_url)
+        except BudgetExceeded:
+            raise
         except Exception as e:
             print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            session.failed_pages = getattr(session, "failed_pages", 0) + 1
             break
         print(f"  ... page {page}: {len(more)} more")
         extra += more
         count, page = len(more), page + 1
     return extra
+
+
+# ---------------- handler: woocommerce (WordPress + WooCommerce Store API) ----------------
+# WooCommerce stores expose a public JSON feed of their catalog, the way Shopify
+# does: /wp-json/wc/store/v1/products. Point category URLs at
+#   <site>/wp-json/wc/store/v1/products?category=<category id>&per_page=100
+# (the category's subcategories are included). Category ids are listed at
+#   <site>/wp-json/wc/store/v1/products/categories?parent=0
+# selaram.co.il moved from Konimbo to WooCommerce in Dec 2026.
+
+def _wc_money(value, minor):
+    if value in (None, ""):
+        return None
+    try:
+        v = float(value) / (10 ** int(minor or 0))
+    except (TypeError, ValueError):
+        return None
+    return round(v, 2) if v > 0 else None
+
+
+def scrape_woocommerce(raw_text, url):
+    try:
+        data = json.loads(raw_text)
+    except Exception as e:
+        snippet = re.sub(r"\s+", " ", raw_text[:400])
+        print(f"  !! not valid JSON (is this really a /wp-json/wc/store/v1/products URL?): {e} | the site sent: {snippet}", file=sys.stderr)
+        return []
+    if not isinstance(data, list):
+        print(f"  !! unexpected reply (not a product list): {str(data)[:200]}", file=sys.stderr)
+        return []
+    products = []
+    for p in data:
+        if not isinstance(p, dict):
+            continue
+        name = BeautifulSoup(p.get("name") or "", "html.parser").get_text(" ", strip=True)
+        if not name:
+            continue
+        prices = p.get("prices") or {}
+        minor = prices.get("currency_minor_unit", 2)
+        price = _wc_money(prices.get("price"), minor)
+        images = p.get("images") or []
+        image = images[0].get("src", "") if images and isinstance(images[0], dict) else ""
+        cats = " ".join(c.get("name", "") for c in (p.get("categories") or []) if isinstance(c, dict))
+        item = {
+            "name": name,
+            "sku": (p.get("sku") or "").strip() or str(p.get("id", "")),
+            "category": "tool" if "כלי עבודה" in cats else guess_category(name),
+            "unit": guess_unit(name),
+            "price": price,
+            "imageUrl": image,
+            "productUrl": p.get("permalink") or "",
+        }
+        vars_ = p.get("variations") or []
+        if p.get("type") == "variable" and len(vars_) > 1:
+            # options are read afterwards (woocommerce_fill_variants); keep what's needed
+            terms = {}
+            for a in p.get("attributes") or []:
+                for t in a.get("terms") or []:
+                    if t.get("slug"):
+                        terms[t["slug"]] = t.get("name") or t["slug"]
+            item["_wc"] = {"id": p.get("id"), "minor": minor, "image": image,
+                           "vars": [(v.get("id"), " / ".join(
+                               terms.get(a.get("value"), a.get("value") or "")
+                               for a in (v.get("attributes") or []) if a.get("value")))
+                               for v in vars_ if isinstance(v, dict)]}
+        products.append(item)
+    return products
+
+
+def woocommerce_page_url(url, page):
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    parts = urlsplit(url)
+    q = [(k, v) for k, v in parse_qsl(parts.query) if k != "page"] + [("page", str(page))]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(q), parts.fragment))
+
+
+def woocommerce_more_pages(url, first_count, session, max_pages=60, delay=2):
+    m = re.search(r"[?&]per_page=(\d+)", url)
+    per_page = int(m.group(1)) if m else 10  # the Store API's default page size
+    extra = []
+    count, page = first_count, 2
+    while count >= per_page and page <= max_pages:
+        time.sleep(delay)
+        page_url = woocommerce_page_url(url, page)
+        try:
+            more = scrape_woocommerce(fetch(page_url, session), page_url)
+        except BudgetExceeded:
+            raise
+        except Exception as e:
+            print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            session.failed_pages = getattr(session, "failed_pages", 0) + 1
+            break
+        print(f"  ... page {page}: {len(more)} more")
+        extra += more
+        count, page = len(more), page + 1
+    return extra
+
+
+def woocommerce_fill_variants(products, website, session, delay=2, max_products=800):
+    """A variable product (sizes, colours...) shows only its lowest price in the
+    list. Read its options with their own SKU, price and stock."""
+    marked = [p for p in products if p.get("_wc")]
+    base = website.rstrip("/")
+    done = 0
+    for p in marked[:max_products]:
+        info = p.pop("_wc")
+        url = f"{base}/wp-json/wc/store/v1/products?type=variation&parent={info['id']}&per_page=100"
+        try:
+            rows = json.loads(fetch(url, session))
+        except BudgetExceeded:
+            p["_opt_failed"] = True
+            break
+        except Exception as e:
+            print(f"  !! options failed for {p['productUrl']}: {e}", file=sys.stderr)
+            p["_opt_failed"] = True
+            time.sleep(delay)
+            continue
+        by_id = {r.get("id"): r for r in rows if isinstance(r, dict)}
+        out = []
+        for vid, title in info["vars"]:
+            r = by_id.get(vid)
+            if not r:
+                continue
+            if not title:
+                title = (r.get("variation") or "").strip() if isinstance(r.get("variation"), str) else ""
+            if not title:
+                continue
+            v = {"t": title}
+            if (r.get("sku") or "").strip():
+                v["s"] = r["sku"].strip()
+            pr = _wc_money((r.get("prices") or {}).get("price"), info["minor"])
+            if pr:
+                v["p"] = pr
+            if r.get("is_in_stock") is False:
+                v["a"] = 0
+            imgs = r.get("images") or []
+            img = imgs[0].get("src") if imgs and isinstance(imgs[0], dict) else None
+            if img and img != info["image"]:
+                v["i"] = img
+            out.append(v)
+        if len(out) > 1:
+            p["variants"] = out
+            done += 1
+        time.sleep(delay)
+    for p in products:
+        p.pop("_wc", None)
+    print(f"  options read for {done} of {len(marked)} products with options")
 
 
 def magento_more_pages(url, first_page, session, max_pages=30, delay=2):
@@ -536,8 +735,11 @@ def magento_more_pages(url, first_page, session, max_pages=30, delay=2):
         time.sleep(delay)
         try:
             more = scrape_magento(fetch(page_url, session), page_url)
+        except BudgetExceeded:
+            raise
         except Exception as e:
             print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            session.failed_pages = getattr(session, "failed_pages", 0) + 1
             break
         new = [p for p in more if (p["sku"] or p["name"]) not in seen]
         if not new:
@@ -566,8 +768,11 @@ def konimbo_more_pages(url, first_page, session, max_pages=40, delay=1.5):
         time.sleep(delay)
         try:
             more = scrape_konimbo(fetch(page_url, session), page_url)
+        except BudgetExceeded:
+            raise
         except Exception as e:
             print(f"  !! failed to fetch page {page} of {url}: {e}", file=sys.stderr)
+            session.failed_pages = getattr(session, "failed_pages", 0) + 1
             break
         new = [p for p in more if (p["sku"] or p["name"]) not in seen]
         if not new:
@@ -635,6 +840,7 @@ HANDLERS = {
     "logate": scrape_logate,
     "konimbo": scrape_konimbo,
     "shopify": scrape_shopify,
+    "woocommerce": scrape_woocommerce,
     "generic": scrape_generic,
 }
 
@@ -652,6 +858,7 @@ PLATFORM_FINGERPRINTS = {
     "logate": ["logate.co.il", "לוגייט טכנולוגיות"],
     "magento": ["Magento", "mage/cookies", "/static/version"],
     "shopify": ["cdn.shopify.com", "Shopify.theme", "myshopify.com"],
+    "woocommerce": ["wp-content/plugins/woocommerce", "woocommerce-", "wc-block"],
 }
 
 
@@ -800,6 +1007,20 @@ def run_test_mode(url):
                 except Exception as e:
                     print(f"         Fetching the .json feed failed: {e}")
                 continue
+            if p == "woocommerce":
+                base_m = re.match(r"(https?://[^/]+)", url)
+                base = base_m.group(1) if base_m else url.rstrip("/")
+                json_url = base + "/wp-json/wc/store/v1/products?per_page=5"
+                print(f"         WooCommerce needs its Store API feed, not this page - trying: {json_url}")
+                try:
+                    test_products = scrape_woocommerce(fetch(json_url, requests.Session()), json_url)
+                    print(f"         Trying \"woocommerce\" handler on the feed: found {len(test_products)} products")
+                    for prod in test_products[:5]:
+                        print(f"           - {prod['name']}  |  sku={prod['sku']}  |  price={prod['price']}")
+                    print(f"         Category ids: {base}/wp-json/wc/store/v1/products/categories?parent=0")
+                except Exception as e:
+                    print(f"         Fetching the Store API feed failed: {e}")
+                continue
             handler_fn = HANDLERS[p]
             try:
                 test_products = handler_fn(html, url)
@@ -847,62 +1068,27 @@ def main():
         out_file = "catalog-trial.json"
         print(f"TRIAL RUN: only {[s['name'] for s in suppliers_list]} -> {out_file}")
 
-    session = requests.Session()
-    output_suppliers = []
+    previous = load_previous_catalog()
 
-    for sup in suppliers_list:
-        # seconds between requests to this supplier; set "delay" in the config when
-        # the site's robots.txt asks for a Crawl-delay (many Konimbo stores ask 10)
-        delay = float(sup.get("delay", 2))
-        print(f"\n=== {sup['name']} ({sup['handler']}) ===")
-        handler_fn = HANDLERS.get(sup["handler"], scrape_generic)
-        all_products = {}
-
-        # visit the homepage first to pick up any session cookie some sites require
-        # before allowing access to inner pages - only for suppliers that need it
-        # (opt-in per supplier, since it's unnecessary risk for ones that already work fine)
-        if sup.get("warmup"):
+    # suppliers are different sites, so they are read side by side; the run used
+    # to take 5.5 hours one after another, close to GitHub's 6-hour cut-off
+    results = [None] * len(suppliers_list)
+    logs_lock = threading.Lock()
+    with ThreadPoolExecutor(max_workers=len(suppliers_list) or 1) as pool:
+        futs = {pool.submit(_run_supplier_logged, sup, previous, logs_lock): i
+                for i, sup in enumerate(suppliers_list)}
+        for fut in futs:
+            i = futs[fut]
             try:
-                fetch(sup["website"], session)
-                time.sleep(1)
+                results[i] = fut.result()
             except Exception as e:
-                print(f"  (homepage warm-up failed, continuing anyway: {e})", file=sys.stderr)
+                sup = suppliers_list[i]
+                print(f"!! {sup['name']} crashed: {e}", file=sys.stderr)
+                prev = previous.get(sup["name"], [])
+                results[i] = ({"supplierName": sup["name"], "supplierWebsite": sup["website"],
+                               "products": prev}, f"crashed, kept previous {len(prev)}")
 
-        for url in sup["categories"]:
-            print(f"Scraping {url} ...")
-            try:
-                html = fetch(url, session)
-            except Exception as e:
-                print(f"  !! failed to fetch {url}: {e}", file=sys.stderr)
-                continue
-            try:
-                prods = handler_fn(html, url)
-            except Exception as e:
-                print(f"  !! handler error on {url}: {e}", file=sys.stderr)
-                prods = []
-            if sup["handler"] == "shopify":
-                prods += shopify_more_pages(url, len(prods), session, delay=delay)
-            elif sup["handler"] == "magento":
-                prods += magento_more_pages(url, prods, session, delay=delay)
-            elif sup["handler"] == "konimbo":
-                prods += konimbo_more_pages(url, prods, session, delay=delay if "delay" in sup else 1.5)
-            print(f"  -> {len(prods)} products found")
-            for p in prods:
-                key = p["sku"] or p["name"]
-                all_products[key] = p
-            time.sleep(delay)  # be polite to their server
-
-        if sup["handler"] == "magento":
-            magento_fill_options(list(all_products.values()), session)
-        for p in all_products.values():
-            p.pop("_options", None)
-
-        output_suppliers.append({
-            "supplierName": sup["name"],
-            "supplierWebsite": sup["website"],
-            "products": list(all_products.values()),
-        })
-
+    output_suppliers = [r[0] for r in results]
     output = {
         "updatedAt": time.strftime("%Y-%m-%d"),
         "suppliers": output_suppliers,
@@ -915,8 +1101,9 @@ def main():
 
     print("\n=== summary ===")
     total = 0
-    for s in output_suppliers:
-        print(f"  {s['supplierName']}: {len(s['products'])} products")
+    for (s, note) in results:
+        prev_n = len(previous.get(s["supplierName"], []))
+        print(f"  {s['supplierName']}: {len(s['products'])} products (previous run: {prev_n}) - {note}")
         prices = sorted(p["price"] for p in s["products"] if isinstance(p.get("price"), (int, float)) and p["price"] > 0)
         if prices:
             print(f"     priced {len(prices)}, min {prices[0]}, median {prices[len(prices)//2]}, max {prices[-1]}")
@@ -928,5 +1115,188 @@ def main():
         print("WARNING: zero products scraped across all suppliers.", file=sys.stderr)
 
 
+# ---------------- running one supplier ----------------
+
+# a supplier whose fresh list is smaller than this share of its previous list,
+# or whose pages partly failed to load, keeps the previous products it missed
+KEEP_PREVIOUS_BELOW = 0.8
+# each supplier gets at most this long (GitHub stops a job at 6 hours)
+SUPPLIER_TIME_BUDGET = float(os.environ.get("SUPPLIER_TIME_BUDGET_MIN", "270")) * 60
+
+
+def product_key(p):
+    return p.get("sku") or p.get("name")
+
+
+def load_previous_catalog():
+    """The live catalog-data.json as it stands before this run, by supplier name."""
+    try:
+        with open("catalog-data.json", encoding="utf-8") as f:
+            data = json.load(f)
+        return {s["supplierName"]: s.get("products", []) for s in data.get("suppliers", [])}
+    except Exception as e:
+        print(f"(no previous catalog to fall back on: {e})", file=sys.stderr)
+        return {}
+
+
+def protect_with_previous(name, fresh, prev, failures):
+    """Returns (products, note). A supplier that came back empty or much smaller
+    than last time, or whose pages partly failed, keeps the products it missed
+    from the previous list (with their previous prices), instead of losing them."""
+    prev_by_key = {product_key(p): p for p in prev}
+    # an options page that failed: keep the options the product had last time
+    for p in fresh:
+        if p.pop("_opt_failed", False) and "variants" not in p:
+            old = prev_by_key.get(product_key(p))
+            if old and old.get("variants"):
+                p["variants"] = old["variants"]
+    shrunk = prev and len(fresh) < KEEP_PREVIOUS_BELOW * len(prev)
+    if not prev or not (shrunk or failures):
+        return fresh, "fresh list"
+    fresh_keys = {product_key(p) for p in fresh}
+    kept = [p for p in prev if product_key(p) not in fresh_keys]
+    why = []
+    if shrunk:
+        why.append(f"only {len(fresh)} of {len(prev)} came back")
+    if failures:
+        why.append(f"{failures} pages failed to load")
+    note = f"KEPT {len(kept)} products from the previous list ({', '.join(why)})"
+    print(f"  !! {name}: {note}", file=sys.stderr)
+    return fresh + kept, note
+
+
+def scrape_supplier(sup, previous):
+    # seconds between requests to this supplier; set "delay" in the config when
+    # the site's robots.txt asks for a Crawl-delay (many Konimbo stores ask 10)
+    delay = float(sup.get("delay", 2))
+    print(f"\n=== {sup['name']} ({sup['handler']}) ===")
+    handler_fn = HANDLERS.get(sup["handler"], scrape_generic)
+    session = requests.Session()
+    session.deadline = time.time() + SUPPLIER_TIME_BUDGET
+    if sup["handler"] == "woocommerce":
+        # the Store API answers JSON; say so, only for this handler (the others are proven with the plain headers)
+        session.extra_headers = {"Accept": "application/json"}
+    all_products = {}
+    failures = 0
+    out_of_time = False
+
+    # visit the homepage first to pick up any session cookie some sites require
+    # before allowing access to inner pages - only for suppliers that need it
+    # (opt-in per supplier, since it's unnecessary risk for ones that already work fine)
+    if sup.get("warmup"):
+        try:
+            fetch(sup["website"], session)
+            time.sleep(1)
+        except Exception as e:
+            print(f"  (homepage warm-up failed, continuing anyway: {e})", file=sys.stderr)
+
+    for n, url in enumerate(sup["categories"]):
+        print(f"Scraping {url} ...")
+        try:
+            html = fetch(url, session)
+        except BudgetExceeded:
+            out_of_time = True
+            failures += len(sup["categories"]) - n
+            break
+        except Exception as e:
+            print(f"  !! failed to fetch {url}: {e}", file=sys.stderr)
+            failures += 1
+            continue
+        try:
+            prods = handler_fn(html, url)
+        except Exception as e:
+            print(f"  !! handler error on {url}: {e}", file=sys.stderr)
+            prods = []
+        try:
+            if sup["handler"] == "shopify":
+                prods += shopify_more_pages(url, len(prods), session, delay=delay)
+            elif sup["handler"] == "woocommerce":
+                prods += woocommerce_more_pages(url, len(prods), session, delay=delay)
+            elif sup["handler"] == "magento":
+                prods += magento_more_pages(url, prods, session, delay=delay)
+            elif sup["handler"] == "konimbo":
+                prods += konimbo_more_pages(url, prods, session, delay=delay if "delay" in sup else 1.5)
+        except BudgetExceeded:
+            out_of_time = True
+        print(f"  -> {len(prods)} products found")
+        for p in prods:
+            key = product_key(p)
+            # the same product in two categories: keep the copy that carries options
+            if key in all_products and all_products[key].get("_wc") and not p.get("_wc"):
+                continue
+            all_products[key] = p
+        if out_of_time:
+            failures += len(sup["categories"]) - n - 1
+            break
+        time.sleep(delay)  # be polite to their server
+
+    products = list(all_products.values())
+    if sup["handler"] == "magento":
+        magento_fill_options(products, session)
+    elif sup["handler"] == "woocommerce":
+        woocommerce_fill_variants(products, sup["website"], session, delay=delay)
+    for p in products:
+        p.pop("_options", None)
+        p.pop("_wc", None)
+
+    failures += getattr(session, "failed_pages", 0)
+    if out_of_time:
+        print(f"  !! {sup['name']}: ran out of its time budget; the rest comes from the previous list", file=sys.stderr)
+    busy = getattr(session, "busy_count", 0)
+    if busy:
+        print(f"  ({busy} busy/failed answers from the site, {getattr(session, 'recovered_count', 0)} pages loaded on a retry)")
+    products, note = protect_with_previous(sup["name"], products, previous.get(sup["name"], []), failures)
+    if out_of_time:
+        note += " [out of time]"
+    return {
+        "supplierName": sup["name"],
+        "supplierWebsite": sup["website"],
+        "products": products,
+    }, note
+
+
+class _ThreadLog:
+    """Sends each thread's printed lines to the real stdout/stderr with the
+    supplier's name in front, so parallel suppliers don't mix their lines."""
+    def __init__(self, real):
+        self.real = real
+        self.local = threading.local()
+
+    def write(self, text):
+        prefix = getattr(self.local, "prefix", None)
+        if prefix is None:
+            return self.real.write(text)
+        buf = getattr(self.local, "buf", "") + text
+        *lines, rest = buf.split("\n")
+        self.local.buf = rest
+        for line in lines:
+            self.real.write(f"[{prefix}] {line}\n" if line else "\n")
+        self.real.flush()
+        return len(text)
+
+    def flush(self):
+        self.real.flush()
+
+    def set_prefix(self, prefix):
+        self.local.prefix = prefix
+        self.local.buf = ""
+
+
+def _run_supplier_logged(sup, previous, lock):
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, _ThreadLog):
+            stream.set_prefix(sup["name"])
+    try:
+        return scrape_supplier(sup, previous)
+    finally:
+        for stream in (sys.stdout, sys.stderr):
+            if isinstance(stream, _ThreadLog):
+                if stream.local.buf:
+                    stream.write("\n")
+                stream.set_prefix(None)
+
+
 if __name__ == "__main__":
+    sys.stdout = _ThreadLog(sys.stdout)
+    sys.stderr = _ThreadLog(sys.stderr)
     main()
