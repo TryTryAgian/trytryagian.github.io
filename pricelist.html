@@ -1118,8 +1118,10 @@ function viewStock(page){
     const here = state.stockLoc ? invLocQty(it, state.stockLoc) : null;
     const change = d => {
       const fresh = invItems().find(x => x.id === it.id) || it;
+      const wasLow = invIsLow(fresh);
       invSetLocQty(fresh, state.stockLoc, invLocQty(fresh, state.stockLoc) + d);
       invSaveItem(fresh); Object.assign(it, fresh);
+      if (invIsLow(fresh) !== wasLow && document.activeElement !== input) return render();
       const c = stockCard(it); card.replaceWith(c); card = c;
     };
     let card = h('div', { class: 'card' + (low ? ' lowstock' : '') },
